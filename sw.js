@@ -1,5 +1,5 @@
-// v4.89: no auto team-fetch on tabs when google sync off; history shows local log
-const SW_VER = '4.89';self.addEventListener('install', (event) => {
+// v4.90: station signed inspection-report photo (keep copy / give copy)
+const SW_VER = '4.90';self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
 
