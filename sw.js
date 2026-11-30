@@ -1,5 +1,5 @@
-// v4.94: meter number accepts digits-only input with auto hyphens
-const SW_VER = '4.94';self.addEventListener('install', (event) => {
+// v4.95: wider meter number field, narrower charger number
+const SW_VER = '4.95';self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
 

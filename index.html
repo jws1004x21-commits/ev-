@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#1a1a2e">
     <title>충전소 점검</title>
-    <link rel="manifest" href="/ev-/manifest.json?v=4.94">
+    <link rel="manifest" href="/ev-/manifest.json?v=4.95">
     <link rel="icon" href="/ev-/icon-192.png">
     <link rel="apple-touch-icon" href="/ev-/icon-192.png">
     <meta name="mobile-web-app-capable" content="yes">
@@ -1169,11 +1169,25 @@
 
         .meter-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1fr minmax(72px, 96px);
             gap: 8px;
             margin-top: 14px;
         }
         .meter-grid .form-group { margin-bottom: 0; }
+        .meter-grid .meter-mccb-field,
+        .meter-grid .meter-no-field {
+            grid-column: 1 / -1;
+        }
+        .meter-grid .meter-no-field .form-input {
+            font-size: 16px;
+            letter-spacing: 0.02em;
+            font-variant-numeric: tabular-nums;
+        }
+        .meter-grid .charger-no-field .form-label {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
         .meter-hint {
             grid-column: 1 / -1;
             font-size: 12px;
@@ -1338,10 +1352,10 @@
 <body>
     <div class="header">
         <h1>🔌 충전소 점검</h1>
-        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.94</div>
+        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.95</div>
     </div>
     <div id="updateBanner" class="update-banner">
-        새 버전 있음 · 상단이 v4.94이어야 최신
+        새 버전 있음 · 상단이 v4.95이어야 최신
         <button type="button" id="updateReloadBtn">강제 새로고침</button>
     </div>
 
@@ -1377,7 +1391,7 @@
                 </button>
             </div>
             <div class="phone-only-hint" id="homeSyncStatus">숫자는 <b>이 폰에서 완료한 것</b>만 봅니다. 다른 사람 건은 앱에 합쳐지지 않습니다. 원본은 거점 완료 때 받는 <b>사진 zip + 일지 엑셀</b>입니다.</div>
-            <a id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.94&fresh=1" style="display:none;" aria-hidden="true"></a>
+            <a id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.95&fresh=1" style="display:none;" aria-hidden="true"></a>
 
             <div id="selectScreen">
                 <div class="card">
@@ -1516,7 +1530,7 @@
                                     <input type="number" id="meterV380">
                                     <input type="number" id="meterInsul">
                                 </div>
-                                <div class="form-group">
+                                <div class="form-group meter-mccb-field">
                                     <label class="form-label">차단기(MCCB) 용량</label>
                                     <input type="text" class="form-input" id="logMccb" placeholder="버튼을 누르거나 직접 입력">
                                     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
@@ -1525,18 +1539,18 @@
                                         <button type="button" class="btn btn-secondary btn-small" data-mccb="125A">125A</button>
                                     </div>
                                 </div>
-                                <div class="form-group">
+                                <div class="form-group meter-ground-field">
                                     <label class="form-label">접지저항</label>
                                     <input type="text" class="form-input" id="meterGround" inputmode="decimal" placeholder="저항 사진의 숫자">
                                 </div>
-                                <div class="form-group">
+                                <div class="form-group charger-no-field">
+                                    <label class="form-label">충전기</label>
+                                    <input type="text" class="form-input" id="logChargerNo" placeholder="1~4" inputmode="numeric">
+                                </div>
+                                <div class="form-group meter-no-field">
                                     <label class="form-label">계량기 번호 (명판 숫자 전부)</label>
                                     <input type="text" class="form-input" id="logMeterNo" placeholder="354502616602209" inputmode="numeric" autocomplete="off">
                                     <div style="font-size:11px;color:#888;margin-top:4px;">`-` 없이 숫자만 입력해도 됩니다. 예) 354502616602209 → 35-45-0261660-2209</div>
-                                </div>
-                                <div class="form-group">
-                                    <label class="form-label">충전기번호</label>
-                                    <input type="text" class="form-input" id="logChargerNo" placeholder="예: 1~4">
                                 </div>
                                 <div class="meter-hint" id="meterHint"></div>
                             </div>
@@ -1919,9 +1933,9 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
-    <script src="station_data.js?v=4.94"></script>
+    <script src="station_data.js?v=4.95"></script>
     <script>
-        const APP_VERSION = '4.94';
+        const APP_VERSION = '4.95';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -6193,13 +6207,13 @@
         }
 
         async function refreshClosePhotoFields() {
-            // v4.94: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
+            // v4.95: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
             updateMeterHint();
             persistWorking();
         }
 
         async function readMccbAndMeter() {
-            // v4.94: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
+            // v4.95: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
             const sub = document.getElementById('reviewSub');
             if (sub) sub.textContent = '분전반 사진을 보고 MCCB·계량기·접지저항을 직접 적으세요.';
             updateMeterHint();
@@ -6304,14 +6318,15 @@
                 const count = inspectChargerCount(zone);
                 const place = currentLocationFields();
                 const numbers = (document.getElementById('logChargerNo') || {}).value || chargerNoDefault();
-                const fieldInput = (id, label, ph) => {
+                const fieldInput = (id, label, ph, wrapClass) => {
                     const src = document.getElementById(id);
                     if (src && src.dataset.auto === '1') {
                         src.value = '';
                         delete src.dataset.auto;
                     }
                     const val = String((src && src.value) || '').replace(/"/g, '&quot;');
-                    return `<label class="form-label">${label}</label><input class="form-input" data-meter="${id}" data-label="${label}" value="${val}" placeholder="${ph}">`;
+                    const cls = wrapClass ? ` class="${wrapClass}"` : '';
+                    return `<div${cls}><label class="form-label">${label}</label><input class="form-input" data-meter="${id}" data-label="${label}" value="${val}" placeholder="${ph}"></div>`;
                 };
                 const thumbsOf = (id) => {
                     const shots = photosOf(id);
@@ -6348,16 +6363,16 @@
                         : (place.zone + ' · 충전기 ' + count + '대. MCCB·계량기가 보이게 찍은 사진입니다. 숫자는 직접 입력하세요.'))}</div>
                     <div class="review-thumbs">${thumbsOf('panel')}</div>
                     <div class="meter-grid" style="margin-top:8px;">
-                        ${fieldInput('logMccb', '차단기(MCCB) 용량', '50A / 75A / 125A')}
-                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px;">
+                        ${fieldInput('logMccb', '차단기(MCCB) 용량', '50A / 75A / 125A', 'form-group meter-mccb-field')}
+                        <div class="form-group meter-mccb-field" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px;">
                             <button type="button" class="btn btn-secondary btn-small" data-mccb="50A">50A</button>
                             <button type="button" class="btn btn-secondary btn-small" data-mccb="75A">75A</button>
                             <button type="button" class="btn btn-secondary btn-small" data-mccb="125A">125A</button>
                         </div>
-                        ${fieldInput('logMeterNo', '계량기 번호 (숫자만 OK)', '354502616602209')}
-                        ${fieldInput('meterGround', '접지저항', '저항 사진의 숫자')}
-                        ${fieldInput('logChargerNo', '충전기번호', '예: 1~4')}
-                        ${fieldInput('memoInput', '비고 (일지 비고란)', '사진촬영불가, 이상내용 등')}
+                        ${fieldInput('meterGround', '접지저항', '저항 사진의 숫자', 'form-group meter-ground-field')}
+                        ${fieldInput('logChargerNo', '충전기', '1~4', 'form-group charger-no-field')}
+                        ${fieldInput('logMeterNo', '계량기 번호 (숫자만 OK)', '354502616602209', 'form-group meter-no-field')}
+                        ${fieldInput('memoInput', '비고 (일지 비고란)', '사진촬영불가, 이상내용 등', 'form-group meter-mccb-field')}
                     </div>
                     ${state.photoExempt ? '' : '<button type="button" class="btn btn-secondary btn-small" data-shot="panel" style="margin-top:8px;">분전반 다시 찍기</button>'}
                 </div>`;
