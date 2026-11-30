@@ -1,5 +1,5 @@
 /**
- * 충전소 점검앱 v15 — Google Apps Script
+ * 충전소 점검앱 v16 — Google Apps Script
  *
  * 사용법:
  * 1. 구글 시트 → 확장 프로그램 → Apps Script
@@ -14,7 +14,7 @@
  * 추가 거점 폴더는 추가_장소이름, 증설 폴더는 증설_장소이름
  * 추가·증설 목록은 시트 탭 "추가거점"
  *
- * v15: 거점 zip 1회 업로드(action=zip). 장당 업로드보다 지하·약전에서 안정적.
+ * v16: 시트는 action=saveRow(JSONP/GET, 글자만)로 확인 가능. 사진은 폰 zip 권장, 드라이브는 선택.
  */
 
 var ROOT_FOLDER_NAME = '전기차충전소점검_대전팀';
@@ -29,7 +29,7 @@ function setupDrive() {
 function doGet(e) {
   var action = e && e.parameter && e.parameter.action;
   var p = e.parameter || {};
-  var payload = { ok: true, version: 'v15', message: '충전소 점검 서버 정상' };
+  var payload = { ok: true, version: 'v16', message: '충전소 점검 서버 정상' };
   if (action === 'progress') {
     payload.progress = loadProgress_();
     payload.locks = loadLocks_();
@@ -37,6 +37,16 @@ function doGet(e) {
       payload.extras = loadExtras_();
     } catch (err) {
       payload.extras = [];
+    }
+  }
+  if (action === 'saveRow') {
+    try {
+      payload.saved = writeInspectionRow_(p, {
+        skipDrive: true,
+        action: p.mode || p.actionRow || 'complete'
+      });
+    } catch (err) {
+      payload.saved = { ok: false, error: String(err) };
     }
   }
   if (action === 'saveExtra') {
@@ -129,7 +139,7 @@ function doPost(e) {
     var action = data.action || 'complete';
 
     if (action === 'ping') {
-      return json_({ ok: true, version: 'v15' });
+      return json_({ ok: true, version: 'v16' });
     }
 
     if (action === 'photo') {
@@ -164,66 +174,79 @@ function doPost(e) {
       return json_({ ok: true, deleted: deletePhoto_(data) });
     }
 
-    var folder = ensureZoneFolder_(data);
-    var sheet = inspectionSheet_();
-    ensureHeader_(sheet);
-    var photoCount = folderFileCount_(folder);
-    var rowValues = [
-      data.date || '',
-      data.time || '',
-      data.inspector || '',
-      data.region || '',
-      data.city || '',
-      data.station || '',
-      data.zone || '',
-      data.chargers || '',
-      data.maker || '',
-      data.gps || '',
-      data.memo || '',
-      data.address || '',
-      data.photoCount || photoCount,
-      folder.getUrl(),
-      data.v220 || '',
-      data.v380 || '',
-      data.ground || '',
-      data.insul || '',
-      data.mccb || '',
-      data.meterNo || '',
-      data.chargerNo || ''
-    ];
-    var existingRow = findRowFlexible_(sheet, data);
-    if (action === 'update' || existingRow) {
-      if (existingRow) {
-        if (!data.date) rowValues[0] = sheet.getRange(existingRow, 1).getDisplayValue();
-        rowValues[12] = photoCount;
-        sheet.getRange(existingRow, 1, 1, rowValues.length).setValues([rowValues]);
-        return json_({ ok: true, updated: true, folderUrl: folder.getUrl(), photoCount: photoCount });
-      }
-    }
-    if (findRowFlexible_(sheet, data) > 0) {
-      return json_({ ok: true, duplicate: true, folderUrl: folder.getUrl() });
-    }
-    rowValues[12] = photoCount;
-    sheet.appendRow(rowValues);
-
-    if (data.photos && data.photos.length) {
+    var result = writeInspectionRow_(data, {
+      skipDrive: !!data.skipDrive,
+      action: action
+    });
+    if (result.ok && data.photos && data.photos.length) {
       for (var i = 0; i < data.photos.length; i++) {
         savePhoto_({
           region: data.region,
           city: data.city,
           station: data.station,
           zone: data.zone,
+          zoneFolder: data.zoneFolder,
+          zoneLabel: data.zoneLabel,
           label: data.photos[i].label || data.photos[i].id || '사진',
           filename: data.photos[i].name || ('photo_' + (i + 1) + '.jpg'),
           data: data.photos[i].data
         });
       }
     }
-
-    return json_({ ok: true, folderUrl: folder.getUrl() });
+    return json_(result);
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   }
+}
+
+function writeInspectionRow_(data, opts) {
+  opts = opts || {};
+  var sheet = inspectionSheet_();
+  ensureHeader_(sheet);
+  var folderUrl = '폰zip보관';
+  var photoCount = Number(data.photoCount) || 0;
+  if (!opts.skipDrive) {
+    var folder = ensureZoneFolder_(data);
+    folderUrl = folder.getUrl();
+    photoCount = folderFileCount_(folder) || photoCount;
+  }
+  var rowValues = [
+    data.date || '',
+    data.time || '',
+    data.inspector || '',
+    data.region || '',
+    data.city || '',
+    data.station || '',
+    data.zone || '',
+    data.chargers || '',
+    data.maker || '',
+    data.gps || '',
+    String(data.memo || '').substring(0, 1800),
+    data.address || '',
+    photoCount,
+    folderUrl,
+    data.v220 || '',
+    data.v380 || '',
+    data.ground || '',
+    data.insul || '',
+    data.mccb || '',
+    data.meterNo || '',
+    data.chargerNo || ''
+  ];
+  var existingRow = findRowFlexible_(sheet, data);
+  var action = opts.action || data.action || 'complete';
+  if (action === 'update' || existingRow) {
+    if (existingRow) {
+      if (!data.date) rowValues[0] = sheet.getRange(existingRow, 1).getDisplayValue();
+      sheet.getRange(existingRow, 1, 1, rowValues.length).setValues([rowValues]);
+      return { ok: true, updated: true, folderUrl: folderUrl, photoCount: photoCount };
+    }
+  }
+  if (findRowFlexible_(sheet, data) > 0) {
+    return { ok: true, duplicate: true, folderUrl: folderUrl, photoCount: photoCount };
+  }
+  sheet.appendRow(rowValues);
+  return { ok: true, folderUrl: folderUrl, photoCount: photoCount };
 }
 
 function normalizeZoneKey_(s) {

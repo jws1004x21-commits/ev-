@@ -1,5 +1,5 @@
-// v4.81: no-photo exempt, memo as 비고, MCCB 50/75/125 buttons, offline zip
-const SW_VER = '4.81';
+// v4.82: sheet text-only JSONP; photos stay on phone zip; Drive optional WiFi
+const SW_VER = '4.82';
 self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
