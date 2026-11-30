@@ -1,5 +1,5 @@
-// v4.96: offline shell cache — keep inspecting when network drops
-const SW_VER = '4.96';
+// v4.97: harden complete/memo/station-pack edge cases + offline shell
+const SW_VER = '4.97';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',

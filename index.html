@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#1a1a2e">
     <title>충전소 점검</title>
-    <link rel="manifest" href="/ev-/manifest.json?v=4.96">
+    <link rel="manifest" href="/ev-/manifest.json?v=4.97">
     <link rel="icon" href="/ev-/icon-192.png">
     <link rel="apple-touch-icon" href="/ev-/icon-192.png">
     <meta name="mobile-web-app-capable" content="yes">
@@ -1366,10 +1366,10 @@
     <div id="netBanner">오프라인 · 사진·완료·zip은 이 폰에서 계속 가능 (지도/버전확인만 제한)</div>
     <div class="header">
         <h1>🔌 충전소 점검</h1>
-        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.96</div>
+        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.97</div>
     </div>
     <div id="updateBanner" class="update-banner">
-        새 버전 있음 · 상단이 v4.96이어야 최신
+        새 버전 있음 · 상단이 v4.97이어야 최신
         <button type="button" id="updateReloadBtn">강제 새로고침</button>
     </div>
 
@@ -1405,7 +1405,7 @@
                 </button>
             </div>
             <div class="phone-only-hint" id="homeSyncStatus">숫자는 <b>이 폰에서 완료한 것</b>만 봅니다. 다른 사람 건은 앱에 합쳐지지 않습니다. 원본은 거점 완료 때 받는 <b>사진 zip + 일지 엑셀</b>입니다.</div>
-            <a id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.96&fresh=1" style="display:none;" aria-hidden="true"></a>
+            <a id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.97&fresh=1" style="display:none;" aria-hidden="true"></a>
 
             <div id="selectScreen">
                 <div class="card">
@@ -1947,9 +1947,9 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
-    <script src="station_data.js?v=4.96"></script>
+    <script src="station_data.js?v=4.97"></script>
     <script>
-        const APP_VERSION = '4.96';
+        const APP_VERSION = '4.97';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -2827,10 +2827,22 @@
                 }
                 return null;
             }
-            const pack = await buildStationPackFile(region, city, station, date);
+            let pack = await buildStationPackFile(region, city, station, date);
+            // 수동 묶음: 오늘 기록이 없으면 최근 일일팩에서 같은 충전소 찾기
+            if (!pack && !opts.date) {
+                const index = ((await idbGet('daily-index')) || []).slice().reverse();
+                for (let i = 0; i < index.length; i++) {
+                    if (index[i] === date) continue;
+                    pack = await buildStationPackFile(region, city, station, index[i]);
+                    if (pack) {
+                        date = index[i];
+                        break;
+                    }
+                }
+            }
             if (!pack) {
-                if (status) status.textContent = '이 충전소에서 오늘 완료한 거점 기록이 없습니다.';
-                if (!opts.quiet) alert('이 충전소에서 오늘 완료·저장된 거점이 없습니다.\n거점 완료를 먼저 하세요.');
+                if (status) status.textContent = '이 충전소에서 완료·저장된 거점 기록이 없습니다.';
+                if (!opts.quiet) alert('이 충전소에서 완료·저장된 거점이 없습니다.\n거점 완료를 먼저 하세요.');
                 return null;
             }
             await saveStationPackToPhone(pack);
@@ -4293,7 +4305,7 @@
             const stationSelect = document.getElementById('stationSelect');
             stationSelect.disabled = !state.city;
             stationSelect.innerHTML = '';
-            if (!(state.region && state.city && STATION_DATA[state.region][state.city])) return;
+            if (!(state.region && state.city && STATION_DATA[state.region] && STATION_DATA[state.region][state.city])) return;
             const stations = Object.keys(STATION_DATA[state.region][state.city]).sort();
             const filtered = filter
                 ? stations.filter(s => s.toLowerCase().includes(filter.toLowerCase()))
@@ -4313,7 +4325,8 @@
             state.selectedZone = null;
             closeAddForms();
             setZoneAddStatus('');
-            if (state.station && STATION_DATA[state.region][state.city][state.station]) {
+            if (state.station && STATION_DATA[state.region] && STATION_DATA[state.region][state.city]
+                && STATION_DATA[state.region][state.city][state.station]) {
                 refreshOpenStation(false);
             } else {
                 document.getElementById('stationInfo').classList.add('hidden');
@@ -6238,13 +6251,13 @@
         }
 
         async function refreshClosePhotoFields() {
-            // v4.96: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
+            // v4.97: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
             updateMeterHint();
             persistWorking();
         }
 
         async function readMccbAndMeter() {
-            // v4.96: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
+            // v4.97: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
             const sub = document.getElementById('reviewSub');
             if (sub) sub.textContent = '분전반 사진을 보고 MCCB·계량기·접지저항을 직접 적으세요.';
             updateMeterHint();
@@ -6355,8 +6368,13 @@
                         src.value = '';
                         delete src.dataset.auto;
                     }
-                    const val = String((src && src.value) || '').replace(/"/g, '&quot;');
+                    const raw = String((src && src.value) || '');
                     const cls = wrapClass ? ` class="${wrapClass}"` : '';
+                    if (id === 'memoInput') {
+                        return `<div${cls}><label class="form-label">${label}</label>`
+                            + `<textarea class="form-input" data-meter="${id}" data-label="${label}" rows="3" placeholder="${htmlEscape(ph)}">${htmlEscape(raw)}</textarea></div>`;
+                    }
+                    const val = raw.replace(/"/g, '&quot;');
                     return `<div${cls}><label class="form-label">${label}</label><input class="form-input" data-meter="${id}" data-label="${label}" value="${val}" placeholder="${ph}"></div>`;
                 };
                 const thumbsOf = (id) => {
@@ -7680,11 +7698,15 @@
         async function finishComplete() {
             if (completingLock || photosStillUploading()) return;
             if (!requireInspectorName()) return;
+            const zone = state.selectedZone;
+            if (!zone) {
+                alert('거점이 선택되지 않았습니다. 거점을 다시 고르세요.');
+                return;
+            }
             const droppedDrafts = copyReviewMeters();
             if (droppedDrafts.length) {
                 document.getElementById('uploadStatus').textContent = '확인하지 않은 초안은 일지에서 뺐습니다: ' + droppedDrafts.join(', ');
             }
-            const zone = state.selectedZone;
             const meters = readMeterFields();
             const measured = meterLineForMemo();
             if (state.photoExempt) ensureNoPhotoRemark();
@@ -7698,6 +7720,9 @@
             const photoCount = totalPhotoCount();
             const inspectedCount = inspectChargerCount(zone);
             const editingNow = !!state.editing;
+            const stationInfo = STATION_DATA[state.region]
+                && STATION_DATA[state.region][state.city]
+                && STATION_DATA[state.region][state.city][state.station];
             const record = {
                 station: state.station,
                 zoneId: state.expansionInspect ? ('expand-' + zone.id) : zone.id,
@@ -7716,7 +7741,7 @@
                 inspector: state.inspector,
                 region: state.region,
                 city: state.city,
-                address: STATION_DATA[state.region][state.city][state.station].address,
+                address: (stationInfo && stationInfo.address) || '',
                 photoCount,
                 v220: meters.v220,
                 v380: meters.v380,
@@ -7748,7 +7773,12 @@
                 record.driveConfirmed = false;
 
                 await idbSet('last-complete', { record, photos: photosSnap, savedAt: Date.now() });
-                await saveDailyPack(record, photosSnap);
+                try {
+                    await saveDailyPack(record, photosSnap);
+                } catch (dailyErr) {
+                    console.warn('일일팩 저장 실패', dailyErr);
+                    status.textContent = '폰 zip·엑셀은 저장됨 · 일일 백업만 실패(용량 가능)';
+                }
 
                 const already = !editingNow && (state.expansionInspect
                     ? expansionCovered(state.station, state.city, zone)
