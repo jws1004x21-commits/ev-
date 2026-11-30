@@ -1,5 +1,5 @@
-// v4.90: station signed inspection-report photo (keep copy / give copy)
-const SW_VER = '4.90';self.addEventListener('install', (event) => {
+// v4.91: inspection-report photo is one per station at the end only
+const SW_VER = '4.91';self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
 
