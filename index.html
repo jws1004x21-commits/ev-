@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#1a1a2e">
     <title>충전소 점검</title>
-    <link rel="manifest" href="/ev-/manifest.json?v=4.78">
+    <link rel="manifest" href="/ev-/manifest.json?v=4.81">
     <link rel="icon" href="/ev-/icon-192.png">
     <link rel="apple-touch-icon" href="/ev-/icon-192.png">
     <meta name="mobile-web-app-capable" content="yes">
@@ -1311,10 +1311,10 @@
 <body>
     <div class="header">
         <h1>🔌 충전소 점검</h1>
-        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.78</div>
+        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.81</div>
     </div>
     <div id="updateBanner" class="update-banner">
-        새 버전 있음 · 상단이 v4.78이어야 최신
+        새 버전 있음 · 상단이 v4.81이어야 최신
         <button type="button" id="updateReloadBtn">강제 새로고침</button>
     </div>
 
@@ -1326,8 +1326,8 @@
                     <input type="text" class="form-input" id="homeInspector" placeholder="본인 이름을 적으세요" autocomplete="name">
                     <div id="inspectorNeed" class="inspector-need">이름을 적어야 점검을 시작하고 완료할 수 있습니다.</div>
                     <button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="forceAppReload()">🔄 최신 앱으로 강제 새로고침</button>
-                    <a class="btn btn-secondary" style="margin-top:8px;display:block;text-align:center;text-decoration:none;" id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.78&fresh=1">브라우저에서 최신 페이지 열기</a>
-                    <div style="font-size:12px;color:#aaa;margin-top:6px;">상단이 <b>v4.78</b>이어야 최신입니다. 강제 새로고침이 안 되면 위 <b>브라우저에서 최신 페이지 열기</b>를 누르세요.</div>
+                    <a class="btn btn-secondary" style="margin-top:8px;display:block;text-align:center;text-decoration:none;" id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.81&fresh=1">브라우저에서 최신 페이지 열기</a>
+                    <div style="font-size:12px;color:#aaa;margin-top:6px;">상단이 <b>v4.81</b>이어야 최신입니다. 강제 새로고침이 안 되면 위 <b>브라우저에서 최신 페이지 열기</b>를 누르세요.</div>
                     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
                         <button type="button" class="btn btn-secondary btn-small" onclick="openManual()">📖 설명서</button>
                         <button type="button" class="btn btn-secondary btn-small" onclick="openEmergencyMode()" style="border-color:#b45309;color:#fdba74;">🆘 비상모드</button>
@@ -1467,7 +1467,7 @@
                             <div class="text">충전기 <strong id="chargerCount"></strong>대 | 제조사: <span id="makerInfo"></span></div>
                         </div>
                         <div style="font-weight:600;font-size:14px;margin-bottom:4px;">사진 촬영 — 장수 제한 없음</div>
-                        <div style="font-size:12px;color:#aaa;margin-bottom:8px;">필수 사진을 찍고, <b>6.MCCB용량</b>은 숫자만 크게 찍으세요. <b>7.계량기 제조번호</b>는 <b>08-47-0019049</b>처럼 세 칸이 한 줄로 들어오게 찍으세요.</div>
+                        <div style="font-size:12px;color:#aaa;margin-bottom:8px;">순서: <b>전경 → 충전기 → 분전반 → 접지저항 → 전압 → 절연</b>. 분전반은 MCCB·계량기 확인용으로 같이 찍고, <b>MCCB·계량기번호는 직접 입력</b>하세요.</div>
                         <div id="editBanner" class="edit-banner hidden">완료된 거점입니다. 바꿀 사진·메모만 고치면 시트 같은 줄이 덮어씌워집니다.</div>
                         <div class="form-group" style="margin-bottom:10px;">
                             <label class="form-label">점검자 이름 (필수)</label>
@@ -1484,15 +1484,20 @@
                                     <input type="number" id="meterInsul">
                                 </div>
                                 <div class="form-group">
-                                    <label class="form-label">MCCB용량</label>
-                                    <input type="text" class="form-input" id="logMccb" placeholder="50A 또는 75A">
+                                    <label class="form-label">차단기(MCCB) 용량</label>
+                                    <input type="text" class="form-input" id="logMccb" placeholder="버튼을 누르거나 직접 입력">
+                                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                                        <button type="button" class="btn btn-secondary btn-small" data-mccb="50A">50A</button>
+                                        <button type="button" class="btn btn-secondary btn-small" data-mccb="75A">75A</button>
+                                        <button type="button" class="btn btn-secondary btn-small" data-mccb="125A">125A</button>
+                                    </div>
                                 </div>
                                 <div class="form-group">
                                     <label class="form-label">접지저항</label>
                                     <input type="text" class="form-input" id="meterGround" inputmode="decimal" placeholder="저항 사진의 숫자">
                                 </div>
                                 <div class="form-group">
-                                    <label class="form-label">계량기 제조번호</label>
+                                    <label class="form-label">계량기 제조번호 (직접 입력)</label>
                                     <input type="text" class="form-input" id="logMeterNo" placeholder="08-47-0019049">
                                 </div>
                                 <div class="form-group">
@@ -1503,8 +1508,8 @@
                             </div>
                         </div>
                         <div class="form-group" style="margin-top:16px;">
-                            <label class="form-label">📝 특이사항 메모</label>
-                            <textarea class="form-textarea" id="memoInput" placeholder="이상 발견 시 내용을 기록하세요..."></textarea>
+                            <label class="form-label">📝 비고</label>
+                            <textarea class="form-textarea" id="memoInput" placeholder="보안상 촬영 불가, 이상 내용 등 → 일지 엑셀 비고란에 들어갑니다"></textarea>
                         </div>
                     </div>
                 </div>
@@ -1514,7 +1519,9 @@
                 </div>
                 <div class="upload-status" id="uploadStatus"></div>
                 <button class="btn btn-secondary" id="saveToPhoneBtn">📥 사진을 폰으로 내보내기 (백업 zip)</button>
-                <div style="font-size:12px;color:#aaa;margin:6px 0 10px;">내보내기 = 폰에 zip만 저장. 구글에는 안 올라갑니다. 구글(시트+드라이브)은 아래 <b>거점 완료</b> 때 올라갑니다.</div>
+                <div style="font-size:12px;color:#aaa;margin:6px 0 10px;"><b>거점 완료</b> = 폰에 사진+엑셀 zip 자동 저장 → 가능하면 구글에 zip 1회·시트 1줄. 지하에서는 폰만 저장되고 나중에 재시도하면 됩니다.</div>
+                <button type="button" class="btn btn-secondary" id="noPhotoBtn" style="border-color:#b45309;color:#fdba74;">📷 사진 촬영 불가 (보안)</button>
+                <div style="font-size:12px;color:#aaa;margin:4px 0 10px;">보안 등으로 사진을 못 찍는 곳만 누르세요. 누르면 사진 없이 완료 가능하고, 비고에 「사진촬영불가」가 들어갑니다.</div>
                 <button class="btn btn-primary" id="completeZoneBtn" disabled>이 거점 점검 완료</button>
                 <button class="btn btn-secondary" id="backBtn">뒤로</button>
                 <button type="button" class="btn btn-secondary btn-small" style="margin-top:8px;border-color:#b45309;color:#fdba74;" onclick="openEmergencyMode()">🆘 비상모드</button>
@@ -1683,16 +1690,16 @@
                 <div class="card-header">☁️ 구글 연동</div>
                 <div class="card-body">
                     <div class="info-box">
-                        <div class="title">시트 + 드라이브</div>
+                        <div class="title">폰 우선 + 구글은 나중에</div>
                         <div class="text">
-                            점검 완료 시 구글 시트에 기록이 추가되고, 사진은
-                            <b>내 드라이브 / 전기차충전소점검_대전팀 / 점검사진 / 지역 / 시군 / 충전소 / 거점1_장소</b>
-                            폴더에 거점별로 저장됩니다.
+                            거점 완료 시 <b>사진+엑셀 zip</b>이 먼저 폰에 저장됩니다. 인터넷이 되면 같은 zip을 드라이브에 한 번 올리고 시트에 한 줄 기록합니다.
+                            지하·신호 약할 때는 폰 저장만 되고, 위 <b>대기 중인 구글 업로드 재시도</b>로 나중에 올리면 됩니다.
                         </div>
                     </div>
                     <div class="text" style="font-size:12px;color:#aaa;margin-bottom:10px;" id="localBackupStatus">
                         폰 저장 확인 중...
                     </div>
+                    <div class="text" style="font-size:12px;color:#fdba74;margin-bottom:10px;" id="pendingSyncStatus"></div>
                     <div class="text" style="font-size:12px;color:#aaa;margin-bottom:10px;">
                         1. 구글 시트 → 확장 프로그램 → Apps Script<br>
                         2. 코드 붙여넣기:
@@ -1803,7 +1810,7 @@
                     <li>거점마다 메모 1장 + 사진 세트 완성</li>
                     <li>저녁에 앱 살아나면 사진 넣고 거점 저장 / 안 되면 폴더로 전달</li>
                 </ol>
-                <div class="tip">필수 사진: 전압·저항·절연·충전기·배전반·MCCB·계량기·전체샷·(특이사항)</div>
+                <div class="tip">필수 사진: 전경·충전기·분전반·접지저항·전압·절연 · (보안상 촬영 불가면 해당 버튼)</div>
             </div>
             <div class="manual-sec">
                 <h3>빠른 실행</h3>
@@ -1838,19 +1845,19 @@
                 <h3>1. 어디에 무엇이 저장되나 (제일 중요)</h3>
                 <ul>
                     <li><b>사진만 찍었을 때</b> → <b>이 폰 앱 안</b>에만 임시 저장. 구글에는 아직 안 감.</li>
-                    <li><b>사진을 폰으로 내보내기</b> → 지금 거점 사진을 zip으로 <b>폰 다운로드/파일</b>에 저장. (백업용 · 구글과 별개)</li>
-                    <li><b>이 거점 점검 완료 → 저장</b> → <b>구글 시트</b>에 한 줄 기록 + <b>구글 드라이브</b> 거점 폴더에 사진 업로드.</li>
-                    <li><b>저녁 보고 (내역)</b> → 오늘 점검한 것을 <b>일지 양식 엑셀</b> + <b>시군/충전소/거점 폴더 사진</b>으로 다시 묶어서 폰에 저장·카톡 전송.</li>
+                    <li><b>이 거점 점검 완료</b> → <b>폰에 사진+엑셀 zip</b> 자동 저장. 인터넷 되면 같은 zip을 드라이브에 1회, 시트에 1줄.</li>
+                    <li>지하·신호 약하면 구글은 대기열에만 들어가고, 나중에 <b>팀 동기화</b> 또는 설정 <b>재시도</b>로 올립니다.</li>
+                    <li><b>저녁 보고 (내역)</b> → 오늘 점검분을 일지 엑셀+폴더로 다시 묶어 폰/카톡.</li>
                 </ul>
-                <div class="tip">정리: 찍기=폰앱 / 거점완료=시트+드라이브 / 저녁=일지엑셀+폴더묶음. 서로 역할이 다릅니다.</div>
+                <div class="tip">정리: 거점완료=폰 zip 우선 → 구글은 zip 1회+시트. 장당 업로드로 오래 기다리지 않습니다.</div>
             </div>
 
             <div class="manual-sec">
                 <h3>2. 하루 일과 순서</h3>
                 <ol>
                     <li>홈에서 <b>이름</b> 적기</li>
-                    <li>충전소·거점 고르기 → 사진 찍기 (앱에만 저장)</li>
-                    <li>6·7번으로 MCCB·제조번호 크게 찍기</li>
+                    <li>충전소·거점 고르기 → 사진 찍기 (전경→충전기→분전반→접지저항→전압→절연)</li>
+                    <li>분전반 사진 보고 <b>MCCB·계량기번호·접지저항을 직접 입력</b></li>
                     <li><b>이 거점 점검 완료</b> → 확인 → <b>이 거점 저장</b> (이때 시트·드라이브)</li>
                     <li>다음 거점 반복</li>
                     <li>저녁에 <b>내역</b> → 동기화 → 일지 엑셀 / 오늘 폴더로 저장</li>
@@ -1862,8 +1869,8 @@
                 <ul>
                     <li><b>앱 카메라</b>가 기본입니다. 셔터만 누르면 확인 없이 연속 촬영됩니다.</li>
                     <li><b>폰카메라</b>는 OS 「사용/확인」이 한 번 뜬 뒤, 바로 다음 촬영이 다시 열립니다.</li>
-                    <li><b>1~5, 8번</b> 필수. <b>6·7번</b>은 일지용 용량·제조번호.</li>
-                    <li>50A·75A / 제조번호는 <b>숫자만 화면 절반 이상</b> 크게.</li>
+                    <li><b>1~6번</b> 필수(전경·충전기·분전반·접지저항·전압·절연). 보안상 못 찍으면 <b>사진 촬영 불가</b>.</li>
+                    <li>차단기 용량은 <b>50/75/125</b> 버튼, 계량기번호·비고는 직접 입력(일지 비고란 반영).</li>
                     <li>찍은 사진은 목록에서 눌러 <b>좌우로 밀어</b> 확인할 수 있습니다.</li>
                 </ul>
             </div>
@@ -1872,7 +1879,7 @@
                 <h3>4. 거점 완료 = 구글 연동</h3>
                 <ol>
                     <li><b>이 거점 점검 완료</b>를 누릅니다.</li>
-                    <li>확인 화면에서 접지저항·MCCB·제조번호를 봅니다. 제조번호는 <b>08-47-0019049</b>처럼 대시를 남깁니다.</li>
+                    <li>확인 화면에서 분전반 사진을 보며 접지저항·MCCB·제조번호를 <b>직접 확인·입력</b>합니다. 제조번호는 <b>08-47-0019049</b>처럼 대시를 남깁니다.</li>
                     <li><b>이 거점 저장</b> → 사진이 드라이브로 올라가고, 시트에 기록이 들어갑니다.</li>
                 </ol>
                 <div class="tip">드라이브 경로: 내 드라이브 / 전기차충전소점검_대전팀 / 점검사진 / 지역 / 시군 / 충전소 / 거점폴더</div>
@@ -1926,7 +1933,7 @@
                 <h3>9. 자주 막히는 것</h3>
                 <ul>
                     <li>버전이 안 바뀌면 → 홈 <b>강제 새로고침</b> (상단 v번호 확인)</li>
-                    <li>칸이 비면 → 6·7번 다시 찍거나 직접 적기</li>
+                    <li>칸이 비면 → 분전반 사진 보고 MCCB·계량기를 직접 적기</li>
                     <li>드라이브에 사진이 없으면 → 거점 저장을 했는지 확인</li>
                     <li>카톡 zip에 사진이 적으면 → 오늘 이 폰에서 거점 완료한 것만 들어감</li>
                     <li>앱이 아예 안 되면 → 홈 <b>비상모드</b> (카메라+메모로 진행)</li>
@@ -1960,9 +1967,9 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
-    <script src="station_data.js?v=4.78"></script>
+    <script src="station_data.js?v=4.81"></script>
     <script>
-        const APP_VERSION = '4.78';
+        const APP_VERSION = '4.81';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -2014,15 +2021,13 @@
         const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzE-BfYWzjRC3atnA6lCDCqTW8n0qj2vODyWu0jpfnIDMm-R-GINyOivFJkA6JWjRoF/exec';
 
         const photoTypes = [
-            { id: 'voltage', label: '1. 전압', required: true },
-            { id: 'resistance', label: '2. 저항', required: true },
-            { id: 'insulation', label: '3. 절연', required: true },
-            { id: 'charger', label: '4. 충전기', required: true },
-            { id: 'panel', label: '5. 배전반', required: true },
-            { id: 'mccbClose', label: '6. MCCB용량', required: false },
-            { id: 'meterClose', label: '7. 계량기 제조번호', required: false },
-            { id: 'overview', label: '8. 충전소 전체샷', required: true },
-            { id: 'issue', label: '9. 특이사항', required: false }
+            { id: 'overview', label: '1. 전경', required: true },
+            { id: 'charger', label: '2. 충전기', required: true },
+            { id: 'panel', label: '3. 분전반', required: true },
+            { id: 'resistance', label: '4. 접지저항', required: true },
+            { id: 'voltage', label: '5. 전압', required: true },
+            { id: 'insulation', label: '6. 절연', required: true },
+            { id: 'issue', label: '7. 기타', required: false }
         ];
 
         let state = {
@@ -2031,6 +2036,7 @@
             station: '',
             selectedZone: null,
             photoData: {},
+            photoExempt: false,
             completedZones: [],
             allHistory: [],
             todayInspected: 0,
@@ -2218,6 +2224,34 @@
             return { count: last, confirmed: last != null };
         }
 
+        async function confirmSheetSaved(loc, record) {
+            const station = (loc && loc.station) || (record && record.station) || '';
+            const zone = (loc && loc.zone) || '';
+            for (let i = 0; i < 5; i++) {
+                await waitMs(900 + i * 300);
+                const rec = await googleJsonp(
+                    'action=record'
+                    + '&station=' + encodeURIComponent(station)
+                    + '&zone=' + encodeURIComponent(zone)
+                    + '&zoneFolder=' + encodeURIComponent((loc && loc.zoneFolder) || '')
+                    + '&zoneLabel=' + encodeURIComponent((loc && loc.zoneLabel) || zone)
+                    + '&region=' + encodeURIComponent((loc && loc.region) || (record && record.region) || '')
+                    + '&city=' + encodeURIComponent((loc && loc.city) || (record && record.city) || ''),
+                    15000
+                );
+                if (rec.ok && rec.data && rec.data.record && rec.data.record.found) return true;
+                const res = await googleJsonp('action=progress', 15000);
+                if (res.ok && res.data && Array.isArray(res.data.progress)) {
+                    const hit = res.data.progress.some((row) =>
+                        String(row.station || '') === String(station)
+                        && (!zone || String(row.zone || '') === String(zone))
+                    );
+                    if (hit) return true;
+                }
+            }
+            return false;
+        }
+
         let currentPhotoId = null;
         let lightboxTarget = null;
         let nativeBurst = false;
@@ -2297,6 +2331,7 @@
                         selectedZone: state.selectedZone,
                         selectedZoneIdx: state.selectedZoneIdx,
                         expansionInspect: !!state.expansionInspect,
+                        photoExempt: !!state.photoExempt,
                         memo: (document.getElementById('memoInput') || {}).value || '',
                         meters: readMeterFields(),
                         inspector: state.inspector,
@@ -2311,6 +2346,23 @@
             }, 250);
         }
 
+        function migrateLegacyPhotoData(photoData) {
+            const data = photoData || {};
+            const panel = Array.isArray(data.panel) ? data.panel.slice() : [];
+            ['mccbClose', 'meterClose'].forEach((oldId) => {
+                const shots = Array.isArray(data[oldId]) ? data[oldId] : [];
+                shots.forEach((shot) => {
+                    if (!shot) return;
+                    const copy = Object.assign({}, shot);
+                    if (copy.label) copy.label = String(copy.label).replace(/MCCB용량|계량기 제조번호/g, '분전반');
+                    panel.push(copy);
+                });
+                delete data[oldId];
+            });
+            data.panel = panel;
+            return data;
+        }
+
         async function restoreWorking() {
             const w = await idbGet('working');
             if (!w || !w.station || !w.selectedZone) return;
@@ -2320,15 +2372,17 @@
             state.selectedZone = w.selectedZone;
             state.selectedZoneIdx = w.selectedZoneIdx || 0;
             state.expansionInspect = !!w.expansionInspect;
-            state.photoData = w.photoData || {};
+            state.photoData = migrateLegacyPhotoData(w.photoData || {});
+            state.photoExempt = !!w.photoExempt;
             if (w.inspector && !state.inspector) state.inspector = w.inspector;
             syncInspectorFields(state.inspector || '');
             fillLocationSelects();
             document.getElementById('memoInput').value = w.memo || '';
             fillMeterFields(w.meters);
             inspectZoneKey = currentZoneKey();
-            if (w.inspecting || totalPhotoCount() > 0) {
+            if (w.inspecting || totalPhotoCount() > 0 || state.photoExempt) {
                 showInspectScreen();
+                setPhotoExempt(state.photoExempt);
             }
         }
 
@@ -2447,6 +2501,225 @@
             return arr;
         }
 
+        function bytesToBase64(bytes) {
+            let binary = '';
+            const chunk = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunk) {
+                binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+            }
+            return btoa(binary);
+        }
+
+        function recordToLogRow(record) {
+            const kind = record.expansion ? '증설' : (record.added ? '추가' : 'base');
+            return {
+                station: record.station || '',
+                zoneIndex: record.zoneIndex || '',
+                chargers: record.chargers || '',
+                chargerNo: record.chargerNo || '',
+                mccb: record.mccb || '',
+                ground: record.ground || '',
+                meterNo: record.meterNo || '',
+                place: remarkForLog(record.zoneName || '', record.memo || '', kind)
+            };
+        }
+
+        function buildZonePackEntries(record, photos) {
+            const loc = {
+                zoneName: record.zoneName,
+                zoneIndex: record.zoneIndex,
+                added: !!record.added,
+                expansion: !!record.expansion
+            };
+            const folder = folderSafe(folderForLabel(loc) || ('거점' + (record.zoneIndex || 1)));
+            const packItem = { record, photos: photos || {} };
+            const entries = [];
+            zonePhotoFiles(packItem).forEach((p) => {
+                const name = String(p.path || '').split('/').pop() || exportPhotoName({ filename: '', label: p.label }, entries.length);
+                entries.push({ name: folder + '/' + name, bytes: dataUrlToBytes(p.data) });
+            });
+            const xlsx = dailyLogXlsxBytes(record.date || todayStamp(), [recordToLogRow(record)]);
+            entries.push({ name: folder + '/점검일지.xlsx', bytes: xlsx });
+            const memo = [
+                '충전소: ' + (record.station || ''),
+                '거점: ' + zoneLabel(record),
+                '점검자: ' + (record.inspector || ''),
+                '일시: ' + (record.date || '') + ' ' + (record.time || ''),
+                'MCCB: ' + (record.mccb || ''),
+                '접지저항: ' + (record.ground || ''),
+                '계량기번호: ' + (record.meterNo || ''),
+                '충전기번호: ' + (record.chargerNo || ''),
+                '메모: ' + (record.memo || '')
+            ].join('\n');
+            entries.push({ name: folder + '/측정값.txt', bytes: utf8Bytes(memo) });
+            return { folder, entries };
+        }
+
+        function buildZonePackFile(record, photos) {
+            const built = buildZonePackEntries(record, photos);
+            const zipBytes = buildZip(built.entries);
+            const zipName = [
+                record.date || todayStamp(),
+                folderSafe(record.city || ''),
+                folderSafe(record.station || '충전소'),
+                built.folder
+            ].filter(Boolean).join('_') + '.zip';
+            const zipFile = new File([zipBytes], zipName, { type: 'application/zip' });
+            return { zipBytes, zipFile, zipName, folder: built.folder, entries: built.entries };
+        }
+
+        async function saveZonePackToPhone(zipFile) {
+            downloadFileToPhone(zipFile);
+            if (isIosPhone()) {
+                try {
+                    if (navigator.canShare && navigator.canShare({ files: [zipFile] })) {
+                        await navigator.share({
+                            files: [zipFile],
+                            title: zipFile.name,
+                            text: '거점 점검 세트(사진+엑셀). 파일에 저장하세요.'
+                        });
+                    }
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+        }
+
+        async function loadPendingSync() {
+            const list = await idbGet('pending-sync');
+            return Array.isArray(list) ? list : [];
+        }
+
+        async function savePendingSync(list) {
+            await idbSet('pending-sync', list || []);
+            updatePendingSyncStatus();
+        }
+
+        async function queuePendingSync(job) {
+            const list = await loadPendingSync();
+            const idx = list.findIndex((j) => j.id === job.id);
+            if (idx >= 0) list[idx] = job;
+            else list.push(job);
+            await savePendingSync(list);
+        }
+
+        async function updatePendingSyncStatus() {
+            const el = document.getElementById('pendingSyncStatus');
+            if (!el) return;
+            try {
+                const list = await loadPendingSync();
+                const n = list.filter((j) => j.sheetPending || j.drivePending).length;
+                el.textContent = n
+                    ? '구글 대기 ' + n + '건 · 신호 될 때 「대기 중인 구글 업로드 재시도」를 누르세요.'
+                    : '구글 대기 없음';
+            } catch (err) {
+                el.textContent = '';
+            }
+        }
+
+        async function uploadZoneZipNow(loc, zipBytes, zipName) {
+            if (!zipBytes || !zipBytes.length) return false;
+            // Apps Script 실사용 한도 여유: 약 6MB 넘으면 zip 업로드 생략(대기열에서 장당 대체)
+            if (zipBytes.length > 6 * 1024 * 1024) return false;
+            const drive = driveFolderFields(loc);
+            await postGoogle({
+                action: 'zip',
+                ...drive,
+                filename: zipName,
+                label: '거점세트',
+                data: 'data:application/zip;base64,' + bytesToBase64(zipBytes)
+            });
+            return true;
+        }
+
+        async function postSheetRecord(record, loc, editing) {
+            await postGoogle({
+                action: editing ? 'update' : 'complete',
+                date: editing ? (record.originalDate || record.date) : record.date,
+                time: record.time,
+                inspector: record.inspector,
+                region: record.region,
+                city: record.city,
+                station: record.station,
+                zone: loc.zone,
+                zoneFolder: loc.zoneFolder,
+                zoneLabel: loc.zone,
+                chargers: record.chargers,
+                maker: record.maker || '',
+                gps: record.gps ? `${record.gps.lat}, ${record.gps.lng}` : '',
+                memo: record.memo || '',
+                address: record.address || '',
+                photoCount: record.photoCount,
+                v220: record.v220,
+                v380: record.v380,
+                ground: record.ground,
+                insul: record.insul,
+                mccb: record.mccb,
+                meterNo: record.meterNo,
+                chargerNo: record.chargerNo
+            });
+        }
+
+        async function flushPendingSync(statusEl) {
+            const list = await loadPendingSync();
+            if (!list.length) {
+                if (statusEl) statusEl.textContent = '대기 중인 구글 전송이 없습니다.';
+                return { done: 0, left: 0 };
+            }
+            const probe = await googleJsonp('', 8000);
+            if (!probe.ok) {
+                if (statusEl) statusEl.textContent = '인터넷/구글 연결이 안 됩니다. 나중에 다시 시도하세요.';
+                return { done: 0, left: list.length };
+            }
+            let done = 0;
+            const left = [];
+            for (let i = 0; i < list.length; i++) {
+                const job = list[i];
+                if (statusEl) statusEl.textContent = '구글 재전송 ' + (i + 1) + '/' + list.length + '…';
+                try {
+                    if (job.drivePending) {
+                        const pack = buildZonePackFile(job.record, job.photos || {});
+                        const ok = await uploadZoneZipNow(job.loc, pack.zipBytes, pack.zipName);
+                        if (ok) job.drivePending = false;
+                        else {
+                            // zip이 너무 크면 장당 1회만 시도(확인 대기 없음)
+                            const flat = [];
+                            photoTypes.forEach((type) => {
+                                (job.photos[type.id] || []).forEach((p) => {
+                                    if (p && p.data) flat.push({ ...p, label: type.label, filename: p.filename || nextPhotoFilename(type) });
+                                });
+                            });
+                            for (let p = 0; p < flat.length; p++) {
+                                await postGoogle({
+                                    action: 'photo',
+                                    ...driveFolderFields(job.loc),
+                                    label: flat[p].label,
+                                    filename: flat[p].filename,
+                                    data: flat[p].data
+                                });
+                            }
+                            job.drivePending = false;
+                        }
+                    }
+                    if (job.sheetPending) {
+                        await postSheetRecord(job.record, job.loc, !!job.editing);
+                        job.sheetPending = false;
+                    }
+                } catch (err) {
+                    // keep pending flags
+                }
+                if (job.sheetPending || job.drivePending) left.push(job);
+                else done += 1;
+            }
+            await savePendingSync(left);
+            if (statusEl) {
+                statusEl.textContent = left.length
+                    ? ('완료 ' + done + '건 · 남은 대기 ' + left.length + '건')
+                    : ('구글 대기 ' + done + '건 모두 전송했습니다.');
+            }
+            return { done, left: left.length };
+        }
+
         function buildZip(entries) {
             const encoder = new TextEncoder();
             const locals = [];
@@ -2525,6 +2798,9 @@
 
         async function retryPendingUploads() {
             const el = document.getElementById('googleTestStatus');
+            const queued = await flushPendingSync(el);
+            if (queued.done || queued.left) return;
+            // 예전 방식(장당) 대기분도 한 번 비움
             let pending = allPhotos().filter((p) => p.data && !p.uploaded);
             if (!pending.length) {
                 const last = await idbGet('last-complete');
@@ -2543,7 +2819,7 @@
                 }
             }
             if (!pending.length) {
-                el.textContent = '다시 올릴 사진이 없습니다. 점검을 이어서 하거나, 방금 완료한 거점 사진이 이미 전송된 상태입니다.';
+                el.textContent = '대기 중인 구글 전송이 없습니다. 거점 완료 때 폰 zip은 이미 저장된 상태입니다.';
                 return;
             }
             el.textContent = `사진 ${pending.length}장 재업로드 중...`;
@@ -2577,6 +2853,7 @@
             }
             syncInspectorFields(state.inspector || '');
             updateLocalBackupStatus();
+            updatePendingSyncStatus();
             syncTeamNow(true).catch(() => fetchTeamProgress(false));
             checkAppVersion();
             setInterval(checkAppVersion, 60000);
@@ -2970,6 +3247,9 @@
             const btn = document.getElementById('homeSyncBtn');
             if (el && !quiet) el.textContent = '구글 시트 공통 기록 맞추는 중...';
             if (btn) btn.disabled = true;
+            try {
+                await flushPendingSync(quiet ? null : el);
+            } catch (err) {}
             await fetchTeamProgress(true);
             if (btn) btn.disabled = false;
             const n = (state.teamProgress || []).length;
@@ -2979,6 +3259,7 @@
                     ? `동기화됨 · 팀 완료 ${n}건 · ${when} · 다른 사람도 동기화하면 같은 숫자로 맞춰집니다.`
                     : `동기화 시도함 · ${when} · 시트에 완료가 없거나 인터넷을 확인하세요.`;
             }
+            updatePendingSyncStatus();
             updateStats();
         }
 
@@ -3196,7 +3477,7 @@
             '무안군': [34.990, 126.482], '보령시': [36.333, 126.613], '부여군': [36.276, 126.910],
             '서귀포시': [33.254, 126.560], '서산시': [36.785, 126.450], '서천군': [36.080, 126.692],
             '세종시': [36.480, 127.289], '순천시': [34.951, 127.487], '아산시': [36.790, 127.002],
-            '여수시': [34.770, 127.662], '영광군': [35.277, 126.512], '영암군': [34.800, 126.697],
+            '여수시': [34.770, 127.662], '영광군': [35.277, 126.512], '영암군': [34.810, 126.697],
             '예산군': [36.681, 126.845], '옥천군': [36.306, 127.571], '완도군': [34.312, 126.755],
             '완주군': [35.905, 127.162], '음성군': [36.940, 127.690], '익산시': [35.948, 126.958],
             '장성군': [35.302, 126.785], '장흥군': [34.682, 126.907], '전주시 덕진구': [35.848, 127.120],
@@ -3963,12 +4244,14 @@
                 state.originalDate = '';
                 state.expansionInspect = true;
                 state.photoData = {};
+                state.photoExempt = false;
                 photoTypes.forEach((p) => { state.photoData[p.id] = []; });
                 document.getElementById('memoInput').value = '';
                 clearMeterFields();
                 inspectZoneKey = currentZoneKey();
                 document.getElementById('uploadStatus').textContent = '';
                 showInspectScreen();
+                setPhotoExempt(false);
                 persistWorking();
                 return;
             }
@@ -4000,8 +4283,9 @@
             const key = currentZoneKey();
             state.editing = false;
             state.originalDate = '';
-            if (key !== inspectZoneKey || totalPhotoCount() === 0) {
+            if (key !== inspectZoneKey || (totalPhotoCount() === 0 && !state.photoExempt)) {
                 state.photoData = {};
+                state.photoExempt = false;
                 photoTypes.forEach(p => { state.photoData[p.id] = []; });
                 document.getElementById('memoInput').value = '';
                 clearMeterFields();
@@ -4063,6 +4347,7 @@
             const chargerNo = document.getElementById('logChargerNo');
             if (chargerNo && !chargerNo.value) chargerNo.value = chargerNoDefault();
             syncInspectorFields(state.inspector || '');
+            setPhotoExempt(!!state.photoExempt);
             renderChecklist();
             updateGPSDisplay();
             startLockHeartbeat();
@@ -4339,10 +4624,12 @@
         }
 
         function cameraHintFor(photoId) {
+            if (photoId === 'overview') return '충전소·거점 전경이 나오게';
+            if (photoId === 'charger') return '충전기가 잘 보이게';
+            if (photoId === 'panel') return '분전반 + MCCB·계량기가 같이 보이게(확인용). 숫자는 직접 입력';
+            if (photoId === 'resistance') return '가까이 대고 접지저항 숫자가 크게 보이게';
             if (photoId === 'voltage') return '가까이 대고 전압 숫자가 크게 보이게. 보이는 그대로 저장';
-            if (photoId === 'resistance') return '가까이 대고 저항 숫자가 크게 보이게';
             if (photoId === 'insulation') return '가까이 대고 절연 숫자가 크게 보이게';
-            if (photoId === 'overview') return '충전소 전체가 나오게';
             return '보이는 화면 전체가 저장됩니다';
         }
 
@@ -4468,7 +4755,49 @@
         }
 
         function missingRequired() {
+            if (state.photoExempt) return [];
             return photoTypes.filter((p) => p.required && photosOf(p.id).length === 0);
+        }
+
+        const NO_PHOTO_NOTE = '사진촬영불가(보안)';
+
+        function ensureNoPhotoRemark() {
+            const el = document.getElementById('memoInput');
+            if (!el) return;
+            const cur = String(el.value || '').trim();
+            if (cur.indexOf('사진촬영불가') >= 0) return;
+            el.value = cur ? (cur + '\n' + NO_PHOTO_NOTE) : NO_PHOTO_NOTE;
+            persistWorking();
+        }
+
+        function setPhotoExempt(on) {
+            state.photoExempt = !!on;
+            const btn = document.getElementById('noPhotoBtn');
+            if (btn) {
+                btn.textContent = state.photoExempt
+                    ? '📷 사진 촬영 불가 · 적용됨 (다시 누르면 해제)'
+                    : '📷 사진 촬영 불가 (보안)';
+                btn.style.background = state.photoExempt ? '#7c2d12' : '';
+            }
+            if (state.photoExempt) ensureNoPhotoRemark();
+            checkCanComplete();
+            persistWorking();
+        }
+
+        function applyMccbValue(value) {
+            const el = document.getElementById('logMccb');
+            if (!el) return;
+            el.value = value;
+            markCloseFieldTouched('logMccb');
+            delete el.dataset.fromPhoto;
+            delete el.dataset.auto;
+            document.querySelectorAll('#reviewBody [data-meter="logMccb"]').forEach((input) => {
+                input.value = value;
+                delete input.dataset.fromPhoto;
+                delete input.dataset.auto;
+            });
+            updateMeterHint();
+            persistWorking();
         }
 
         function closeReview() {
@@ -4518,7 +4847,7 @@
                 '접지저항: ',
                 '계량기번호: ',
                 '특이사항: 없음',
-                '사진: 전압/저항/절연/충전기/배전반/MCCB/계량기/전체샷',
+                '사진: 전경/충전기/분전반/접지저항/전압/절연',
                 '비고: 앱 장애로 카메라·메모 대체'
             ].join('\n');
         }
@@ -4534,16 +4863,15 @@
             const p = emergencyPlace();
             return [
                 '[촬영 체크리스트] ' + p.city + ' / ' + p.station + ' / ' + p.zone,
-                '□ 1 전압',
-                '□ 2 저항',
-                '□ 3 절연',
-                '□ 4 충전기',
-                '□ 5 배전반',
-                '□ 6 MCCB용량(숫자 크게)',
-                '□ 7 계량기 제조번호(숫자 크게)',
-                '□ 8 충전소 전체샷',
-                '□ 9 특이사항(있을 때만)',
-                '파일명 예: ' + p.city + '_' + p.station + '_거점' + p.zoneIdx + '_전압'
+                '□ 1 전경',
+                '□ 2 충전기',
+                '□ 3 분전반(MCCB·계량기 확인용)',
+                '□ 4 접지저항',
+                '□ 5 전압',
+                '□ 6 절연',
+                '□ 7 특이사항(있을 때만)',
+                '메모: MCCB·계량기번호는 직접 기입',
+                '파일명 예: ' + p.city + '_' + p.station + '_거점' + p.zoneIdx + '_전경'
             ].join('\n');
         }
 
@@ -5233,97 +5561,22 @@
             return true;
         }
 
-        async function refreshClosePhotoFields(photoId) {
-            const id = closeReadId(photoId);
-            if (closeFieldLocked(id)) {
-                updateMeterHint();
-                persistWorking();
-                return;
-            }
-            const shots = usableCloseShots(photoId);
-            if (!shots.length) {
-                clearFieldValue(id);
-                updateMeterHint();
-                persistWorking();
-                return;
-            }
-            try {
-                const value = await ocrCloseValue(shots[shots.length - 1].data, photoId === 'mccbClose' ? 'mccb' : 'meter');
-                if (closeFieldLocked(id) || !usableCloseShots(photoId).length) return;
-                if (value) {
-                    const current = String((document.getElementById(id) || {}).value || '').trim();
-                    const next = current && sameMeterRead(current, value) ? richerMeter(current, value) : value;
-                    setReadValue(id, next, true);
-                } else clearFieldValue(id);
-            } catch (err) {}
+        async function refreshClosePhotoFields() {
+            // v4.81: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
             updateMeterHint();
             persistWorking();
         }
 
         async function readMccbAndMeter() {
+            // v4.81: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
             const sub = document.getElementById('reviewSub');
-            if (sub) sub.textContent = '6번 MCCB·7번 제조번호 사진만 읽는 중...';
-            const jobs = [
-                ['mccbClose', 'logMccb', 'mccb', 'MCCB'],
-                ['meterClose', 'logMeterNo', 'meter', '제조번호']
-            ];
-            try {
-                const notes = [];
-                let blurryOnly = false;
-                for (let i = 0; i < jobs.length; i++) {
-                    const photoId = jobs[i][0];
-                    const fieldId = jobs[i][1];
-                    const kind = jobs[i][2];
-                    const label = jobs[i][3];
-                    const field = document.getElementById(fieldId);
-                    const existing = field ? String(field.value || '').trim() : '';
-                    const all = photosOf(photoId).filter((item) => item.data);
-                    const shots = all.filter((item) => !item.blurry);
-                    if (all.length && !shots.length) blurryOnly = true;
-                    if (closeFieldLocked(fieldId) || (existing && field.dataset.fromPhoto === '1')) {
-                        if (existing) notes.push(label + ' ' + existing);
-                        continue;
-                    }
-                    if (!shots.length) continue;
-                    const value = await ocrCloseValue(shots[shots.length - 1].data, kind);
-                    if (closeFieldLocked(fieldId)) continue;
-                    if (value && setReadValue(fieldId, value, true)) notes.push(label + ' ' + value);
-                }
-                updateMeterHint();
-                persistWorking();
-                if (!sub) return;
-                if (notes.length) sub.textContent = '6·7번 사진에서 넣음: ' + notes.join(', ') + '. 다르면 그 칸만 고치세요.';
-                else if (blurryOnly) sub.textContent = '흐린 사진은 읽지 않았습니다. 숫자만 크게 다시 찍거나 직접 적으세요.';
-                else sub.textContent = '6·7번 사진에서만 읽습니다. 확실하지 않으면 빈칸이니 직접 적으세요.';
-            } catch (err) {
-                if (sub) sub.textContent = '판독에 실패했습니다. 이전 값은 유지합니다. MCCB와 계량기 제조번호만 직접 적으세요.';
-            }
+            if (sub) sub.textContent = '분전반 사진을 보고 MCCB·계량기·접지저항을 직접 적으세요.';
+            updateMeterHint();
+            persistWorking();
         }
 
-        async function readCloseShotNow(photoId, dataUrl, blurry) {
-            const id = closeReadId(photoId);
-            const label = photoId === 'mccbClose' ? 'MCCB' : '제조번호';
-            try {
-                if (blurry) {
-                    showCameraWarn('흐린 사진은 읽지 않았습니다. 이미 넣은 값은 그대로입니다.');
-                    return;
-                }
-                if (closeFieldLocked(id)) {
-                    showCameraWarn('직접 적은 값은 유지합니다. 사진 값으로 바꾸려면 칸을 비우세요.');
-                    return;
-                }
-                showCameraWarn(label + ' 읽는 중…');
-                const value = await ocrCloseValue(dataUrl, photoId === 'mccbClose' ? 'mccb' : 'meter');
-                const result = applyCloseRead(id, value);
-                persistWorking();
-                updateMeterHint();
-                if (result === 'set') showCameraWarn(label + ' ' + value + ' 넣었습니다. 사진과 다르면 칸에서 고치세요.');
-                else if (result === 'conflict') showCameraWarn('방금 사진의 숫자가 이전과 다릅니다. 칸을 비웠으니 맞는 숫자를 직접 적으세요.');
-                else if (result === 'kept') showCameraWarn('이번 사진에서는 숫자를 확정하지 못했습니다. 이전 값은 그대로입니다.');
-                else showCameraWarn('숫자가 확실하지 않아 비워 두었습니다. 숫자만 크게 다시 찍거나 직접 적으세요.');
-            } catch (err) {
-                showCameraWarn('판독 실패. 이전 값은 유지합니다. 필요하면 직접 적으세요.');
-            }
+        async function readCloseShotNow() {
+            // OCR 자동기입 비활성
         }
 
         async function readZonePhotosIntoFields() {
@@ -5441,44 +5694,53 @@
                 };
                 const chargerEl = document.getElementById('logChargerNo');
                 if (chargerEl && !chargerEl.value) chargerEl.value = numbers;
-                const blocks = [
-                    { id: 'mccbClose', guide: place.zone + ' · 충전기 ' + count + '대. 6번 사진만 읽습니다. 배전반 사진은 용량에 넣지 않습니다.', fields: [['logMccb', '이 거점 MCCB용량', '50A 또는 75A']] },
-                    { id: 'meterClose', guide: '7번 사진은 08-47-0019049처럼 세 칸이 한 줄로 보이게 찍으세요. 대시까지 제조번호입니다.', fields: [['logMeterNo', '이 거점 제조번호', '08-47-0019049'], ['meterGround', '접지저항', '저항 사진의 숫자']] }
-                ];
                 title.textContent = '이 거점 측정값';
-                sub.textContent = '국소명·거점·충전기 수·번호·장소는 자동입니다. 접지저항·MCCB·제조번호를 확인하세요.';
+                const memoNow = String((document.getElementById('memoInput') || {}).value || '').trim();
+                sub.textContent = state.photoExempt
+                    ? '사진 촬영 불가 거점입니다. 차단기 용량·계량기·접지저항·비고를 직접 확인하세요.'
+                    : '분전반 사진을 보고 MCCB·계량기·접지저항을 직접 적으세요. 사진 자동인식은 하지 않습니다.';
                 const autoCard = `<div class="review-block">
                     <h4>자동으로 시트에 들어갑니다</h4>
-                    <div class="review-guide">국소명 · 거점 · 충전기 수 · 충전기 번호 · 장소. 사진에서 읽지 않습니다.</div>
+                    <div class="review-guide">국소명 · 거점 · 충전기 수 · 충전기 번호. 비고는 아래 입력칸 내용이 일지 비고란으로 갑니다.</div>
                     <div style="font-size:14px;line-height:1.7;">
                         국소명 ${htmlEscape(state.station || '')}<br>
                         거점 ${htmlEscape(place.zone || '')}<br>
                         충전기수 ${count}대<br>
                         충전기번호 ${htmlEscape(numbers)}<br>
-                        비고 ${htmlEscape(zone.name || '')}
+                        비고 ${htmlEscape(memoNow || zone.name || '')}
                     </div>
                 </div>`;
-                body.innerHTML = autoCard + blocks.map((block) => {
-                    const type = photoTypes.find((p) => p.id === block.id);
-                    const shots = photosOf(block.id);
-                    const alsoThumbs = block.also && photosOf(block.also).length ? '<div class="review-thumbs" style="margin-top:6px;">' + thumbsOf(block.also) + '</div>' : '';
-                    return `<div class="review-block">
-                        <h4>${type.label} · ${shots.length}장</h4>
-                        <div class="review-guide">${htmlEscape(block.guide)}</div>
-                        <div class="review-thumbs">${thumbsOf(block.id)}</div>
-                        ${alsoThumbs}
-                        <div class="meter-grid" style="margin-top:8px;">${block.fields.map((f) => fieldInput(f[0], f[1], f[2])).join('')}</div>
-                        <button type="button" class="btn btn-secondary btn-small" data-shot="${block.id}" style="margin-top:8px;">${block.id === 'meterClose' ? '세 칸이 보이게 다시 찍기' : '숫자만 크게 찍기'}</button>
-                    </div>`;
-                }).join('') + ['panel', 'overview', 'issue'].filter((id) => photosOf(id).length).map((id) => {
-                    const type = photoTypes.find((p) => p.id === id);
-                    return `<div class="review-block"><h4>${type.label} · ${photosOf(id).length}장</h4><div class="review-thumbs">${thumbsOf(id)}</div></div>`;
-                }).join('');
+                const panelCard = `<div class="review-block">
+                    <h4>3. 분전반 · ${photosOf('panel').length}장 ${state.photoExempt ? '(촬영 불가)' : '(확인용)'}</h4>
+                    <div class="review-guide">${htmlEscape(state.photoExempt
+                        ? (place.zone + ' · 보안 등으로 사진 없이 진행. 값은 직접 입력하세요.')
+                        : (place.zone + ' · 충전기 ' + count + '대. MCCB·계량기가 보이게 찍은 사진입니다. 숫자는 직접 입력하세요.'))}</div>
+                    <div class="review-thumbs">${thumbsOf('panel')}</div>
+                    <div class="meter-grid" style="margin-top:8px;">
+                        ${fieldInput('logMccb', '차단기(MCCB) 용량', '50A / 75A / 125A')}
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px;">
+                            <button type="button" class="btn btn-secondary btn-small" data-mccb="50A">50A</button>
+                            <button type="button" class="btn btn-secondary btn-small" data-mccb="75A">75A</button>
+                            <button type="button" class="btn btn-secondary btn-small" data-mccb="125A">125A</button>
+                        </div>
+                        ${fieldInput('logMeterNo', '계량기 제조번호 (직접 입력)', '08-47-0019049')}
+                        ${fieldInput('meterGround', '접지저항', '저항 사진의 숫자')}
+                        ${fieldInput('logChargerNo', '충전기번호', '예: 1~4')}
+                        ${fieldInput('memoInput', '비고 (일지 비고란)', '사진촬영불가, 이상내용 등')}
+                    </div>
+                    ${state.photoExempt ? '' : '<button type="button" class="btn btn-secondary btn-small" data-shot="panel" style="margin-top:8px;">분전반 다시 찍기</button>'}
+                </div>`;
+                const extraCards = ['overview', 'charger', 'resistance', 'voltage', 'insulation', 'issue']
+                    .filter((id) => photosOf(id).length)
+                    .map((id) => {
+                        const type = photoTypes.find((p) => p.id === id);
+                        return `<div class="review-block"><h4>${type.label} · ${photosOf(id).length}장</h4><div class="review-thumbs">${thumbsOf(id)}</div></div>`;
+                    }).join('');
+                body.innerHTML = autoCard + panelCard + extraCards;
                 go.classList.remove('hidden');
                 go.textContent = '이 거점 저장';
             }
             overlay.classList.remove('hidden');
-            if (!(mode === 'missing' || missing.length)) readMccbAndMeter();
         }
 
         function layoutSquareGuide() {
@@ -5786,8 +6048,7 @@
 
         function stillEdgeLimit() {
             const id = currentPhotoId;
-            if (id === 'mccbClose' || id === 'meterClose') return 3200;
-            if (id === 'voltage' || id === 'resistance' || id === 'insulation') return 2560;
+            if (id === 'panel' || id === 'voltage' || id === 'resistance' || id === 'insulation') return 2560;
             return 2048;
         }
 
@@ -6072,18 +6333,23 @@
                 + '&zoneLabel=' + encodeURIComponent(loc.zoneLabel || '')
                 + '&region=' + encodeURIComponent(loc.region || '')
                 + '&city=' + encodeURIComponent(loc.city || '');
-            for (let i = 0; i < 4; i++) {
-                await waitMs(1500);
+            let lastOk = false;
+            for (let i = 0; i < 5; i++) {
+                await waitMs(1200 + i * 400);
                 const res = await googleJsonp(q, 20000);
-                const photos = res.ok && res.data && res.data.record && res.data.record.photos;
-                if (!Array.isArray(photos)) return null;
+                if (!res.ok || !res.data) continue;
+                lastOk = true;
+                const photos = res.data.record && res.data.record.photos;
+                if (!Array.isArray(photos)) continue;
                 if (photos.some((p) => p.name === filename)) return true;
             }
-            return false;
+            // 조회 자체가 안 되면(응답 없음) null, 조회는 됐는데 파일 없으면 false
+            return lastOk ? false : null;
         }
 
-        async function uploadPhotoNow(item) {
+        async function uploadPhotoNow(item, attempt) {
             if (item.cancelled || !item.data || item.uploaded) return;
+            const tries = Math.max(1, attempt || 1);
             item.uploading = true;
             item.failed = false;
             renderChecklist();
@@ -6103,12 +6369,34 @@
                         ...loc,
                         filename: item.filename
                     });
+                    item.uploading = false;
                     return;
                 }
-                item.uploaded = seen !== false;
-                item.failed = seen === false;
-                item.uploading = false;
+                if (seen === true) {
+                    item.uploaded = true;
+                    item.failed = false;
+                    item.uploading = false;
+                } else if (seen === null && tries < 3) {
+                    // 확인 조회 실패 → 재시도
+                    item.uploading = false;
+                    await waitMs(800);
+                    return uploadPhotoNow(item, tries + 1);
+                } else if (seen === false && tries < 3) {
+                    item.uploading = false;
+                    await waitMs(800);
+                    return uploadPhotoNow(item, tries + 1);
+                } else {
+                    // 확인 불가여도 전송은 했을 수 있음 → 완료 단계에서 폴더 장수로 최종 확인
+                    item.uploaded = seen !== false;
+                    item.failed = seen === false;
+                    item.uploading = false;
+                }
             } catch (err) {
+                if (tries < 3) {
+                    item.uploading = false;
+                    await waitMs(800);
+                    return uploadPhotoNow(item, tries + 1);
+                }
                 item.uploading = false;
                 item.failed = true;
             }
@@ -6122,7 +6410,7 @@
             if (!photoId || !type || !fileList || !fileList.length) return 0;
             if (square === undefined) square = cameraSquare;
             const meter = ['voltage', 'resistance', 'insulation'].includes(photoId);
-            const closeRead = photoId === 'mccbClose' || photoId === 'meterClose';
+            const panel = photoId === 'panel';
             let added = 0;
             for (const file of fileList) {
                 if (!file.type.startsWith('image/')) continue;
@@ -6130,11 +6418,11 @@
                 if (square) dataUrl = await cropCenterSquare(dataUrl);
                 const full = await compressImage(
                     dataUrl,
-                    closeRead ? 2200 : (meter ? 1920 : 1600),
-                    closeRead ? 0.9 : (meter ? 0.85 : 0.75)
+                    panel ? 1920 : (meter ? 1920 : 1600),
+                    panel ? 0.85 : (meter ? 0.85 : 0.75)
                 );
                 const thumb = await compressImage(full, 720, 0.6);
-                const blurry = (meter || closeRead) && (await blurScore(full)) < (closeRead ? 40 : 55);
+                const blurry = meter && (await blurScore(full)) < 55;
                 const item = {
                     thumb,
                     data: full,
@@ -6151,9 +6439,8 @@
                 renderChecklist();
                 // 드라이브는 거점 완료 시에만 올림. 잘못 찍은 장은 지우면 폰에서만 사라짐.
                 if (blurry) showCameraWarn('숫자가 흐릴 수 있습니다. 다시 찍어 주세요.');
-                else if (photoId === 'mccbClose' || photoId === 'meterClose') showCameraWarn('폰에 저장 · 숫자 읽는 중…');
+                else if (panel) showCameraWarn('폰에 저장됨 · MCCB·계량기는 직접 입력 · 거점 완료 시 드라이브');
                 else showCameraWarn('폰에 저장됨 · 거점 완료 시 드라이브로 올라갑니다.');
-                if (photoId === 'mccbClose' || photoId === 'meterClose') readCloseShotNow(photoId, full, blurry);
             }
             if (navigator.vibrate) navigator.vibrate(50);
             persistWorking();
@@ -6316,9 +6603,6 @@
             if (!item) return;
             item.cancelled = true;
             photosOf(photoId).splice(index, 1);
-            // 사진부터 지운 뒤, 6·7번이면 칸 값을 즉시 비움 (저장보다 먼저).
-            if (photoId === 'mccbClose') clearPhotoFilledMccb();
-            if (photoId === 'meterClose') clearPhotoFilledMeter();
             closeLightbox();
             renderChecklist();
             updateMeterHint();
@@ -6333,10 +6617,6 @@
                     ...driveFolderFields(item.location || currentLocationFields()),
                     filename: item.filename
                 }).catch(() => {});
-            }
-            // 남은 6·7번 사진이 있으면 그걸로만 다시 읽고, 없으면 빈칸 유지.
-            if (photoId === 'mccbClose' || photoId === 'meterClose') {
-                refreshClosePhotoFields(photoId);
             }
         }
 
@@ -6557,6 +6837,9 @@
             if (!named) {
                 warn.classList.remove('hidden');
                 warn.textContent = '⚠️ 점검자 이름을 적어야 완료할 수 있습니다';
+            } else if (state.photoExempt) {
+                warn.classList.remove('hidden');
+                warn.textContent = '📷 사진 촬영 불가 적용됨 · 비고에 사유를 남기고 완료할 수 있습니다';
             } else if (missing.length) {
                 warn.classList.remove('hidden');
                 warn.textContent = '⚠️ 아직 없음: ' + missing.map((p) => p.label).join(', ');
@@ -6602,6 +6885,12 @@
         }
 
         document.getElementById('completeZoneBtn').addEventListener('click', () => maybeComplete());
+        document.getElementById('noPhotoBtn').addEventListener('click', () => {
+            setPhotoExempt(!state.photoExempt);
+        });
+        document.querySelectorAll('[data-mccb]').forEach((btn) => {
+            btn.addEventListener('click', () => applyMccbValue(btn.getAttribute('data-mccb')));
+        });
         document.getElementById('reviewBack').addEventListener('click', closeReview);
         document.getElementById('reviewGo').addEventListener('click', () => {
             copyReviewMeters();
@@ -6619,6 +6908,11 @@
             finishComplete();
         });
         document.getElementById('reviewBody').addEventListener('click', (e) => {
+            const mccbBtn = e.target.closest('[data-mccb]');
+            if (mccbBtn) {
+                applyMccbValue(mccbBtn.getAttribute('data-mccb'));
+                return;
+            }
             const confirmBtn = e.target.closest('[data-confirm]');
             if (confirmBtn) {
                 const id = confirmBtn.getAttribute('data-confirm');
@@ -6681,6 +6975,7 @@
             const zone = state.selectedZone;
             const meters = readMeterFields();
             const measured = meterLineForMemo();
+            if (state.photoExempt) ensureNoPhotoRemark();
             const userMemo = memoWithoutTemp(document.getElementById('memoInput').value.trim());
             const memo = [userMemo, measured].filter(Boolean).join('\n');
             const btn = document.getElementById('completeZoneBtn');
@@ -6690,6 +6985,7 @@
 
             const photoCount = totalPhotoCount();
             const inspectedCount = inspectChargerCount(zone);
+            const editingNow = !!state.editing;
             const record = {
                 station: state.station,
                 zoneId: state.expansionInspect ? ('expand-' + zone.id) : zone.id,
@@ -6702,6 +6998,7 @@
                 serials: zone.serials,
                 time: new Date().toLocaleTimeString(),
                 date: new Date().toISOString().split('T')[0],
+                originalDate: editingNow ? (state.originalDate || '') : '',
                 gps: state.currentGPS,
                 memo,
                 inspector: state.inspector,
@@ -6715,101 +7012,107 @@
                 insul: meters.insul,
                 mccb: meters.mccb,
                 meterNo: meters.meterNo,
-                chargerNo: meters.chargerNo || chargerNoDefault()
+                chargerNo: meters.chargerNo || chargerNoDefault(),
+                photoExempt: !!state.photoExempt
             };
 
-            btn.disabled = true;
-            let failed = 0;
+            const loc = currentLocationFields();
+            const photosSnap = snapshotPhotos();
+            let phoneSaved = false;
+            let zipName = '';
+            let driveQueued = true;
+            let sheetQueued = true;
 
             try {
-                status.textContent = '거점 저장: 드라이브로 사진 올리는 중...';
-                await uploadQueue;
-                const pending = allPhotos().filter(p => !p.uploaded && p.data && !p.remote);
-                for (let i = 0; i < pending.length; i++) {
-                    status.textContent = `드라이브 업로드 ${i + 1}/${pending.length}`;
-                    await uploadPhotoNow(pending[i]);
-                }
-                const drive = drivePhotoStats();
-                failed = drive.fail;
-                record.driveOk = drive.sent;
-                record.driveFail = drive.fail;
-                record.photoCount = drive.total;
-                status.textContent = driveCountLine(drive);
-                if (photosStillUploading()) {
-                    status.textContent = '사진이 아직 올라가는 중입니다.';
-                    completingLock = false;
-                    checkCanComplete();
-                    return;
-                }
+                // 1) 폰 세트 먼저 (지하에서도 필수)
+                status.textContent = '폰에 거점 세트(사진+엑셀 zip) 저장 중...';
+                const pack = buildZonePackFile(record, photosSnap);
+                zipName = pack.zipName;
+                await saveZonePackToPhone(pack.zipFile);
+                phoneSaved = true;
+                record.localZip = zipName;
+                record.driveOk = 0;
+                record.driveFail = 0;
+                record.driveConfirmed = false;
 
-                status.textContent = '드라이브 폴더에서 장수 확인 중...';
-                const folder = await confirmDriveFolderCount(drive.total);
-                if (folder.count != null) {
-                    record.driveOk = folder.count;
-                    record.driveFail = Math.max(0, drive.total - folder.count);
-                    record.driveConfirmed = folder.confirmed;
-                    failed = record.driveFail;
-                    status.textContent = driveCountLine({ total: drive.total, sent: drive.sent, fail: record.driveFail, folder: folder.count });
-                }
+                await idbSet('last-complete', { record, photos: photosSnap, savedAt: Date.now() });
+                await saveDailyPack(record, photosSnap);
 
-                const already = !state.editing && (state.expansionInspect
+                const already = !editingNow && (state.expansionInspect
                     ? expansionCovered(state.station, state.city, zone)
                     : isZoneDone(state.station, state.city, zone, state.selectedZoneIdx));
-                if (already) {
-                    record.upload = `시트에 이미 있는 거점 (중복 생략) · 드라이브 ${record.driveOk}장`;
-                } else {
-                    status.textContent = state.editing ? '구글 시트 같은 줄을 수정 중...' : '구글 시트에 기록 중...';
-                    const loc = currentLocationFields();
-                    await postGoogle({
-                        action: state.editing ? 'update' : 'complete',
-                        date: state.editing ? (state.originalDate || record.date) : record.date,
-                        time: record.time,
-                        inspector: record.inspector,
-                        region: record.region,
-                        city: record.city,
-                        station: record.station,
-                        zone: loc.zone,
-                        zoneFolder: loc.zoneFolder,
-                        zoneLabel: loc.zone,
-                        chargers: record.chargers,
-                        maker: record.maker || '',
-                        gps: record.gps ? `${record.gps.lat}, ${record.gps.lng}` : '',
-                        memo: record.memo || '',
-                        address: record.address || '',
-                        photoCount: record.photoCount,
-                        v220: record.v220,
-                        v380: record.v380,
-                        ground: record.ground,
-                        insul: record.insul,
-                        mccb: record.mccb,
-                        meterNo: record.meterNo,
-                        chargerNo: record.chargerNo
-                    });
-                    record.upload = state.editing
-                        ? (failed ? `시트 수정 · 드라이브 ${record.driveOk}장 · 부족 ${failed}장` : `시트 수정 저장 · 드라이브 ${record.driveOk}장 확인`)
-                        : (failed ? `시트 전송 · 드라이브 ${record.driveOk}장 · 부족 ${failed}장` : `시트 저장 · 드라이브 ${record.driveOk}장 확인`);
+
+                const job = {
+                    id: [record.date, record.station, record.zoneId].join('|'),
+                    createdAt: Date.now(),
+                    record: Object.assign({}, record),
+                    photos: photosSnap,
+                    loc,
+                    editing: editingNow,
+                    zipName,
+                    drivePending: true,
+                    sheetPending: !already
+                };
+                await queuePendingSync(job);
+
+                // 2) 구글은 한 번만 빠르게 시도 (장당 확인 대기 없음). 실패해도 완료 처리
+                status.textContent = '구글 전송 시도(zip 1회)… 신호 없으면 나중에 재시도';
+                const online = await googleJsonp('', 5000);
+                if (online.ok) {
+                    try {
+                        const zipOk = await uploadZoneZipNow(loc, pack.zipBytes, pack.zipName);
+                        if (zipOk) {
+                            driveQueued = false;
+                            job.drivePending = false;
+                            record.driveOk = 1;
+                            record.driveConfirmed = true;
+                            allPhotos().forEach((p) => { p.uploaded = true; p.failed = false; });
+                        }
+                    } catch (err) {}
+                    if (!already) {
+                        try {
+                            await postSheetRecord(record, loc, editingNow);
+                            sheetQueued = false;
+                            job.sheetPending = false;
+                            record.sheetOk = true;
+                        } catch (err) {
+                            record.sheetOk = false;
+                        }
+                    } else {
+                        sheetQueued = false;
+                        job.sheetPending = false;
+                        record.sheetOk = true;
+                        record.upload = '시트에 이미 있는 거점 (중복 생략)';
+                    }
+                    await queuePendingSync(job);
+                    if (!job.drivePending && !job.sheetPending) {
+                        const left = (await loadPendingSync()).filter((j) => j.id !== job.id);
+                        await savePendingSync(left);
+                    }
+                }
+
+                if (!record.upload) {
+                    if (!driveQueued && !sheetQueued) {
+                        record.upload = '폰 zip 저장 · 구글 zip+시트 전송 시도함';
+                    } else if (phoneSaved) {
+                        record.upload = '폰 zip 저장 완료 · 구글은 대기열에 넣음(나중에 재시도)';
+                    }
                 }
                 if (droppedDrafts.length) record.upload += ' · 확인 안 한 초안 제외: ' + droppedDrafts.join(', ');
                 status.textContent = record.upload || '';
                 stopLockHeartbeat();
                 await releaseZoneLock();
+                await idbDel('working');
             } catch (err) {
-                record.upload = '구글 전송 실패 (폰에만 저장됨)';
-                alert('구글 전송에 실패했습니다. 기록은 이 폰에 남아 있습니다.');
+                record.upload = phoneSaved
+                    ? '폰 zip은 저장됨 · 구글/추가 저장 일부 실패'
+                    : '저장 실패 — 사진을 폰으로 내보내기로 백업하세요';
+                if (!phoneSaved) alert('폰 세트 저장에 실패했습니다. 「사진을 폰으로 내보내기」로 먼저 백업하세요.');
             } finally {
                 completingLock = false;
             }
 
-            try {
-                const photosSnap = snapshotPhotos();
-                await idbSet('last-complete', { record, photos: photosSnap, savedAt: Date.now() });
-                await saveDailyPack(record, photosSnap);
-                await idbDel('working');
-            } catch (err) {
-                console.warn(err);
-            }
-
-            if (state.editing) {
+            if (editingNow) {
                 const patch = (h) => h.station === record.station && h.zoneId === record.zoneId;
                 const hi = (state.allHistory || []).findIndex(patch);
                 if (hi >= 0) state.allHistory[hi] = Object.assign({}, state.allHistory[hi], record);
@@ -6829,8 +7132,10 @@
             state.expansionInspect = false;
             state.selectedZone = null;
             state.photoData = {};
+            state.photoExempt = false;
             saveState();
             updateLocalBackupStatus();
+            updatePendingSyncStatus();
             updateStats();
             renderCompletedList();
             renderHistory();
@@ -6843,18 +7148,16 @@
             btn.textContent = '이 거점 점검 완료';
             status.textContent = '';
 
-            const driveLine = record.driveConfirmed
-                ? (`사진 ${record.photoCount || 0}장\n드라이브 폴더에서 ${record.driveOk || 0}장 확인됨` +
-                    (record.driveFail ? `\n부족 ${record.driveFail}장. 설정에서 다시 올리기 하세요.` : ''))
-                : (`사진 ${record.photoCount || 0}장 중 드라이브 전송 ${record.driveOk || 0}장` +
-                    (record.driveFail ? `\n실패 ${record.driveFail}장 (다시 올리기)` : '\n폴더 확인은 되지 않았습니다.'));
-            const msg = (record.upload || '').indexOf('중복') >= 0
-                ? `이미 시트에 있는 거점입니다. 한 줄만 유지합니다.\n${driveLine}`
-                : (record.upload || '').indexOf('수정') >= 0
-                    ? (failed ? `수정은 저장됐습니다.\n${driveLine}` : `수정 저장 완료. 시트 같은 줄을 덮어썼습니다.\n${driveLine}`)
-                    : failed
-                        ? `점검은 저장됐습니다.\n${driveLine}`
-                        : `점검 완료.\n${driveLine}`;
+            let msg = '점검 완료.\n';
+            if (record.photoExempt) msg += '사진 촬영 불가 거점 · 비고에 사유 저장\n';
+            msg += phoneSaved
+                ? ('폰 세트 저장: ' + (zipName || 'zip') + '\n(사진/엑셀/측정값)')
+                : '폰 세트 저장 실패 — 내보내기로 백업하세요.';
+            if (!driveQueued && !sheetQueued) msg += '\n구글: zip·시트 전송 시도함';
+            else if (driveQueued || sheetQueued) {
+                msg += '\n구글: 대기열에 저장됨';
+                msg += '\n신호 될 때 설정 → 「대기 중인 구글 업로드 재시도」';
+            }
             alert(msg);
         }
 
@@ -8010,7 +8313,7 @@
                 const isZip = bytes && bytes.length > 400 && bytes[0] === 0x50 && bytes[1] === 0x4b;
                 add(!!isZip, '일지 엑셀 생성 (' + (bytes ? bytes.length : 0) + ' bytes)');
 
-                const fakePhoto = makeTestPhoto('1. 전압');
+                const fakePhoto = makeTestPhoto('1. 전경');
                 const packItem = {
                     record: {
                         date: date,
@@ -8027,8 +8330,9 @@
                         meterNo: '0252508'
                     },
                     photos: {
-                        voltage: [{ data: fakePhoto, filename: '01_1.전압_01.jpg' }],
-                        resistance: [{ data: makeTestPhoto('2. 저항'), filename: '02_2.저항_01.jpg' }]
+                        overview: [{ data: fakePhoto, filename: '01_1.전경_01.jpg' }],
+                        panel: [{ data: makeTestPhoto('3. 분전반'), filename: '03_3.분전반_01.jpg' }],
+                        resistance: [{ data: makeTestPhoto('4. 접지저항'), filename: '04_4.접지저항_01.jpg' }]
                     }
                 };
                 const photoPaths = zonePhotoFiles(packItem).map((p) => p.path).join('|');

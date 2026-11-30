@@ -1,5 +1,5 @@
-// v4.78: daily log matches the paper form, without a temperature column
-const SW_VER = '4.78';
+// v4.81: no-photo exempt, memo as 비고, MCCB 50/75/125 buttons, offline zip
+const SW_VER = '4.81';
 self.addEventListener('install', (event) => {
     self.skipWaiting();
 });

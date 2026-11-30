@@ -1,5 +1,5 @@
 /**
- * 충전소 점검앱 v13 — Google Apps Script
+ * 충전소 점검앱 v15 — Google Apps Script
  *
  * 사용법:
  * 1. 구글 시트 → 확장 프로그램 → Apps Script
@@ -13,6 +13,8 @@
  * 내 드라이브 / 전기차충전소점검_대전팀 / 점검사진 / 지역 / 시군 / 충전소 / 거점1_장소이름
  * 추가 거점 폴더는 추가_장소이름, 증설 폴더는 증설_장소이름
  * 추가·증설 목록은 시트 탭 "추가거점"
+ *
+ * v15: 거점 zip 1회 업로드(action=zip). 장당 업로드보다 지하·약전에서 안정적.
  */
 
 var ROOT_FOLDER_NAME = '전기차충전소점검_대전팀';
@@ -27,7 +29,7 @@ function setupDrive() {
 function doGet(e) {
   var action = e && e.parameter && e.parameter.action;
   var p = e.parameter || {};
-  var payload = { ok: true, version: 'v13', message: '충전소 점검 서버 정상' };
+  var payload = { ok: true, version: 'v15', message: '충전소 점검 서버 정상' };
   if (action === 'progress') {
     payload.progress = loadProgress_();
     payload.locks = loadLocks_();
@@ -127,12 +129,35 @@ function doPost(e) {
     var action = data.action || 'complete';
 
     if (action === 'ping') {
-      return json_({ ok: true, version: 'v13' });
+      return json_({ ok: true, version: 'v15' });
     }
 
     if (action === 'photo') {
-      var saved = savePhoto_(data);
-      return json_({ ok: true, url: saved.url, folderUrl: saved.folderUrl });
+      var lastErr = null;
+      for (var attempt = 0; attempt < 3; attempt++) {
+        try {
+          var saved = savePhoto_(data);
+          return json_({ ok: true, url: saved.url, folderUrl: saved.folderUrl, attempt: attempt + 1 });
+        } catch (photoErr) {
+          lastErr = photoErr;
+          Utilities.sleep(400 * (attempt + 1));
+        }
+      }
+      return json_({ ok: false, error: String(lastErr || 'photo save failed') });
+    }
+
+    if (action === 'zip') {
+      var zipErr = null;
+      for (var z = 0; z < 3; z++) {
+        try {
+          var zipSaved = saveZip_(data);
+          return json_({ ok: true, url: zipSaved.url, folderUrl: zipSaved.folderUrl, filename: zipSaved.filename, attempt: z + 1 });
+        } catch (errZ) {
+          zipErr = errZ;
+          Utilities.sleep(500 * (z + 1));
+        }
+      }
+      return json_({ ok: false, error: String(zipErr || 'zip save failed') });
     }
 
     if (action === 'deletePhoto') {
@@ -166,7 +191,7 @@ function doPost(e) {
       data.meterNo || '',
       data.chargerNo || ''
     ];
-    var existingRow = findRow_(sheet, data.station, data.zone);
+    var existingRow = findRowFlexible_(sheet, data);
     if (action === 'update' || existingRow) {
       if (existingRow) {
         if (!data.date) rowValues[0] = sheet.getRange(existingRow, 1).getDisplayValue();
@@ -175,7 +200,7 @@ function doPost(e) {
         return json_({ ok: true, updated: true, folderUrl: folder.getUrl(), photoCount: photoCount });
       }
     }
-    if (isDuplicateComplete_(sheet, data)) {
+    if (findRowFlexible_(sheet, data) > 0) {
       return json_({ ok: true, duplicate: true, folderUrl: folder.getUrl() });
     }
     rowValues[12] = photoCount;
@@ -201,19 +226,46 @@ function doPost(e) {
   }
 }
 
+function normalizeZoneKey_(s) {
+  return String(s || '')
+    .replace(/\s+/g, '')
+    .replace(/[:：]/g, '_')
+    .replace(/_+/g, '_')
+    .toLowerCase();
+}
+
 function findRow_(sheet, station, zone) {
   station = String(station || '');
   zone = String(zone || '');
   if (!station || !zone) return 0;
   var values = sheet.getDataRange().getValues();
+  var want = normalizeZoneKey_(zone);
   for (var i = 1; i < values.length; i++) {
-    if (String(values[i][5]) === station && String(values[i][6]) === zone) return i + 1;
+    if (String(values[i][5]) !== station) continue;
+    var cell = String(values[i][6] || '');
+    if (cell === zone) return i + 1;
+    if (normalizeZoneKey_(cell) === want) return i + 1;
+  }
+  return 0;
+}
+
+function findRowFlexible_(sheet, data) {
+  var station = String((data && data.station) || '');
+  if (!station) return 0;
+  var candidates = [
+    data && data.zone,
+    data && data.zoneLabel,
+    data && data.zoneFolder
+  ];
+  for (var c = 0; c < candidates.length; c++) {
+    var row = findRow_(sheet, station, candidates[c]);
+    if (row) return row;
   }
   return 0;
 }
 
 function isDuplicateComplete_(sheet, data) {
-  return findRow_(sheet, data.station, data.zone) > 0;
+  return findRowFlexible_(sheet, data) > 0;
 }
 
 function folderFileCount_(folder) {
@@ -230,7 +282,8 @@ function loadRecord_(p) {
   var station = String(p.station || '');
   var zone = String(p.zone || '');
   var sheet = inspectionSheet_();
-  var row = findRow_(sheet, station, zone);
+  var row = findRowFlexible_(sheet, p);
+  if (!row) row = findRow_(sheet, station, zone);
   var rec = { found: false, station: station, zone: zone, photos: [] };
   if (row) {
     var lastCol = Math.max(sheet.getLastColumn(), 14);
@@ -361,6 +414,33 @@ function savePhoto_(data) {
     file.setName(filename);
     forceIntoFolder_(file, folder);
     return { url: file.getUrl(), folderUrl: folder.getUrl() };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function saveZip_(data) {
+  if (!data.data) {
+    throw new Error('zip 데이터가 없습니다.');
+  }
+  var lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try {
+    var folder = ensureZoneFolderUnlocked_(data);
+    var raw = String(data.data);
+    var comma = raw.indexOf(',');
+    if (comma >= 0) raw = raw.substring(comma + 1);
+    var bytes = Utilities.base64Decode(raw);
+    var filename = sanitize_(data.filename || ((data.station || '거점') + '_점검사진.zip'));
+    if (!/\.zip$/i.test(filename)) filename += '.zip';
+    var existing = folder.getFilesByName(filename);
+    while (existing.hasNext()) {
+      existing.next().setTrashed(true);
+    }
+    var file = folder.createFile(Utilities.newBlob(bytes, 'application/zip', filename));
+    file.setName(filename);
+    forceIntoFolder_(file, folder);
+    return { url: file.getUrl(), folderUrl: folder.getUrl(), filename: filename };
   } finally {
     lock.releaseLock();
   }
