@@ -1,5 +1,5 @@
-// v4.97: harden complete/memo/station-pack edge cases + offline shell
-const SW_VER = '4.97';
+// v4.98: iOS save uses share only (no double download+share)
+const SW_VER = '4.98';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',
