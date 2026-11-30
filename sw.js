@@ -1,5 +1,5 @@
-// v4.83: immediate photo persist + dual IndexedDB backup; internet not required
-const SW_VER = '4.83';
+// v4.84: per-zone excel + photo zip saved separately for evening merge
+const SW_VER = '4.84';
 self.addEventListener('install', (event) => {
     self.skipWaiting();
 });

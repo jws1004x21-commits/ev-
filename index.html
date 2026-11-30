@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#1a1a2e">
     <title>충전소 점검</title>
-    <link rel="manifest" href="/ev-/manifest.json?v=4.83">
+    <link rel="manifest" href="/ev-/manifest.json?v=4.84">
     <link rel="icon" href="/ev-/icon-192.png">
     <link rel="apple-touch-icon" href="/ev-/icon-192.png">
     <meta name="mobile-web-app-capable" content="yes">
@@ -1311,10 +1311,10 @@
 <body>
     <div class="header">
         <h1>🔌 충전소 점검</h1>
-        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.83</div>
+        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.84</div>
     </div>
     <div id="updateBanner" class="update-banner">
-        새 버전 있음 · 상단이 v4.83이어야 최신
+        새 버전 있음 · 상단이 v4.84이어야 최신
         <button type="button" id="updateReloadBtn">강제 새로고침</button>
     </div>
 
@@ -1326,8 +1326,8 @@
                     <input type="text" class="form-input" id="homeInspector" placeholder="본인 이름을 적으세요" autocomplete="name">
                     <div id="inspectorNeed" class="inspector-need">이름을 적어야 점검을 시작하고 완료할 수 있습니다.</div>
                     <button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="forceAppReload()">🔄 최신 앱으로 강제 새로고침</button>
-                    <a class="btn btn-secondary" style="margin-top:8px;display:block;text-align:center;text-decoration:none;" id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.83&fresh=1">브라우저에서 최신 페이지 열기</a>
-                    <div style="font-size:12px;color:#aaa;margin-top:6px;">상단이 <b>v4.83</b>이어야 최신입니다. 강제 새로고침이 안 되면 위 <b>브라우저에서 최신 페이지 열기</b>를 누르세요.</div>
+                    <a class="btn btn-secondary" style="margin-top:8px;display:block;text-align:center;text-decoration:none;" id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.84&fresh=1">브라우저에서 최신 페이지 열기</a>
+                    <div style="font-size:12px;color:#aaa;margin-top:6px;">상단이 <b>v4.84</b>이어야 최신입니다. 강제 새로고침이 안 되면 위 <b>브라우저에서 최신 페이지 열기</b>를 누르세요.</div>
                     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
                         <button type="button" class="btn btn-secondary btn-small" onclick="openManual()">📖 설명서</button>
                         <button type="button" class="btn btn-secondary btn-small" onclick="openEmergencyMode()" style="border-color:#b45309;color:#fdba74;">🆘 비상모드</button>
@@ -1519,7 +1519,7 @@
                 </div>
                 <div class="upload-status" id="uploadStatus"></div>
                 <button class="btn btn-secondary" id="saveToPhoneBtn">📥 사진을 폰으로 내보내기 (백업 zip)</button>
-                <div style="font-size:12px;color:#aaa;margin:6px 0 10px;"><b>거점 완료</b> = 폰에 사진+엑셀 zip 저장(원본) + 시트에 측정값 글자만. 사진 드라이브 업로드는 용량 때문에 기본 안 합니다.</div>
+                <div style="font-size:12px;color:#aaa;margin:6px 0 10px;"><b>거점 완료</b> = 폰에 <b>사진 zip</b> + <b>그 개소 일지 엑셀</b>을 각각 저장. 저녁에 엑셀만 모아서 취합·보고하면 됩니다.</div>
                 <button type="button" class="btn btn-secondary" id="noPhotoBtn" style="border-color:#b45309;color:#fdba74;">📷 사진 촬영 불가 (보안)</button>
                 <div style="font-size:12px;color:#aaa;margin:4px 0 10px;">보안 등으로 사진을 못 찍는 곳만 누르세요. 누르면 사진 없이 완료 가능하고, 비고에 「사진촬영불가」가 들어갑니다.</div>
                 <button class="btn btn-primary" id="completeZoneBtn" disabled>이 거점 점검 완료</button>
@@ -1967,9 +1967,9 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
-    <script src="station_data.js?v=4.83"></script>
+    <script src="station_data.js?v=4.84"></script>
     <script>
-        const APP_VERSION = '4.83';
+        const APP_VERSION = '4.84';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -2556,7 +2556,9 @@
                 entries.push({ name: folder + '/' + name, bytes: dataUrlToBytes(p.data) });
             });
             const xlsx = dailyLogXlsxBytes(record.date || todayStamp(), [recordToLogRow(record)]);
+            // zip 안(폴더) + zip 루트 둘 다 — 풀었을 때 바로 보이게
             entries.push({ name: folder + '/점검일지.xlsx', bytes: xlsx });
+            entries.push({ name: '점검일지_' + folder + '.xlsx', bytes: xlsx });
             const memo = [
                 '충전소: ' + (record.station || ''),
                 '거점: ' + zoneLabel(record),
@@ -2566,10 +2568,20 @@
                 '접지저항: ' + (record.ground || ''),
                 '계량기번호: ' + (record.meterNo || ''),
                 '충전기번호: ' + (record.chargerNo || ''),
-                '메모: ' + (record.memo || '')
+                '비고: ' + (record.memo || '')
             ].join('\n');
             entries.push({ name: folder + '/측정값.txt', bytes: utf8Bytes(memo) });
-            return { folder, entries };
+            return { folder, entries, xlsxBytes: xlsx };
+        }
+
+        function zoneExcelFileName(record, folder) {
+            return [
+                '일지',
+                record.date || todayStamp(),
+                folderSafe(record.city || ''),
+                folderSafe(record.station || '충전소'),
+                folderSafe(folder || ('거점' + (record.zoneIndex || 1)))
+            ].filter(Boolean).join('_') + '.xlsx';
         }
 
         function buildZonePackFile(record, photos) {
@@ -2582,18 +2594,36 @@
                 built.folder
             ].filter(Boolean).join('_') + '.zip';
             const zipFile = new File([zipBytes], zipName, { type: 'application/zip' });
-            return { zipBytes, zipFile, zipName, folder: built.folder, entries: built.entries };
+            const xlsxName = zoneExcelFileName(record, built.folder);
+            const xlsxFile = new File(
+                [built.xlsxBytes],
+                xlsxName,
+                { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }
+            );
+            return {
+                zipBytes,
+                zipFile,
+                zipName,
+                xlsxFile,
+                xlsxName,
+                folder: built.folder,
+                entries: built.entries
+            };
         }
 
-        async function saveZonePackToPhone(zipFile) {
-            downloadFileToPhone(zipFile);
+        async function saveZonePackToPhone(pack) {
+            // 1) 사진 zip  2) 그 개소 일지 엑셀(취합용) — 둘 다 폰에 저장
+            downloadFileToPhone(pack.zipFile);
+            await waitMs(350);
+            downloadFileToPhone(pack.xlsxFile);
             if (isIosPhone()) {
                 try {
-                    if (navigator.canShare && navigator.canShare({ files: [zipFile] })) {
+                    const files = [pack.xlsxFile, pack.zipFile];
+                    if (navigator.canShare && navigator.canShare({ files: [pack.xlsxFile] })) {
                         await navigator.share({
-                            files: [zipFile],
-                            title: zipFile.name,
-                            text: '거점 점검 세트(사진+엑셀). 파일에 저장하세요.'
+                            files: files.filter((f) => navigator.canShare({ files: [f] })),
+                            title: '거점 점검',
+                            text: '엑셀(일지) + 사진 zip. 파일에 저장하세요. 저녁에 엑셀만 모으면 됩니다.'
                         });
                     }
                 } catch (err) {
@@ -3526,11 +3556,11 @@
             '김제시': [35.804, 126.881], '나주시': [35.016, 126.711], '남원시': [35.416, 127.390],
             '논산시': [36.187, 127.099], '단양군': [36.985, 128.365], '당진시': [36.890, 126.646],
             '대전 대덕구': [36.347, 127.416], '대전 동구': [36.312, 127.455], '대전 서구': [36.355, 127.384],
-            '대전 유성구': [36.362, 127.356], '대전 중구': [36.325, 127.421], '목포시': [34.832, 126.392],
+            '대전 유성구': [36.362, 127.356], '대전 중구': [36.325, 127.421], '목포시': [34.842, 126.392],
             '무안군': [34.990, 126.482], '보령시': [36.333, 126.613], '부여군': [36.276, 126.910],
             '서귀포시': [33.254, 126.560], '서산시': [36.785, 126.450], '서천군': [36.080, 126.692],
             '세종시': [36.480, 127.289], '순천시': [34.951, 127.487], '아산시': [36.790, 127.002],
-            '여수시': [34.770, 127.662], '영광군': [35.277, 126.512], '영암군': [34.830, 126.697],
+            '여수시': [34.770, 127.662], '영광군': [35.277, 126.512], '영암군': [34.840, 126.697],
             '예산군': [36.681, 126.845], '옥천군': [36.306, 127.571], '완도군': [34.312, 126.755],
             '완주군': [35.905, 127.162], '음성군': [36.940, 127.690], '익산시': [35.948, 126.958],
             '장성군': [35.302, 126.785], '장흥군': [34.682, 126.907], '전주시 덕진구': [35.848, 127.120],
@@ -5615,13 +5645,13 @@
         }
 
         async function refreshClosePhotoFields() {
-            // v4.83: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
+            // v4.84: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
             updateMeterHint();
             persistWorking();
         }
 
         async function readMccbAndMeter() {
-            // v4.83: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
+            // v4.84: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
             const sub = document.getElementById('reviewSub');
             if (sub) sub.textContent = '분전반 사진을 보고 MCCB·계량기·접지저항을 직접 적으세요.';
             updateMeterHint();
@@ -7078,13 +7108,14 @@
             let sheetQueued = true;
 
             try {
-                // 1) 폰 세트 먼저 (지하에서도 필수) — 사진 원본은 여기
-                status.textContent = '폰에 거점 세트(사진+엑셀 zip) 저장 중...';
+                // 1) 폰 세트: 사진 zip + 그 개소 일지 엑셀(취합용) 각각 저장
+                status.textContent = '폰에 저장: 사진 zip + 개소 일지 엑셀...';
                 const pack = buildZonePackFile(record, photosSnap);
                 zipName = pack.zipName;
-                await saveZonePackToPhone(pack.zipFile);
+                await saveZonePackToPhone(pack);
                 phoneSaved = true;
                 record.localZip = zipName;
+                record.localExcel = pack.xlsxName;
                 record.driveOk = 0;
                 record.driveFail = 0;
                 record.driveConfirmed = false;
@@ -7194,12 +7225,15 @@
 
             let msg = '점검 완료.\n';
             if (record.photoExempt) msg += '사진 촬영 불가 거점 · 비고에 사유 저장\n';
-            msg += phoneSaved
-                ? ('폰 세트 저장: ' + (zipName || 'zip') + '\n(사진+엑셀이 원본)')
-                : '폰 세트 저장 실패 — 내보내기로 백업하세요.';
+            if (phoneSaved) {
+                msg += '① 사진 zip: ' + (zipName || 'zip') + '\n';
+                msg += '② 일지 엑셀: ' + (record.localExcel || 'xlsx') + '\n';
+                msg += '(개소마다 엑셀이 따로 저장됨 → 저녁에 엑셀만 모아서 취합)';
+            } else {
+                msg += '폰 저장 실패 — 내보내기로 백업하세요.';
+            }
             if (record.sheetOk) msg += '\n시트: 측정값 기록 확인됨';
             else if (sheetQueued) msg += '\n시트: 대기 → 설정에서 「대기 시트 재전송」';
-            msg += '\n사진 드라이브 업로드는 기본 안 함(용량). WiFi에서만 선택.';
             alert(msg);
         }
 
