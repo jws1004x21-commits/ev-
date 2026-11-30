@@ -1,5 +1,5 @@
-// v4.82: sheet text-only JSONP; photos stay on phone zip; Drive optional WiFi
-const SW_VER = '4.82';
+// v4.83: immediate photo persist + dual IndexedDB backup; internet not required
+const SW_VER = '4.83';
 self.addEventListener('install', (event) => {
     self.skipWaiting();
 });

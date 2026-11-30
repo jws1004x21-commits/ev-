@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#1a1a2e">
     <title>충전소 점검</title>
-    <link rel="manifest" href="/ev-/manifest.json?v=4.82">
+    <link rel="manifest" href="/ev-/manifest.json?v=4.83">
     <link rel="icon" href="/ev-/icon-192.png">
     <link rel="apple-touch-icon" href="/ev-/icon-192.png">
     <meta name="mobile-web-app-capable" content="yes">
@@ -1311,10 +1311,10 @@
 <body>
     <div class="header">
         <h1>🔌 충전소 점검</h1>
-        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.82</div>
+        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.83</div>
     </div>
     <div id="updateBanner" class="update-banner">
-        새 버전 있음 · 상단이 v4.82이어야 최신
+        새 버전 있음 · 상단이 v4.83이어야 최신
         <button type="button" id="updateReloadBtn">강제 새로고침</button>
     </div>
 
@@ -1326,8 +1326,8 @@
                     <input type="text" class="form-input" id="homeInspector" placeholder="본인 이름을 적으세요" autocomplete="name">
                     <div id="inspectorNeed" class="inspector-need">이름을 적어야 점검을 시작하고 완료할 수 있습니다.</div>
                     <button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="forceAppReload()">🔄 최신 앱으로 강제 새로고침</button>
-                    <a class="btn btn-secondary" style="margin-top:8px;display:block;text-align:center;text-decoration:none;" id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.82&fresh=1">브라우저에서 최신 페이지 열기</a>
-                    <div style="font-size:12px;color:#aaa;margin-top:6px;">상단이 <b>v4.82</b>이어야 최신입니다. 강제 새로고침이 안 되면 위 <b>브라우저에서 최신 페이지 열기</b>를 누르세요.</div>
+                    <a class="btn btn-secondary" style="margin-top:8px;display:block;text-align:center;text-decoration:none;" id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.83&fresh=1">브라우저에서 최신 페이지 열기</a>
+                    <div style="font-size:12px;color:#aaa;margin-top:6px;">상단이 <b>v4.83</b>이어야 최신입니다. 강제 새로고침이 안 되면 위 <b>브라우저에서 최신 페이지 열기</b>를 누르세요.</div>
                     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
                         <button type="button" class="btn btn-secondary btn-small" onclick="openManual()">📖 설명서</button>
                         <button type="button" class="btn btn-secondary btn-small" onclick="openEmergencyMode()" style="border-color:#b45309;color:#fdba74;">🆘 비상모드</button>
@@ -1844,7 +1844,7 @@
             <div class="manual-sec">
                 <h3>1. 어디에 무엇이 저장되나 (제일 중요)</h3>
                 <ul>
-                    <li><b>사진만 찍었을 때</b> → <b>이 폰 앱 안</b>에만 임시 저장. 구글에는 아직 안 감.</li>
+                    <li><b>사진만 찍었을 때</b> → 인터넷과 무관하게 <b>이 폰 앱 저장소</b>에 즉시 저장. 앱을 다시 열면 이어서 나옴.</li>
                     <li><b>이 거점 점검 완료</b> → <b>폰에 사진+엑셀 zip</b> 자동 저장. 인터넷 되면 같은 zip을 드라이브에 1회, 시트에 1줄.</li>
                     <li>지하·신호 약하면 구글은 대기열에만 들어가고, 나중에 <b>팀 동기화</b> 또는 설정 <b>재시도</b>로 올립니다.</li>
                     <li><b>저녁 보고 (내역)</b> → 오늘 점검분을 일지 엑셀+폴더로 다시 묶어 폰/카톡.</li>
@@ -1967,9 +1967,9 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
-    <script src="station_data.js?v=4.82"></script>
+    <script src="station_data.js?v=4.83"></script>
     <script>
-        const APP_VERSION = '4.82';
+        const APP_VERSION = '4.83';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -2320,30 +2320,44 @@
             return out;
         }
 
+        function buildWorkingSnapshot() {
+            return {
+                region: state.region,
+                city: state.city,
+                station: state.station,
+                selectedZone: state.selectedZone,
+                selectedZoneIdx: state.selectedZoneIdx,
+                expansionInspect: !!state.expansionInspect,
+                photoExempt: !!state.photoExempt,
+                memo: (document.getElementById('memoInput') || {}).value || '',
+                meters: readMeterFields(),
+                inspector: state.inspector,
+                photoData: snapshotPhotos(),
+                inspecting: !document.getElementById('inspectScreen').classList.contains('hidden'),
+                savedAt: Date.now()
+            };
+        }
+
+        async function persistWorkingNow() {
+            clearTimeout(persistTimer);
+            try {
+                const snap = buildWorkingSnapshot();
+                await idbSet('working', snap);
+                // 이중 백업: 한쪽이 깨져도 복구
+                await idbSet('working-backup', snap);
+                updateLocalBackupStatus();
+                return true;
+            } catch (err) {
+                console.warn('폰 저장 실패', err);
+                return false;
+            }
+        }
+
         function persistWorking() {
             clearTimeout(persistTimer);
-            persistTimer = setTimeout(async () => {
-                try {
-                    await idbSet('working', {
-                        region: state.region,
-                        city: state.city,
-                        station: state.station,
-                        selectedZone: state.selectedZone,
-                        selectedZoneIdx: state.selectedZoneIdx,
-                        expansionInspect: !!state.expansionInspect,
-                        photoExempt: !!state.photoExempt,
-                        memo: (document.getElementById('memoInput') || {}).value || '',
-                        meters: readMeterFields(),
-                        inspector: state.inspector,
-                        photoData: snapshotPhotos(),
-                        inspecting: !document.getElementById('inspectScreen').classList.contains('hidden'),
-                        savedAt: Date.now()
-                    });
-                    updateLocalBackupStatus();
-                } catch (err) {
-                    console.warn('폰 저장 실패', err);
-                }
-            }, 250);
+            persistTimer = setTimeout(() => {
+                persistWorkingNow().catch(() => {});
+            }, 120);
         }
 
         function migrateLegacyPhotoData(photoData) {
@@ -2364,7 +2378,11 @@
         }
 
         async function restoreWorking() {
-            const w = await idbGet('working');
+            let w = await idbGet('working');
+            if (!w || !w.station || !w.selectedZone) {
+                const bak = await idbGet('working-backup');
+                if (bak && bak.station && bak.selectedZone) w = bak;
+            }
             if (!w || !w.station || !w.selectedZone) return;
             state.region = w.region || '';
             state.city = w.city || '';
@@ -2419,14 +2437,13 @@
             const el = document.getElementById('localBackupStatus');
             if (!el) return;
             try {
-                const w = await idbGet('working');
+                const w = await idbGet('working') || await idbGet('working-backup');
                 const n = w && w.photoData
                     ? Object.values(w.photoData).reduce((sum, arr) => sum + (arr ? arr.length : 0), 0)
                     : 0;
-                const pending = allPhotos().filter((p) => !p.uploaded).length;
                 el.textContent = n
-                    ? `폰에 임시 저장됨: 진행 중 사진 ${n}장` + (pending ? ` · 구글 대기 ${pending}장` : '')
-                    : '진행 중인 점검은 앱 안에 임시 저장됩니다. 갤러리에 넣으려면 "사진을 폰으로 내보내기"를 누르세요.';
+                    ? `폰(앱 저장소)에 임시 저장: 진행 중 사진 ${n}장 · 인터넷 없어도 유지 · 사이트 데이터 삭제는 금지`
+                    : '찍은 사진은 인터넷과 무관하게 이 폰 앱 저장소에 남습니다. 거점 완료 시 zip으로도 내려받습니다.';
             } catch (err) {
                 el.textContent = '이 브라우저는 폰 저장을 지원하지 않을 수 있습니다.';
             }
@@ -2892,11 +2909,16 @@
                 if (document.visibilityState === 'visible') fetchTeamProgress(false).catch(() => {});
             }, 3 * 60 * 1000);
             document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'visible') {
+                if (document.visibilityState === 'hidden') {
+                    persistWorkingNow().catch(() => {});
+                } else {
                     checkAppVersion();
                     fetchTeamProgress(false).catch(() => {});
                     setTimeout(() => recoverLiveCamera(), 350);
                 }
+            });
+            window.addEventListener('pagehide', () => {
+                persistWorkingNow().catch(() => {});
             });
             const reloadBtn = document.getElementById('updateReloadBtn');
             if (reloadBtn) reloadBtn.addEventListener('click', () => forceAppReload());
@@ -3504,11 +3526,11 @@
             '김제시': [35.804, 126.881], '나주시': [35.016, 126.711], '남원시': [35.416, 127.390],
             '논산시': [36.187, 127.099], '단양군': [36.985, 128.365], '당진시': [36.890, 126.646],
             '대전 대덕구': [36.347, 127.416], '대전 동구': [36.312, 127.455], '대전 서구': [36.355, 127.384],
-            '대전 유성구': [36.362, 127.356], '대전 중구': [36.325, 127.421], '목포시': [34.822, 126.392],
+            '대전 유성구': [36.362, 127.356], '대전 중구': [36.325, 127.421], '목포시': [34.832, 126.392],
             '무안군': [34.990, 126.482], '보령시': [36.333, 126.613], '부여군': [36.276, 126.910],
             '서귀포시': [33.254, 126.560], '서산시': [36.785, 126.450], '서천군': [36.080, 126.692],
             '세종시': [36.480, 127.289], '순천시': [34.951, 127.487], '아산시': [36.790, 127.002],
-            '여수시': [34.770, 127.662], '영광군': [35.277, 126.512], '영암군': [34.820, 126.697],
+            '여수시': [34.770, 127.662], '영광군': [35.277, 126.512], '영암군': [34.830, 126.697],
             '예산군': [36.681, 126.845], '옥천군': [36.306, 127.571], '완도군': [34.312, 126.755],
             '완주군': [35.905, 127.162], '음성군': [36.940, 127.690], '익산시': [35.948, 126.958],
             '장성군': [35.302, 126.785], '장흥군': [34.682, 126.907], '전주시 덕진구': [35.848, 127.120],
@@ -5593,13 +5615,13 @@
         }
 
         async function refreshClosePhotoFields() {
-            // v4.82: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
+            // v4.83: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
             updateMeterHint();
             persistWorking();
         }
 
         async function readMccbAndMeter() {
-            // v4.82: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
+            // v4.83: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
             const sub = document.getElementById('reviewSub');
             if (sub) sub.textContent = '분전반 사진을 보고 MCCB·계량기·접지저항을 직접 적으세요.';
             updateMeterHint();
@@ -6470,11 +6492,13 @@
                 renderChecklist();
                 // 드라이브는 거점 완료 시에만 올림. 잘못 찍은 장은 지우면 폰에서만 사라짐.
                 if (blurry) showCameraWarn('숫자가 흐릴 수 있습니다. 다시 찍어 주세요.');
-                else if (panel) showCameraWarn('폰에 저장됨 · MCCB·계량기는 직접 입력 · 거점 완료 시 드라이브');
-                else showCameraWarn('폰에 저장됨 · 거점 완료 시 드라이브로 올라갑니다.');
+                else if (panel) showCameraWarn('폰에 저장됨 · MCCB·계량기는 직접 입력');
+                else showCameraWarn('폰에 저장됨(인터넷 불필요) · 거점 완료 시 zip');
+                // 장마다 즉시 저장 — 앱이 꺼져도 직전에 찍은 장 보존
+                await persistWorkingNow();
             }
             if (navigator.vibrate) navigator.vibrate(50);
-            persistWorking();
+            await persistWorkingNow();
             return added;
         }
 
@@ -7115,12 +7139,19 @@
                 status.textContent = record.upload || '';
                 stopLockHeartbeat();
                 await releaseZoneLock();
-                await idbDel('working');
+                // zip·일일팩 저장 성공 후에만 진행 중 작업 삭제
+                if (phoneSaved) {
+                    await idbDel('working');
+                    await idbDel('working-backup');
+                }
             } catch (err) {
                 record.upload = phoneSaved
                     ? '폰 zip은 저장됨 · 시트 전송은 나중에'
                     : '저장 실패 — 사진을 폰으로 내보내기로 백업하세요';
-                if (!phoneSaved) alert('폰 세트 저장에 실패했습니다. 「사진을 폰으로 내보내기」로 먼저 백업하세요.');
+                if (!phoneSaved) {
+                    await persistWorkingNow();
+                    alert('폰 세트 저장에 실패했습니다. 사진은 앱에 남아 있습니다. 「사진을 폰으로 내보내기」로 백업하세요.');
+                }
             } finally {
                 completingLock = false;
             }
@@ -9018,8 +9049,8 @@
         }
 
         function clearAllData() {
-            if (!confirm('이 폰에만 저장된 기록을 지웁니다.\n구글 시트·드라이브는 그대로입니다.\n다음에 팀 동기화하면 시트 최신으로 다시 맞춰집니다.')) return;
-            if (!confirm('정말 이 폰 데이터만 삭제할까요?')) return;
+            if (!confirm('이 폰 앱에 임시 저장된 사진·진행 중 점검까지 모두 지웁니다.\n구글 시트는 그대로입니다.\n미완료 사진이 있으면 먼저 zip으로 내보내세요.')) return;
+            if (!confirm('정말 이 폰 데이터만 삭제할까요? 되돌릴 수 없습니다.')) return;
             try {
                 localStorage.removeItem('inspectionStateV2');
                 localStorage.removeItem('teamProgressV1');
