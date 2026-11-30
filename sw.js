@@ -1,5 +1,5 @@
-// v4.92: polish report date key, iOS save hints, drop leftover Drive wording
-const SW_VER = '4.92';self.addEventListener('install', (event) => {
+// v4.93: meter plate accepts full manufacturer-type-serial-yearmonth
+const SW_VER = '4.93';self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
 

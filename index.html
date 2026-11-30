@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#1a1a2e">
     <title>충전소 점검</title>
-    <link rel="manifest" href="/ev-/manifest.json?v=4.92">
+    <link rel="manifest" href="/ev-/manifest.json?v=4.93">
     <link rel="icon" href="/ev-/icon-192.png">
     <link rel="apple-touch-icon" href="/ev-/icon-192.png">
     <meta name="mobile-web-app-capable" content="yes">
@@ -1338,10 +1338,10 @@
 <body>
     <div class="header">
         <h1>🔌 충전소 점검</h1>
-        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.92</div>
+        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.93</div>
     </div>
     <div id="updateBanner" class="update-banner">
-        새 버전 있음 · 상단이 v4.92이어야 최신
+        새 버전 있음 · 상단이 v4.93이어야 최신
         <button type="button" id="updateReloadBtn">강제 새로고침</button>
     </div>
 
@@ -1377,7 +1377,7 @@
                 </button>
             </div>
             <div class="phone-only-hint" id="homeSyncStatus">숫자는 <b>이 폰에서 완료한 것</b>만 봅니다. 다른 사람 건은 앱에 합쳐지지 않습니다. 원본은 거점 완료 때 받는 <b>사진 zip + 일지 엑셀</b>입니다.</div>
-            <a id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.92&fresh=1" style="display:none;" aria-hidden="true"></a>
+            <a id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.93&fresh=1" style="display:none;" aria-hidden="true"></a>
 
             <div id="selectScreen">
                 <div class="card">
@@ -1530,8 +1530,9 @@
                                     <input type="text" class="form-input" id="meterGround" inputmode="decimal" placeholder="저항 사진의 숫자">
                                 </div>
                                 <div class="form-group">
-                                    <label class="form-label">계량기 제조번호 (직접 입력)</label>
-                                    <input type="text" class="form-input" id="logMeterNo" placeholder="08-47-0019049">
+                                    <label class="form-label">계량기 번호 (제조사·형식·제조번호·년월 전부)</label>
+                                    <input type="text" class="form-input" id="logMeterNo" placeholder="35-45-0261660-2209" inputmode="numeric" autocomplete="off">
+                                    <div style="font-size:11px;color:#888;margin-top:4px;">명판 숫자 전부: 예) 35-45-0261660-2209</div>
                                 </div>
                                 <div class="form-group">
                                     <label class="form-label">충전기번호</label>
@@ -1848,7 +1849,7 @@
                     <li>홈에서 <b>이름</b> 적기</li>
                     <li>지역 · 시군 · 충전소 · 거점 고르기 → <b>점검 시작</b></li>
                     <li>사진: 전경 → 충전기 → 분전반 → 접지저항 → 전압 → 절연</li>
-                    <li>MCCB(50/75/125) · 접지저항 · 계량기번호 · 충전기번호 · 비고 입력</li>
+                    <li>MCCB(50/75/125) · 접지저항 · 계량기번호(<b>명판 전부</b>) · 충전기번호 · 비고</li>
                 </ol>
             </div>
 
@@ -1918,9 +1919,9 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
-    <script src="station_data.js?v=4.92"></script>
+    <script src="station_data.js?v=4.93"></script>
     <script>
-        const APP_VERSION = '4.92';
+        const APP_VERSION = '4.93';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -5770,7 +5771,14 @@
         function plateMeterFromChunk(value) {
             const s = String(value || '').trim().replace(/(\d)\s*[|ㅣ]\s*(?=\d)/g, '$1-');
             if (!s) return '';
-            let m = s.match(/(\d{2})\s*[-–—−]\s*(\d{2})\s*[-–—−]\s*(\d{6,8})/);
+            // 전체 명판: 제조사-형식번호-제조번호-제조년월 (예: 35-45-0261660-2209)
+            let m = s.match(/(\d{2})\s*[-–—−]\s*(\d{2})\s*[-–—−]\s*(\d{6,8})\s*[-–—−]\s*(\d{4})/);
+            if (m) return m[1] + '-' + m[2] + '-' + m[3] + '-' + m[4];
+            m = s.match(/(?:^|[^\d])(\d{2})[ \t]+(\d{2})[ \t]+(\d{6,8})[ \t]+(\d{4})(?:$|[^\d])/);
+            if (!m) m = s.match(/^(\d{2})[ \t]+(\d{2})[ \t]+(\d{6,8})[ \t]+(\d{4})$/);
+            if (m) return m[1] + '-' + m[2] + '-' + m[3] + '-' + m[4];
+            // 예전 3칸(년월 없음)도 허용
+            m = s.match(/(\d{2})\s*[-–—−]\s*(\d{2})\s*[-–—−]\s*(\d{6,8})(?!\s*[-–—−]\s*\d)/);
             if (m) return m[1] + '-' + m[2] + '-' + m[3];
             m = s.match(/(?:^|[^\d])(\d{2})[ \t]+(\d{2})[ \t]+(\d{6,8})(?:$|[^\d])/);
             if (!m) m = s.match(/^(\d{2})[ \t]+(\d{2})[ \t]+(\d{6,8})$/);
@@ -5778,29 +5786,42 @@
             return '';
         }
 
+        function meterPlateRank(value) {
+            const s = String(value || '');
+            if (/^\d{2}-\d{2}-\d{6,8}-\d{4}$/.test(s)) return 3; // 전부
+            if (/^\d{2}-\d{2}-\d{6,8}$/.test(s)) return 2;
+            if (/^\d{6,10}$/.test(s)) return 1;
+            return 0;
+        }
+
         function sameMeterRead(current, value) {
             const a = normalizeMeterNo(current);
             const b = normalizeMeterNo(value);
             if (!a || !b) return false;
             if (a === b) return true;
-            const tail = (s) => {
-                const plate = String(s).match(/^\d{2}-\d{2}-(\d{6,8})$/);
-                return plate ? plate[1] : '';
-            };
             const digits = (s) => String(s).replace(/\D/g, '');
-            const ta = tail(a);
-            const tb = tail(b);
-            if (ta && digits(b) === ta) return true;
-            if (tb && digits(a) === tb) return true;
+            const da = digits(a);
+            const db = digits(b);
+            if (da && db && (da === db || da.endsWith(db) || db.endsWith(da))) return true;
+            const mfg = (s) => {
+                const full = String(s).match(/^\d{2}-\d{2}-(\d{6,8})(?:-\d{4})?$/);
+                return full ? full[1] : '';
+            };
+            const ma = mfg(a);
+            const mb = mfg(b);
+            if (ma && mb && ma === mb) return true;
+            if (ma && digits(b) === ma) return true;
+            if (mb && digits(a) === mb) return true;
             return false;
         }
 
         function richerMeter(current, value) {
             const a = normalizeMeterNo(current);
             const b = normalizeMeterNo(value);
-            const plate = /^\d{2}-\d{2}-\d{6,8}$/;
-            if (plate.test(a) && !plate.test(b)) return a;
-            if (plate.test(b) && !plate.test(a)) return b;
+            const ra = meterPlateRank(a);
+            const rb = meterPlateRank(b);
+            if (ra > rb) return a;
+            if (rb > ra) return b;
             return b || a;
         }
 
@@ -5808,6 +5829,19 @@
             const plate = plateMeterFromChunk(value);
             if (plate) return plate;
             const digits = String(value || '').replace(/\D/g, '');
+            // 2+2+7+4 / 2+2+6+4 / 2+2+8+4
+            if (digits.length === 15) {
+                const p = digits.match(/^(\d{2})(\d{2})(\d{7})(\d{4})$/);
+                if (p) return p[1] + '-' + p[2] + '-' + p[3] + '-' + p[4];
+            }
+            if (digits.length === 14) {
+                const p = digits.match(/^(\d{2})(\d{2})(\d{6})(\d{4})$/);
+                if (p) return p[1] + '-' + p[2] + '-' + p[3] + '-' + p[4];
+            }
+            if (digits.length === 16) {
+                const p = digits.match(/^(\d{2})(\d{2})(\d{8})(\d{4})$/);
+                if (p) return p[1] + '-' + p[2] + '-' + p[3] + '-' + p[4];
+            }
             if (digits.length === 11) {
                 const p = digits.match(/^(\d{2})(\d{2})(\d{7})$/);
                 if (p) return p[1] + '-' + p[2] + '-' + p[3];
@@ -5831,8 +5865,16 @@
             const out = [];
             const pushPlateText = (source, weight) => {
                 const prepared = String(source || '').replace(/(\d)\s*[|ㅣ]\s*(?=\d)/g, '$1-');
-                const re = /(\d{2})\s*[-–—−]\s*(\d{2})\s*[-–—−]\s*(\d{6,8})/g;
                 let hit;
+                const fullRe = /(\d{2})\s*[-–—−]\s*(\d{2})\s*[-–—−]\s*(\d{6,8})\s*[-–—−]\s*(\d{4})/g;
+                while ((hit = fullRe.exec(prepared))) {
+                    out.push({ n: hit[1] + '-' + hit[2] + '-' + hit[3] + '-' + hit[4], w: weight + 8 });
+                }
+                const fullSpaced = /(?:^|[^\d])(\d{2})[ \t]+(\d{2})[ \t]+(\d{6,8})[ \t]+(\d{4})(?=$|[^\d])/g;
+                while ((hit = fullSpaced.exec(prepared))) {
+                    out.push({ n: hit[1] + '-' + hit[2] + '-' + hit[3] + '-' + hit[4], w: weight + 4 });
+                }
+                const re = /(\d{2})\s*[-–—−]\s*(\d{2})\s*[-–—−]\s*(\d{6,8})(?!\s*[-–—−]\s*\d)/g;
                 while ((hit = re.exec(prepared))) out.push({ n: hit[1] + '-' + hit[2] + '-' + hit[3], w: weight });
                 const spaced = /(?:^|[^\d])(\d{2})[ \t]+(\d{2})[ \t]+(\d{6,8})(?=$|[^\d])/g;
                 while ((hit = spaced.exec(prepared))) out.push({ n: hit[1] + '-' + hit[2] + '-' + hit[3], w: weight - 4 });
@@ -5848,6 +5890,21 @@
                 let n = String(value || '').replace(/\D/g, '');
                 if (!n) return;
                 if (n.length > 10) {
+                    if (n.length === 15) {
+                        const p = n.match(/^(\d{2})(\d{2})(\d{7})(\d{4})$/);
+                        if (p) out.push({ n: p[1] + '-' + p[2] + '-' + p[3] + '-' + p[4], w: weight + 10 });
+                        return;
+                    }
+                    if (n.length === 14) {
+                        const p = n.match(/^(\d{2})(\d{2})(\d{6})(\d{4})$/);
+                        if (p) out.push({ n: p[1] + '-' + p[2] + '-' + p[3] + '-' + p[4], w: weight + 10 });
+                        return;
+                    }
+                    if (n.length === 16) {
+                        const p = n.match(/^(\d{2})(\d{2})(\d{8})(\d{4})$/);
+                        if (p) out.push({ n: p[1] + '-' + p[2] + '-' + p[3] + '-' + p[4], w: weight + 10 });
+                        return;
+                    }
                     if (n.length === 11) {
                         const p = n.match(/^(\d{2})(\d{2})(\d{7})$/);
                         if (p) out.push({ n: p[1] + '-' + p[2] + '-' + p[3], w: weight + 8 });
@@ -6107,13 +6164,13 @@
         }
 
         async function refreshClosePhotoFields() {
-            // v4.92: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
+            // v4.93: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
             updateMeterHint();
             persistWorking();
         }
 
         async function readMccbAndMeter() {
-            // v4.92: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
+            // v4.93: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
             const sub = document.getElementById('reviewSub');
             if (sub) sub.textContent = '분전반 사진을 보고 MCCB·계량기·접지저항을 직접 적으세요.';
             updateMeterHint();
@@ -6268,7 +6325,7 @@
                             <button type="button" class="btn btn-secondary btn-small" data-mccb="75A">75A</button>
                             <button type="button" class="btn btn-secondary btn-small" data-mccb="125A">125A</button>
                         </div>
-                        ${fieldInput('logMeterNo', '계량기 제조번호 (직접 입력)', '08-47-0019049')}
+                        ${fieldInput('logMeterNo', '계량기 번호 (전부 입력)', '35-45-0261660-2209')}
                         ${fieldInput('meterGround', '접지저항', '저항 사진의 숫자')}
                         ${fieldInput('logChargerNo', '충전기번호', '예: 1~4')}
                         ${fieldInput('memoInput', '비고 (일지 비고란)', '사진촬영불가, 이상내용 등')}
@@ -8811,10 +8868,11 @@
                 add(m1 === '0252508', '제조번호 샘플 0252508 → ' + (m1 || '빈값'));
                 add(m2 === '1250033', '제조번호 샘플 1250033 → ' + (m2 || '빈값'));
                 add(m3 === '0261660', '제조번호 샘플 0261660 → ' + (m3 || '빈값'));
-                const plate = pickClearMeter('제조사 형식번호 제조번호 08 - 47 - 0019049');
-                add(plate === '08-47-0019049', '명판 제조번호 08-47-0019049 → ' + (plate || '빈값'));
-                add(sameMeterRead('0019049', '08-47-0019049') && richerMeter('0019049', '08-47-0019049') === '08-47-0019049', '일부 번호는 전체 명판 번호로 유지');
-                add(normalizeMeterNo('08 - 47 - 0019049') === '08-47-0019049', '제조번호 표기 08-47-0019049');
+                const plate = pickClearMeter('제조사 형식번호 제조번호 제조년월 35 - 45 - 0261660 - 2209');
+                add(plate === '35-45-0261660-2209', '명판 전부 35-45-0261660-2209 → ' + (plate || '빈값'));
+                add(normalizeMeterNo('35 - 45 - 0261660 - 2209') === '35-45-0261660-2209', '제조번호 전부 표기');
+                add(richerMeter('0261660', '35-45-0261660-2209') === '35-45-0261660-2209', '일부 번호는 전체 명판으로 유지');
+                add(normalizeMeterNo('08 - 47 - 0019049') === '08-47-0019049', '예전 3칸 표기도 허용');
                 add(dailyLogColumns().map((col) => col.title).join(',') === '국소명,거점,충전기수,충전기번호,MCCB용량,접지저항,계량기번호,비고', '일지 열이 측정값 양식과 같음');
                 add(pickClearMccb('정격 75A', true) === '75A', 'MCCB 샘플 75A');
                 add(pickClearMccb('50A', true) === '50A', 'MCCB 샘플 50A');
