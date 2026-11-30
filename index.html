@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#1a1a2e">
     <title>충전소 점검</title>
-    <link rel="manifest" href="/ev-/manifest.json?v=4.93">
+    <link rel="manifest" href="/ev-/manifest.json?v=4.94">
     <link rel="icon" href="/ev-/icon-192.png">
     <link rel="apple-touch-icon" href="/ev-/icon-192.png">
     <meta name="mobile-web-app-capable" content="yes">
@@ -1338,10 +1338,10 @@
 <body>
     <div class="header">
         <h1>🔌 충전소 점검</h1>
-        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.93</div>
+        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.94</div>
     </div>
     <div id="updateBanner" class="update-banner">
-        새 버전 있음 · 상단이 v4.93이어야 최신
+        새 버전 있음 · 상단이 v4.94이어야 최신
         <button type="button" id="updateReloadBtn">강제 새로고침</button>
     </div>
 
@@ -1377,7 +1377,7 @@
                 </button>
             </div>
             <div class="phone-only-hint" id="homeSyncStatus">숫자는 <b>이 폰에서 완료한 것</b>만 봅니다. 다른 사람 건은 앱에 합쳐지지 않습니다. 원본은 거점 완료 때 받는 <b>사진 zip + 일지 엑셀</b>입니다.</div>
-            <a id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.93&fresh=1" style="display:none;" aria-hidden="true"></a>
+            <a id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.94&fresh=1" style="display:none;" aria-hidden="true"></a>
 
             <div id="selectScreen">
                 <div class="card">
@@ -1530,9 +1530,9 @@
                                     <input type="text" class="form-input" id="meterGround" inputmode="decimal" placeholder="저항 사진의 숫자">
                                 </div>
                                 <div class="form-group">
-                                    <label class="form-label">계량기 번호 (제조사·형식·제조번호·년월 전부)</label>
-                                    <input type="text" class="form-input" id="logMeterNo" placeholder="35-45-0261660-2209" inputmode="numeric" autocomplete="off">
-                                    <div style="font-size:11px;color:#888;margin-top:4px;">명판 숫자 전부: 예) 35-45-0261660-2209</div>
+                                    <label class="form-label">계량기 번호 (명판 숫자 전부)</label>
+                                    <input type="text" class="form-input" id="logMeterNo" placeholder="354502616602209" inputmode="numeric" autocomplete="off">
+                                    <div style="font-size:11px;color:#888;margin-top:4px;">`-` 없이 숫자만 입력해도 됩니다. 예) 354502616602209 → 35-45-0261660-2209</div>
                                 </div>
                                 <div class="form-group">
                                     <label class="form-label">충전기번호</label>
@@ -1919,9 +1919,9 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
-    <script src="station_data.js?v=4.93"></script>
+    <script src="station_data.js?v=4.94"></script>
     <script>
-        const APP_VERSION = '4.93';
+        const APP_VERSION = '4.94';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -5846,7 +5846,36 @@
                 const p = digits.match(/^(\d{2})(\d{2})(\d{7})$/);
                 if (p) return p[1] + '-' + p[2] + '-' + p[3];
             }
+            if (digits.length === 10) {
+                const p = digits.match(/^(\d{2})(\d{2})(\d{6})$/);
+                if (p) return p[1] + '-' + p[2] + '-' + p[3];
+            }
             return String(value || '').trim();
+        }
+
+        // 폰에서 `-` 없이 숫자만 쳐도 보기 좋게 자동 하이픈
+        function formatMeterNoTyping(value) {
+            const d = String(value || '').replace(/\D/g, '').slice(0, 16);
+            if (!d) return '';
+            if (d.length <= 2) return d;
+            if (d.length <= 4) return d.slice(0, 2) + '-' + d.slice(2);
+            const head = d.slice(0, 2) + '-' + d.slice(2, 4);
+            const rest = d.slice(4);
+            if (rest.length >= 10 && rest.length <= 12) {
+                return head + '-' + rest.slice(0, -4) + '-' + rest.slice(-4);
+            }
+            return head + '-' + rest;
+        }
+
+        function applyMeterNoFieldFormat(el, finalNormalize) {
+            if (!el) return;
+            const before = el.value;
+            const next = finalNormalize ? normalizeMeterNo(before) : formatMeterNoTyping(before);
+            if (next !== before) {
+                const end = next.length;
+                el.value = next;
+                try { el.setSelectionRange(end, end); } catch (err) {}
+            }
         }
 
         function isPlausibleMeterMfg(n) {
@@ -6164,13 +6193,13 @@
         }
 
         async function refreshClosePhotoFields() {
-            // v4.93: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
+            // v4.94: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
             updateMeterHint();
             persistWorking();
         }
 
         async function readMccbAndMeter() {
-            // v4.93: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
+            // v4.94: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
             const sub = document.getElementById('reviewSub');
             if (sub) sub.textContent = '분전반 사진을 보고 MCCB·계량기·접지저항을 직접 적으세요.';
             updateMeterHint();
@@ -6325,7 +6354,7 @@
                             <button type="button" class="btn btn-secondary btn-small" data-mccb="75A">75A</button>
                             <button type="button" class="btn btn-secondary btn-small" data-mccb="125A">125A</button>
                         </div>
-                        ${fieldInput('logMeterNo', '계량기 번호 (전부 입력)', '35-45-0261660-2209')}
+                        ${fieldInput('logMeterNo', '계량기 번호 (숫자만 OK)', '354502616602209')}
                         ${fieldInput('meterGround', '접지저항', '저항 사진의 숫자')}
                         ${fieldInput('logChargerNo', '충전기번호', '예: 1~4')}
                         ${fieldInput('memoInput', '비고 (일지 비고란)', '사진촬영불가, 이상내용 등')}
@@ -7563,6 +7592,7 @@
         document.getElementById('reviewBody').addEventListener('input', (e) => {
             const id = e.target.getAttribute('data-meter');
             if (!id) return;
+            if (id === 'logMeterNo') applyMeterNoFieldFormat(e.target, false);
             const dest = document.getElementById(id);
             if (dest) {
                 dest.value = e.target.value;
@@ -7573,6 +7603,14 @@
             if (dest) delete dest.dataset.fromPhoto;
             if (id === 'logMccb' || id === 'logMeterNo') markCloseFieldTouched(id);
             updateMeterHint();
+            persistWorking();
+        });
+        document.getElementById('reviewBody').addEventListener('focusout', (e) => {
+            const id = e.target && e.target.getAttribute && e.target.getAttribute('data-meter');
+            if (id !== 'logMeterNo') return;
+            applyMeterNoFieldFormat(e.target, true);
+            const dest = document.getElementById('logMeterNo');
+            if (dest) dest.value = e.target.value;
             persistWorking();
         });
 
@@ -7814,10 +7852,21 @@
             const el = document.getElementById(id);
             if (!el) return;
             el.addEventListener('input', () => {
+                if (id === 'logMeterNo') applyMeterNoFieldFormat(el, false);
                 if (id === 'logMccb' || id === 'logMeterNo') markCloseFieldTouched(id);
                 updateMeterHint();
                 persistWorking();
             });
+            if (id === 'logMeterNo') {
+                el.addEventListener('blur', () => {
+                    applyMeterNoFieldFormat(el, true);
+                    // 완료 확인 화면의 같은 칸도 맞춤
+                    document.querySelectorAll('#reviewBody [data-meter="logMeterNo"]').forEach((input) => {
+                        input.value = el.value;
+                    });
+                    persistWorking();
+                });
+            }
         });
 
         function renderCompletedList() {

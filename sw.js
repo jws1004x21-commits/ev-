@@ -1,5 +1,5 @@
-// v4.93: meter plate accepts full manufacturer-type-serial-yearmonth
-const SW_VER = '4.93';self.addEventListener('install', (event) => {
+// v4.94: meter number accepts digits-only input with auto hyphens
+const SW_VER = '4.94';self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
 
