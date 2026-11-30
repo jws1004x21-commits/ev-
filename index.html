@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#1a1a2e">
     <title>충전소 점검</title>
-    <link rel="manifest" href="/ev-/manifest.json?v=4.91">
+    <link rel="manifest" href="/ev-/manifest.json?v=4.92">
     <link rel="icon" href="/ev-/icon-192.png">
     <link rel="apple-touch-icon" href="/ev-/icon-192.png">
     <meta name="mobile-web-app-capable" content="yes">
@@ -1338,10 +1338,10 @@
 <body>
     <div class="header">
         <h1>🔌 충전소 점검</h1>
-        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.91</div>
+        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.92</div>
     </div>
     <div id="updateBanner" class="update-banner">
-        새 버전 있음 · 상단이 v4.91이어야 최신
+        새 버전 있음 · 상단이 v4.92이어야 최신
         <button type="button" id="updateReloadBtn">강제 새로고침</button>
     </div>
 
@@ -1377,7 +1377,7 @@
                 </button>
             </div>
             <div class="phone-only-hint" id="homeSyncStatus">숫자는 <b>이 폰에서 완료한 것</b>만 봅니다. 다른 사람 건은 앱에 합쳐지지 않습니다. 원본은 거점 완료 때 받는 <b>사진 zip + 일지 엑셀</b>입니다.</div>
-            <a id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.91&fresh=1" style="display:none;" aria-hidden="true"></a>
+            <a id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.92&fresh=1" style="display:none;" aria-hidden="true"></a>
 
             <div id="selectScreen">
                 <div class="card">
@@ -1621,7 +1621,7 @@
                         <div class="title" id="routeSummaryTitle"></div>
                         <div class="text" id="routeSummaryText"></div>
                     </div>
-                    <div class="text" id="routeSyncStatus" style="font-size:12px;color:#aaa;margin:8px 0;">완료 표시는 이 폰 기록 기준입니다. 다른 조원 완료는 폰 엑셀·zip을 모을 때 맞춥니다.</div>
+                    <div class="text" id="routeSyncStatus" style="font-size:12px;color:#aaa;margin:8px 0;">완료 표시는 이 폰 기록 기준입니다. 다른 사람 건은 저녁에 zip·엑셀로 모읍니다.</div>
                     <button class="btn btn-secondary" id="routeShareBtn" disabled>📤 목록 보내기</button>
                     <button class="btn btn-secondary" id="routeDownloadBtn" disabled>📥 엑셀로 내려받기</button>
                 </div>
@@ -1807,12 +1807,11 @@
                 <h3>현장 순서 (앱 대신)</h3>
                 <ol>
                     <li>폰 <b>기본 카메라</b>로 필수 사진 촬영</li>
-                    <li>파일명/앨범 메모: <b>시군_충전소_거점_항목</b></li>
-                    <li>아래 <b>점검 메모</b> 복사 → 메모장·카톡에 붙여 넣기</li>
-                    <li>거점마다 메모 1장 + 사진 세트 완성</li>
-                    <li>저녁에 앱 살아나면 사진 넣고 거점 저장 / 안 되면 폴더로 전달</li>
+                    <li>앨범/파일명: <b>시군_충전소_거점_항목</b></li>
+                    <li>아래 <b>점검 메모</b> 복사 → 메모장·카톡</li>
+                    <li>거점마다 메모 + 사진 세트</li>
                 </ol>
-                <div class="tip">필수 사진: 전경·충전기·분전반·접지저항·전압·절연 · (보안상 촬영 불가면 해당 버튼)</div>
+                <div class="tip">필수: 전경·충전기·분전반·접지저항·전압·절연</div>
             </div>
             <div class="manual-sec">
                 <h3>빠른 실행</h3>
@@ -1827,8 +1826,8 @@
             <div class="manual-sec">
                 <h3>저녁 비상 보고</h3>
                 <ul>
-                    <li>앱 OK → 사진 다시 넣고 <b>거점 저장</b> → 내역에서 오늘 폴더</li>
-                    <li>앱 계속 불가 → <b>시군/충전소/거점</b> 폴더 + 메모/엑셀을 드라이브·카톡으로 전달</li>
+                    <li>앱 살아남 → 사진 넣고 <b>거점 완료 · 폰에 저장</b></li>
+                    <li>앱 계속 불가 → <b>시군/충전소/거점</b> 폴더 + 메모를 카톡으로 팀장에게</li>
                 </ul>
             </div>
             <div class="manual-actions">
@@ -1888,6 +1887,7 @@
                 <ul>
                     <li>버전 안 바뀜 → 설정 <b>강제 새로고침</b></li>
                     <li>앱이 안 됨 → <b>비상모드</b> (기본 카메라 + 메모)</li>
+                    <li>아이폰에서 파일이 안 보이면 → 공유 화면에서 <b>파일에 저장</b> / <b>파일</b> 앱 확인</li>
                 </ul>
             </div>
 
@@ -1918,9 +1918,9 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
-    <script src="station_data.js?v=4.91"></script>
+    <script src="station_data.js?v=4.92"></script>
     <script>
-        const APP_VERSION = '4.91';
+        const APP_VERSION = '4.92';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -2475,6 +2475,18 @@
                 || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         }
 
+        function phoneSaveHint(kind) {
+            const base = kind === 'station'
+                ? '충전소 묶음(엑셀+zip)을 폰에 저장했습니다.'
+                : (kind === 'zone'
+                    ? '거점 사진 zip + 일지 엑셀을 폰에 저장했습니다.'
+                    : '파일을 폰에 저장했습니다.');
+            if (!isIosPhone()) return base + '\n다운로드/파일 앱에서 확인하세요.';
+            return base
+                + '\n\n아이폰: 공유 화면이 뜨면 「파일에 저장」을 누르세요.'
+                + '\n안 보이면 「파일」 앱 → 다운로드/보관함에서 찾으세요.';
+        }
+
         const CRC32_TABLE = (() => {
             const t = new Uint32Array(256);
             for (let i = 0; i < 256; i++) {
@@ -2622,13 +2634,14 @@
                         await navigator.share({
                             files: files.filter((f) => navigator.canShare({ files: [f] })),
                             title: '거점 점검',
-                            text: '엑셀(일지) + 사진 zip. 파일에 저장하세요. 저녁에 엑셀만 모으면 됩니다.'
+                            text: '엑셀(일지) + 사진 zip. 「파일에 저장」을 누르세요.'
                         });
                     }
                 } catch (err) {
-                    if (err && err.name === 'AbortError') return;
+                    if (err && err.name === 'AbortError') return true;
                 }
             }
+            return true;
         }
 
         function stationAllZonesDone(region, city, station) {
@@ -2743,7 +2756,7 @@
                         await navigator.share({
                             files: files.filter((f) => navigator.canShare({ files: [f] })),
                             title: '충전소 묶음',
-                            text: '충전소 전체 일지 엑셀 + 사진 zip'
+                            text: '충전소 일지 엑셀 + 사진 zip. 「파일에 저장」을 누르세요.'
                         });
                     }
                 } catch (err) {
@@ -3078,7 +3091,7 @@
         async function savePhotosToPhone() {
             const items = allPhotos().filter((p) => p.data);
             if (!items.length) {
-                alert('이 폰에서 찍은 사진만 내보낼 수 있습니다. 드라이브에서 불러온 사진은 구글 드라이브 폴더에서 받으세요.');
+                alert('이 폰에 저장된 사진만 내보낼 수 있습니다. 사진을 먼저 찍으세요.');
                 return;
             }
             const files = items.map((item, i) => dataUrlToFile(item.data, exportPhotoName(item, i)));
@@ -3109,7 +3122,10 @@
                     if (err && err.name === 'AbortError') return;
                 }
             }
-            alert(`사진 ${files.length}장을 ${zoneFolder} 폴더에 담아 ${zipName} 으로 저장했습니다. 압축을 풀면 거점 폴더가 나옵니다.`);
+            alert(
+                `사진 ${files.length}장을 ${zoneFolder} 폴더에 담아 ${zipName} 으로 저장했습니다.`
+                + (isIosPhone() ? '\n\n아이폰: 공유 화면에서 「파일에 저장」을 누르세요.' : '')
+            );
         }
 
         async function retryPendingUploads() {
@@ -4329,7 +4345,7 @@
                     exportStationPackNow().then((pack) => {
                         if (pack) {
                             alert(
-                                '충전소 묶음 저장 완료.\n'
+                                phoneSaveHint('station') + '\n'
                                 + '일지 엑셀: ' + pack.xlsxName + '\n'
                                 + '사진 zip: ' + pack.zipName + '\n'
                                 + '거점 ' + pack.items.length + '곳 · 결과서 '
@@ -4772,10 +4788,55 @@
                 selectZone(state.selectedZone, idx);
                 return;
             }
-            document.getElementById('uploadStatus').textContent = '드라이브 사진 불러오는 중...';
             showInspectScreen();
             persistWorking();
-            await loadDriveRecord();
+            if (isGoogleSyncEnabled()) {
+                document.getElementById('uploadStatus').textContent = '기존 사진 불러오는 중...';
+                await loadDriveRecord();
+            } else {
+                document.getElementById('uploadStatus').textContent = '수정 모드 · 바꿀 사진만 다시 찍으면 됩니다. (이 폰)';
+                await loadLocalEditPhotos();
+            }
+        }
+
+        async function loadLocalEditPhotos() {
+            try {
+                const dates = [state.originalDate, todayStamp()].filter(Boolean);
+                for (let i = 1; i <= 7; i++) dates.push(stampDaysAgo(i));
+                const wantId = String((state.selectedZone && state.selectedZone.id) || '');
+                const wantName = String((state.selectedZone && state.selectedZone.name) || '');
+                let hit = null;
+                const seen = new Set();
+                for (const date of dates) {
+                    if (!date || seen.has(date)) continue;
+                    seen.add(date);
+                    const pack = await idbGet('daily-' + date);
+                    if (!pack || !Array.isArray(pack.items)) continue;
+                    hit = pack.items.find((it) => {
+                        const r = it && it.record;
+                        if (!r || r.station !== state.station) return false;
+                        if (!cityMatches(r.city, state.city)) return false;
+                        const zid = String(r.zoneId || '');
+                        const zname = String(r.zoneName || '');
+                        if (wantId && zid && zid === wantId) return true;
+                        if (wantName && zname && zname === wantName) return true;
+                        return false;
+                    }) || null;
+                    if (hit) break;
+                }
+                if (hit && hit.photos) {
+                    photoTypes.forEach((p) => {
+                        const arr = hit.photos[p.id];
+                        if (Array.isArray(arr) && arr.length) state.photoData[p.id] = arr.slice();
+                    });
+                    renderChecklist();
+                    const n = totalPhotoCount();
+                    document.getElementById('uploadStatus').textContent = n
+                        ? ('이 폰에 저장된 사진 ' + n + '장 · 바꿀 것만 다시 찍으세요')
+                        : '이 폰에 이전 사진이 없습니다. 필요한 장만 찍으세요.';
+                }
+            } catch (err) {}
+            checkCanComplete();
         }
 
         async function loadDriveRecord() {
@@ -4820,8 +4881,8 @@
                 });
             });
             document.getElementById('uploadStatus').textContent = (rec.photos && rec.photos.length)
-                ? `드라이브 사진 ${rec.photos.length}장. 바꿀 것만 지우거나 다시 찍으세요.`
-                : '드라이브에 사진이 없습니다. 필요한 장만 다시 찍으면 됩니다.';
+                ? `기존 사진 ${rec.photos.length}장. 바꿀 것만 지우거나 다시 찍으세요.`
+                : '기존 사진이 없습니다. 필요한 장만 다시 찍으면 됩니다.';
             renderChecklist();
         }
 
@@ -4854,7 +4915,17 @@
             return state.photoData[id];
         }
 
-        function stationReportStoreKey(region, city, station, date) {
+        // 결과서는 충전소당 1장 — 날짜와 무관하게 같은 키로 보관 (어제 끝내고 오늘 찍어도 유지)
+        function stationReportStoreKey(region, city, station) {
+            return [
+                'station-report-v2',
+                region || '',
+                city || '',
+                station || ''
+            ].join('|');
+        }
+
+        function stationReportLegacyKey(region, city, station, date) {
             return [
                 'station-report',
                 date || todayStamp(),
@@ -4864,15 +4935,39 @@
             ].join('|');
         }
 
+        function stampDaysAgo(n) {
+            const d = new Date();
+            d.setDate(d.getDate() - n);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return y + '-' + m + '-' + day;
+        }
+
         async function getStationReportPhotos(region, city, station, date) {
             region = region || state.region;
             city = city || state.city;
             station = station || state.station;
-            date = date || todayStamp();
             if (!station) return [];
             try {
-                const saved = await idbGet(stationReportStoreKey(region, city, station, date));
-                return Array.isArray(saved) ? saved : [];
+                const primary = await idbGet(stationReportStoreKey(region, city, station));
+                if (Array.isArray(primary) && primary.length) return primary.slice(0, 1);
+                // 구버전(날짜 키) 호환: 오늘~14일 전까지 찾아 승격
+                const dates = [];
+                if (date) dates.push(date);
+                for (let i = 0; i <= 14; i++) dates.push(stampDaysAgo(i));
+                const seen = new Set();
+                for (const d of dates) {
+                    if (!d || seen.has(d)) continue;
+                    seen.add(d);
+                    const legacy = await idbGet(stationReportLegacyKey(region, city, station, d));
+                    if (Array.isArray(legacy) && legacy.length) {
+                        const one = legacy.slice(0, 1);
+                        await idbSet(stationReportStoreKey(region, city, station), one);
+                        return one;
+                    }
+                }
+                return [];
             } catch (err) {
                 return [];
             }
@@ -4887,10 +4982,14 @@
             region = region || state.region;
             city = city || state.city;
             station = station || state.station;
-            date = date || todayStamp();
             if (!station) return;
-            const list = Array.isArray(state.stationReportPhotos) ? state.stationReportPhotos : [];
-            await idbSet(stationReportStoreKey(region, city, station, date), list);
+            const list = (Array.isArray(state.stationReportPhotos) ? state.stationReportPhotos : []).slice(0, 1);
+            state.stationReportPhotos = list;
+            await idbSet(stationReportStoreKey(region, city, station), list);
+            // 같은 날 묶음 호환용으로 오늘 키에도 복사
+            try {
+                await idbSet(stationReportLegacyKey(region, city, station, date || todayStamp()), list);
+            } catch (err) {}
         }
 
         function renderStationReportUi() {
@@ -4998,11 +5097,10 @@
         }
 
         function thumbStatus(item) {
-            if (item.uploading) return '<div class="thumb-status">드라이브 올리는 중</div>';
+            if (item.uploading) return '<div class="thumb-status">처리 중</div>';
             if (item.blurry) return '<div class="thumb-status blur">흐림·다시</div>';
-            if (item.failed) return '<div class="thumb-status fail">실패·재시도</div>';
-            if (item.remote) return '<div class="thumb-status">드라이브</div>';
-            if (item.uploaded) return '<div class="thumb-status">드라이브</div>';
+            if (item.failed) return '<div class="thumb-status fail">실패·다시</div>';
+            if (item.remote && !item.data) return '<div class="thumb-status">기존</div>';
             if (item.data) return '<div class="thumb-status">폰 저장</div>';
             return '';
         }
@@ -5022,7 +5120,7 @@
                     const src = item.thumb || item.data;
                     const preview = src
                         ? `<img src="${src}" alt="${photo.label} ${i + 1}" onclick="openLightbox('${photo.id}', ${i})">`
-                        : `<div class="remote-ph" onclick="openLightbox('${photo.id}', ${i})">${item.filename || '드라이브 사진'}</div>`;
+                        : `<div class="remote-ph" onclick="openLightbox('${photo.id}', ${i})">${item.filename || '기존 사진'}</div>`;
                     return `
                     <div class="thumb ${item.uploading ? 'uploading' : ''}">
                         ${preview}
@@ -6009,13 +6107,13 @@
         }
 
         async function refreshClosePhotoFields() {
-            // v4.91: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
+            // v4.92: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
             updateMeterHint();
             persistWorking();
         }
 
         async function readMccbAndMeter() {
-            // v4.91: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
+            // v4.92: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
             const sub = document.getElementById('reviewSub');
             if (sub) sub.textContent = '분전반 사진을 보고 MCCB·계량기·접지저항을 직접 적으세요.';
             updateMeterHint();
@@ -7617,7 +7715,7 @@
             let msg = '점검 완료.\n';
             if (record.photoExempt) msg += '사진 촬영 불가 거점 · 비고에 사유 저장\n';
             if (phoneSaved) {
-                msg += '이 폰에 저장됨\n';
+                msg += phoneSaveHint('zone') + '\n';
                 msg += '① 사진 zip: ' + (zipName || 'zip') + '\n';
                 msg += '② 일지 엑셀: ' + (record.localExcel || 'xlsx');
             } else {
@@ -7634,10 +7732,9 @@
                 const stationPack = await maybeExportStationPackAfterComplete(record);
                 if (stationPack) {
                     alert(
-                        '충전소 전체 묶음도 저장했습니다.\n'
-                        + '③ 충전소 일지 엑셀: ' + stationPack.xlsxName + '\n'
-                        + '④ 충전소 사진 zip (거점+점검결과서): ' + stationPack.zipName + '\n'
-                        + '저녁에는 충전소 엑셀들만 모아서 취합하면 됩니다.'
+                        phoneSaveHint('station') + '\n'
+                        + '③ 일지 엑셀: ' + stationPack.xlsxName + '\n'
+                        + '④ 사진 zip (거점+결과서): ' + stationPack.zipName
                     );
                 }
             } catch (err) {
@@ -7847,15 +7944,25 @@
         function updateRouteSyncStatus(at, extra) {
             const el = document.getElementById('routeSyncStatus');
             if (!el) return;
+            if (!isGoogleSyncEnabled()) {
+                el.textContent = extra || '완료 표시는 이 폰 기록 기준입니다. 다른 사람 건은 저녁에 zip·엑셀로 모읍니다.';
+                return;
+            }
             const n = (state.teamProgress || []).length;
             const when = at ? new Date(at).toLocaleTimeString() : '';
             el.textContent = extra || (n
                 ? `팀 완료 ${n}건 반영됨${when ? ' · ' + when : ''}`
-                : '팀 진행: 불러오면 다른 사람 완료도 이 폰에 보입니다.');
+                : '구글 연동 ON일 때 다른 사람 완료를 불러올 수 있습니다.');
         }
 
         function loadCachedProgress() {
             try {
+                if (!isGoogleSyncEnabled()) {
+                    state.teamProgress = [];
+                    state.zoneLocks = [];
+                    updateRouteSyncStatus(null);
+                    return;
+                }
                 const raw = localStorage.getItem('teamProgressV1');
                 if (!raw) return;
                 const parsed = JSON.parse(raw);
@@ -9436,8 +9543,8 @@
         }
 
         function clearAllData() {
-            if (!confirm('이 폰 앱에 임시 저장된 사진·진행 중 점검까지 모두 지웁니다.\n구글 시트는 그대로입니다.\n미완료 사진이 있으면 먼저 zip으로 내보내세요.')) return;
-            if (!confirm('정말 이 폰 데이터만 삭제할까요? 되돌릴 수 없습니다.')) return;
+            if (!confirm('이 폰 앱에 임시 저장된 사진·진행 중 점검까지 모두 지웁니다.\n이미 내려받은 zip·엑셀 파일은 그대로입니다.\n미완료 사진이 있으면 먼저 zip으로 내보내세요.')) return;
+            if (!confirm('정말 이 폰 앱 데이터만 삭제할까요? 되돌릴 수 없습니다.')) return;
             try {
                 localStorage.removeItem('inspectionStateV2');
                 localStorage.removeItem('teamProgressV1');

@@ -1,5 +1,5 @@
-// v4.91: inspection-report photo is one per station at the end only
-const SW_VER = '4.91';self.addEventListener('install', (event) => {
+// v4.92: polish report date key, iOS save hints, drop leftover Drive wording
+const SW_VER = '4.92';self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
 
