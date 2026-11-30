@@ -1,5 +1,5 @@
-// v4.88: simplify UI — phone zip/excel first; hide sync/google from daily screens
-const SW_VER = '4.88';self.addEventListener('install', (event) => {
+// v4.89: no auto team-fetch on tabs when google sync off; history shows local log
+const SW_VER = '4.89';self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
 
