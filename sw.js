@@ -1,6 +1,5 @@
-// v4.85: station-level pack (multi-row excel + all-zone photo zip) on full station complete
-const SW_VER = '4.85';
-self.addEventListener('install', (event) => {
+// v4.86: Google Drive/Sheet sync OFF by default; phone zip+excel is source of truth; re-enable in settings
+const SW_VER = '4.86';self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
 
@@ -22,3 +21,4 @@ self.addEventListener('fetch', (event) => {
         : new Request(req.url, { cache: 'no-store', credentials: req.credentials, mode: req.mode, headers: req.headers });
     event.respondWith(fetch(freshReq).catch(() => fetch(req)));
 });
+

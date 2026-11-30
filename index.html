@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#1a1a2e">
     <title>충전소 점검</title>
-    <link rel="manifest" href="/ev-/manifest.json?v=4.85">
+    <link rel="manifest" href="/ev-/manifest.json?v=4.86">
     <link rel="icon" href="/ev-/icon-192.png">
     <link rel="apple-touch-icon" href="/ev-/icon-192.png">
     <meta name="mobile-web-app-capable" content="yes">
@@ -1311,10 +1311,10 @@
 <body>
     <div class="header">
         <h1>🔌 충전소 점검</h1>
-        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.85</div>
+        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.86</div>
     </div>
     <div id="updateBanner" class="update-banner">
-        새 버전 있음 · 상단이 v4.85이어야 최신
+        새 버전 있음 · 상단이 v4.86이어야 최신
         <button type="button" id="updateReloadBtn">강제 새로고침</button>
     </div>
 
@@ -1326,8 +1326,8 @@
                     <input type="text" class="form-input" id="homeInspector" placeholder="본인 이름을 적으세요" autocomplete="name">
                     <div id="inspectorNeed" class="inspector-need">이름을 적어야 점검을 시작하고 완료할 수 있습니다.</div>
                     <button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="forceAppReload()">🔄 최신 앱으로 강제 새로고침</button>
-                    <a class="btn btn-secondary" style="margin-top:8px;display:block;text-align:center;text-decoration:none;" id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.85&fresh=1">브라우저에서 최신 페이지 열기</a>
-                    <div style="font-size:12px;color:#aaa;margin-top:6px;">상단이 <b>v4.85</b>이어야 최신입니다. 강제 새로고침이 안 되면 위 <b>브라우저에서 최신 페이지 열기</b>를 누르세요.</div>
+                    <a class="btn btn-secondary" style="margin-top:8px;display:block;text-align:center;text-decoration:none;" id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.86&fresh=1">브라우저에서 최신 페이지 열기</a>
+                    <div style="font-size:12px;color:#aaa;margin-top:6px;">상단이 <b>v4.86</b>이어야 최신입니다. 강제 새로고침이 안 되면 위 <b>브라우저에서 최신 페이지 열기</b>를 누르세요.</div>
                     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
                         <button type="button" class="btn btn-secondary btn-small" onclick="openManual()">📖 설명서</button>
                         <button type="button" class="btn btn-secondary btn-small" onclick="openEmergencyMode()" style="border-color:#b45309;color:#fdba74;">🆘 비상모드</button>
@@ -1693,25 +1693,24 @@
                 <div class="card-header">☁️ 구글 연동</div>
                 <div class="card-body">
                     <div class="info-box">
-                        <div class="title">권장: 시트=글자만 · 사진=폰 zip</div>
+                        <div class="title">구글 연동: 지금은 보류</div>
                         <div class="text">
-                            거점 완료 시 <b>사진+엑셀 zip은 폰에 저장</b>합니다. 구글 시트에는 <b>측정값 한 줄(글자만)</b>을 보냅니다.<br>
-                            사진 드라이브 업로드는 용량·통신 때문에 <b>기본 끔</b>. WiFi에서만 아래 버튼으로 선택 업로드하세요.
+                            오류가 많아 <b>시트·드라이브 자동 연동은 꺼 두었습니다.</b><br>
+                            점검 원본은 <b>폰 사진 zip + 일지 엑셀</b>입니다. 나중에 안정되면 아래 스위치로 다시 켜면 됩니다.
                         </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:12px;">
+                        <label class="form-label">구글 시트/드라이브 연동</label>
+                        <button type="button" class="btn btn-secondary" id="googleSyncToggleBtn" onclick="toggleGoogleSync()">연동 꺼짐 (보류 중)</button>
+                        <div style="font-size:12px;color:#aaa;margin-top:6px;" id="googleSyncHint">꺼진 동안에는 거점 완료 때 구글로 보내지 않습니다.</div>
                     </div>
                     <div class="text" style="font-size:12px;color:#aaa;margin-bottom:10px;" id="localBackupStatus">
                         폰 저장 확인 중...
                     </div>
                     <div class="text" style="font-size:12px;color:#fdba74;margin-bottom:10px;" id="pendingSyncStatus"></div>
-                    <div class="text" style="font-size:12px;color:#aaa;margin-bottom:10px;">
-                        1. 구글 시트 → 확장 프로그램 → Apps Script<br>
-                        2. 코드 붙여넣기:
-                        <a href="https://github.com/jws1004x21-commits/ev-/blob/main/google-apps-script.js" style="color:#4ade80;">google-apps-script.js</a><br>
-                        3. 저장 후 배포 → 새 버전 → 배포 → 권한 허용 (v16)
-                    </div>
                     <button class="btn btn-secondary" onclick="testGoogleLink()">구글 연결 테스트</button>
-                    <button class="btn btn-primary" onclick="retryPendingUploads()">대기 시트 재전송 (글자만)</button>
-                    <button class="btn btn-secondary" onclick="retryDriveZipUploads()">WiFi: 사진 zip 드라이브 올리기(선택)</button>
+                    <button class="btn btn-secondary" onclick="retryPendingUploads()">대기 시트 재전송 (연동 ON일 때만)</button>
+                    <button class="btn btn-secondary" onclick="retryDriveZipUploads()">WiFi: 사진 zip 드라이브 (연동 ON일 때만)</button>
                     <button class="btn btn-secondary" style="margin-top:8px;" onclick="runHomeSelfCheck()">🧪 전체 자동 점검 (업로드 없음)</button>
                     <div class="upload-status" id="googleTestStatus"></div>
                     <div id="autoTestResults" style="margin-top:12px;font-size:13px;"></div>
@@ -1970,9 +1969,9 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
-    <script src="station_data.js?v=4.85"></script>
+    <script src="station_data.js?v=4.86"></script>
     <script>
-        const APP_VERSION = '4.85';
+        const APP_VERSION = '4.86';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -2022,6 +2021,56 @@
             }
         }
         const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzE-BfYWzjRC3atnA6lCDCqTW8n0qj2vODyWu0jpfnIDMm-R-GINyOivFJkA6JWjRoF/exec';
+        // 오류 많아 기본 OFF. 설정에서 나중에 켤 수 있음.
+        const GOOGLE_SYNC_KEY = 'googleSyncEnabledV1';
+
+        function isGoogleSyncEnabled() {
+            try {
+                return localStorage.getItem(GOOGLE_SYNC_KEY) === '1';
+            } catch (err) {
+                return false;
+            }
+        }
+
+        function setGoogleSyncEnabled(on) {
+            try {
+                localStorage.setItem(GOOGLE_SYNC_KEY, on ? '1' : '0');
+            } catch (err) {}
+            refreshGoogleSyncUi();
+            updatePendingSyncStatus();
+        }
+
+        function toggleGoogleSync() {
+            const next = !isGoogleSyncEnabled();
+            if (next) {
+                if (!confirm('구글 시트/드라이브 연동을 켤까요?\n오류가 다시 나면 설정에서 끄면 됩니다.\n지금은 폰 zip·엑셀이 원본입니다.')) return;
+            } else {
+                if (!confirm('구글 연동을 끌까요?\n거점 완료 때 시트/드라이브로 보내지 않습니다.')) return;
+            }
+            setGoogleSyncEnabled(next);
+            const el = document.getElementById('googleTestStatus');
+            if (el) el.textContent = next ? '구글 연동 ON' : '구글 연동 OFF (보류) · 폰 저장만 사용';
+        }
+
+        function refreshGoogleSyncUi() {
+            const on = isGoogleSyncEnabled();
+            const btn = document.getElementById('googleSyncToggleBtn');
+            const hint = document.getElementById('googleSyncHint');
+            const home = document.getElementById('homeSyncStatus');
+            if (btn) {
+                btn.textContent = on ? '연동 켜짐 (누르면 끔)' : '연동 꺼짐 (보류 중)';
+                btn.style.borderColor = on ? '#4ade80' : '#b45309';
+                btn.style.color = on ? '#86efac' : '#fdba74';
+            }
+            if (hint) {
+                hint.textContent = on
+                    ? '켜짐: 거점 완료 때 시트 글자 전송 시도. 사진은 여전히 선택 업로드.'
+                    : '꺼짐: 거점 완료 = 폰 zip·엑셀만. 구글로는 보내지 않습니다.';
+            }
+            if (home && !on) {
+                home.textContent = '구글 연동 보류 중 · 진행은 이 폰 기록 기준';
+            }
+        }
 
         const photoTypes = [
             { id: 'overview', label: '1. 전경', required: true },
@@ -2816,6 +2865,10 @@
             const el = document.getElementById('pendingSyncStatus');
             if (!el) return;
             try {
+                if (!isGoogleSyncEnabled()) {
+                    el.textContent = '구글 연동 보류 · 대기 전송 안 함 · 원본은 폰 zip/엑셀';
+                    return;
+                }
                 const list = await loadPendingSync();
                 const n = list.filter((j) => j.sheetPending || j.drivePending).length;
                 el.textContent = n
@@ -2909,6 +2962,10 @@
         async function flushPendingSync(statusEl, opts) {
             opts = opts || {};
             const wantDrive = !!opts.includeDrive;
+            if (!isGoogleSyncEnabled()) {
+                if (statusEl) statusEl.textContent = '구글 연동 보류 중이라 전송하지 않습니다. 설정에서 켜면 됩니다.';
+                return { done: 0, left: 0 };
+            }
             const list = await loadPendingSync();
             if (!list.length) {
                 if (statusEl) statusEl.textContent = '대기 중인 구글 전송이 없습니다.';
@@ -2958,6 +3015,10 @@
 
         async function retryDriveZipUploads() {
             const el = document.getElementById('googleTestStatus');
+            if (!isGoogleSyncEnabled()) {
+                if (el) el.textContent = '구글 연동 보류 중. 설정에서 연동을 켠 뒤 다시 누르세요.';
+                return;
+            }
             if (el) el.textContent = 'WiFi에서 사진 zip 드라이브 업로드 시도…';
             // 시트 대기분을 drivePending 다시 켠 뒤 includeDrive로 처리
             const list = await loadPendingSync();
@@ -3068,6 +3129,10 @@
 
         async function retryPendingUploads() {
             const el = document.getElementById('googleTestStatus');
+            if (!isGoogleSyncEnabled()) {
+                if (el) el.textContent = '구글 연동 보류 중. 설정에서 연동을 켠 뒤 다시 누르세요.';
+                return;
+            }
             if (el) el.textContent = '대기 시트(글자만) 재전송 중…';
             const queued = await flushPendingSync(el, { includeDrive: false });
             if (queued.done || queued.left) return;
@@ -3094,18 +3159,23 @@
             syncInspectorFields(state.inspector || '');
             updateLocalBackupStatus();
             updatePendingSyncStatus();
-            syncTeamNow(true).catch(() => fetchTeamProgress(false));
+            refreshGoogleSyncUi();
+            if (isGoogleSyncEnabled()) {
+                syncTeamNow(true).catch(() => fetchTeamProgress(false));
+            }
             checkAppVersion();
             setInterval(checkAppVersion, 60000);
             setInterval(() => {
-                if (document.visibilityState === 'visible') fetchTeamProgress(false).catch(() => {});
+                if (document.visibilityState === 'visible' && isGoogleSyncEnabled()) {
+                    fetchTeamProgress(false).catch(() => {});
+                }
             }, 3 * 60 * 1000);
             document.addEventListener('visibilitychange', () => {
                 if (document.visibilityState === 'hidden') {
                     persistWorkingNow().catch(() => {});
                 } else {
                     checkAppVersion();
-                    fetchTeamProgress(false).catch(() => {});
+                    if (isGoogleSyncEnabled()) fetchTeamProgress(false).catch(() => {});
                     setTimeout(() => recoverLiveCamera(), 350);
                 }
             });
@@ -3490,6 +3560,12 @@
         async function syncTeamNow(quiet) {
             const el = document.getElementById('homeSyncStatus');
             const btn = document.getElementById('homeSyncBtn');
+            if (!isGoogleSyncEnabled()) {
+                if (el) el.textContent = '구글 연동 보류 중 · 이 폰에 저장된 점검만 표시합니다.';
+                updatePendingSyncStatus();
+                updateStats();
+                return;
+            }
             if (el && !quiet) el.textContent = '구글 시트 공통 기록 맞추는 중...';
             if (btn) btn.disabled = true;
             try {
@@ -5833,13 +5909,13 @@
         }
 
         async function refreshClosePhotoFields() {
-            // v4.85: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
+            // v4.86: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
             updateMeterHint();
             persistWorking();
         }
 
         async function readMccbAndMeter() {
-            // v4.85: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
+            // v4.86: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
             const sub = document.getElementById('reviewSub');
             if (sub) sub.textContent = '분전반 사진을 보고 MCCB·계량기·접지저항을 직접 적으세요.';
             updateMeterHint();
@@ -7315,57 +7391,60 @@
                     ? expansionCovered(state.station, state.city, zone)
                     : isZoneDone(state.station, state.city, zone, state.selectedZoneIdx));
 
-                const job = {
-                    id: [record.date, record.station, record.zoneId].join('|'),
-                    createdAt: Date.now(),
-                    record: Object.assign({}, record),
-                    photos: photosSnap,
-                    loc,
-                    editing: editingNow,
-                    zipName,
-                    drivePending: false, // 사진은 폰 zip이 원본. 드라이브는 WiFi에서 선택
-                    sheetPending: !already
-                };
-                await queuePendingSync(job);
-
-                // 2) 시트만 글자로 전송(JSONP 확인). 사진 업로드는 하지 않음.
-                if (already) {
-                    sheetQueued = false;
-                    job.sheetPending = false;
-                    record.sheetOk = true;
-                    record.upload = '시트에 이미 있는 거점 (중복 생략) · 폰 zip 저장';
+                // 2) 구글 연동은 기본 보류. ON일 때만 시트 글자 전송.
+                sheetQueued = false;
+                record.sheetOk = null;
+                if (!isGoogleSyncEnabled()) {
+                    record.upload = '폰 zip·엑셀 저장 · 구글 연동 보류(전송 안 함)';
                 } else {
-                    status.textContent = '시트에 측정값(글자만) 전송 중…';
-                    let sheetOk = await saveSheetViaJsonp(record, loc, editingNow);
-                    if (!sheetOk) {
-                        await postSheetRecord(record, loc, editingNow);
-                        sheetOk = await saveSheetViaJsonp(record, loc, editingNow);
+                    const job = {
+                        id: [record.date, record.station, record.zoneId].join('|'),
+                        createdAt: Date.now(),
+                        record: Object.assign({}, record),
+                        photos: photosSnap,
+                        loc,
+                        editing: editingNow,
+                        zipName,
+                        drivePending: false,
+                        sheetPending: !already
+                    };
+                    await queuePendingSync(job);
+                    if (already) {
+                        job.sheetPending = false;
+                        record.sheetOk = true;
+                        record.upload = '시트에 이미 있는 거점 (중복 생략) · 폰 zip 저장';
+                    } else {
+                        status.textContent = '시트에 측정값(글자만) 전송 중…';
+                        let sheetOk = await saveSheetViaJsonp(record, loc, editingNow);
+                        if (!sheetOk) {
+                            await postSheetRecord(record, loc, editingNow);
+                            sheetOk = await saveSheetViaJsonp(record, loc, editingNow);
+                        }
+                        record.sheetOk = sheetOk;
+                        sheetQueued = !sheetOk;
+                        job.sheetPending = !sheetOk;
+                        record.upload = sheetOk
+                            ? '폰 zip 저장 · 시트 기록 확인됨'
+                            : '폰 zip 저장 · 시트는 대기(나중에 재전송)';
                     }
-                    record.sheetOk = sheetOk;
-                    sheetQueued = !sheetOk;
-                    job.sheetPending = !sheetOk;
-                    record.upload = sheetOk
-                        ? '폰 zip 저장 · 시트 기록 확인됨'
-                        : '폰 zip 저장 · 시트는 대기(나중에 재전송)';
-                }
-                await queuePendingSync(job);
-                if (!job.sheetPending && !job.drivePending) {
-                    const left = (await loadPendingSync()).filter((j) => j.id !== job.id);
-                    await savePendingSync(left);
+                    await queuePendingSync(job);
+                    if (!job.sheetPending && !job.drivePending) {
+                        const left = (await loadPendingSync()).filter((j) => j.id !== job.id);
+                        await savePendingSync(left);
+                    }
                 }
 
                 if (droppedDrafts.length) record.upload += ' · 확인 안 한 초안 제외: ' + droppedDrafts.join(', ');
                 status.textContent = record.upload || '';
                 stopLockHeartbeat();
                 await releaseZoneLock();
-                // zip·일일팩 저장 성공 후에만 진행 중 작업 삭제
                 if (phoneSaved) {
                     await idbDel('working');
                     await idbDel('working-backup');
                 }
             } catch (err) {
                 record.upload = phoneSaved
-                    ? '폰 zip은 저장됨 · 시트 전송은 나중에'
+                    ? '폰 zip은 저장됨'
                     : '저장 실패 — 사진을 폰으로 내보내기로 백업하세요';
                 if (!phoneSaved) {
                     await persistWorkingNow();
@@ -7419,8 +7498,9 @@
             } else {
                 msg += '폰 저장 실패 — 내보내기로 백업하세요.';
             }
-            if (record.sheetOk) msg += '\n시트: 측정값 기록 확인됨';
-            else if (sheetQueued) msg += '\n시트: 대기 → 설정에서 「대기 시트 재전송」';
+            if (!isGoogleSyncEnabled()) msg += '\n구글 연동: 보류(전송 안 함)';
+            else if (record.sheetOk) msg += '\n시트: 측정값 기록 확인됨';
+            else if (sheetQueued) msg += '\n시트: 대기 → 설정에서 재전송';
             alert(msg);
 
             // 이 충전소 거점을 다 끝냈으면 전체 묶음(엑셀 여러줄 + 사진 zip) 제안
