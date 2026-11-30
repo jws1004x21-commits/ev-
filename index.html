@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#1a1a2e">
     <title>충전소 점검</title>
-    <link rel="manifest" href="/ev-/manifest.json?v=4.84">
+    <link rel="manifest" href="/ev-/manifest.json?v=4.85">
     <link rel="icon" href="/ev-/icon-192.png">
     <link rel="apple-touch-icon" href="/ev-/icon-192.png">
     <meta name="mobile-web-app-capable" content="yes">
@@ -1311,10 +1311,10 @@
 <body>
     <div class="header">
         <h1>🔌 충전소 점검</h1>
-        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.84</div>
+        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.85</div>
     </div>
     <div id="updateBanner" class="update-banner">
-        새 버전 있음 · 상단이 v4.84이어야 최신
+        새 버전 있음 · 상단이 v4.85이어야 최신
         <button type="button" id="updateReloadBtn">강제 새로고침</button>
     </div>
 
@@ -1326,8 +1326,8 @@
                     <input type="text" class="form-input" id="homeInspector" placeholder="본인 이름을 적으세요" autocomplete="name">
                     <div id="inspectorNeed" class="inspector-need">이름을 적어야 점검을 시작하고 완료할 수 있습니다.</div>
                     <button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="forceAppReload()">🔄 최신 앱으로 강제 새로고침</button>
-                    <a class="btn btn-secondary" style="margin-top:8px;display:block;text-align:center;text-decoration:none;" id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.84&fresh=1">브라우저에서 최신 페이지 열기</a>
-                    <div style="font-size:12px;color:#aaa;margin-top:6px;">상단이 <b>v4.84</b>이어야 최신입니다. 강제 새로고침이 안 되면 위 <b>브라우저에서 최신 페이지 열기</b>를 누르세요.</div>
+                    <a class="btn btn-secondary" style="margin-top:8px;display:block;text-align:center;text-decoration:none;" id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.85&fresh=1">브라우저에서 최신 페이지 열기</a>
+                    <div style="font-size:12px;color:#aaa;margin-top:6px;">상단이 <b>v4.85</b>이어야 최신입니다. 강제 새로고침이 안 되면 위 <b>브라우저에서 최신 페이지 열기</b>를 누르세요.</div>
                     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
                         <button type="button" class="btn btn-secondary btn-small" onclick="openManual()">📖 설명서</button>
                         <button type="button" class="btn btn-secondary btn-small" onclick="openEmergencyMode()" style="border-color:#b45309;color:#fdba74;">🆘 비상모드</button>
@@ -1454,6 +1454,9 @@
 
                     <div id="zoneDoneWarn" class="zone-done-warn hidden"></div>
                     <button class="btn btn-primary" id="startBtn" disabled>점검 시작</button>
+                    <button type="button" class="btn btn-secondary" id="stationPackBtn" style="margin-top:8px;">📦 이 충전소 묶음 저장 (사진 zip + 일지 엑셀)</button>
+                    <div style="font-size:12px;color:#aaa;margin-top:6px;">이 충전소 거점을 다 끝낸 뒤 누르면, <b>충전소 전체 사진 zip 1개</b> + <b>거점 여러 줄 일지 엑셀 1개</b>가 폰에 저장됩니다. 마지막 거점 완료 때도 자동으로 제안합니다.</div>
+                    <div id="stationPackStatus" style="font-size:12px;color:#86efac;margin-top:6px;"></div>
                 </div>
             </div>
 
@@ -1845,7 +1848,7 @@
                 <h3>1. 어디에 무엇이 저장되나 (제일 중요)</h3>
                 <ul>
                     <li><b>사진만 찍었을 때</b> → 인터넷과 무관하게 <b>이 폰 앱 저장소</b>에 즉시 저장. 앱을 다시 열면 이어서 나옴.</li>
-                    <li><b>이 거점 점검 완료</b> → <b>폰에 사진+엑셀 zip</b> 자동 저장. 인터넷 되면 같은 zip을 드라이브에 1회, 시트에 1줄.</li>
+                    <li><b>거점 완료</b> → 그 개소 사진 zip + 일지 엑셀 저장. <b>충전소 거점 다 끝</b>이면 충전소 전체 묶음(엑셀 여러 줄+사진 zip)도 저장.</li>
                     <li>지하·신호 약하면 구글은 대기열에만 들어가고, 나중에 <b>팀 동기화</b> 또는 설정 <b>재시도</b>로 올립니다.</li>
                     <li><b>저녁 보고 (내역)</b> → 오늘 점검분을 일지 엑셀+폴더로 다시 묶어 폰/카톡.</li>
                 </ul>
@@ -1967,9 +1970,9 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
-    <script src="station_data.js?v=4.84"></script>
+    <script src="station_data.js?v=4.85"></script>
     <script>
-        const APP_VERSION = '4.84';
+        const APP_VERSION = '4.85';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -2630,6 +2633,165 @@
                     if (err && err.name === 'AbortError') return;
                 }
             }
+        }
+
+        function stationAllZonesDone(region, city, station) {
+            const zones = zonesForStation(region, city, station);
+            if (!zones.length) return false;
+            return zones.every((z, idx) => {
+                const info = zoneDoneInfo(station, city, z, idx);
+                const pending = needsExpansionInspect(station, city, z, region);
+                return info.done && !pending;
+            });
+        }
+
+        function stationProgressText(region, city, station) {
+            const zones = zonesForStation(region, city, station);
+            let done = 0;
+            zones.forEach((z, idx) => {
+                const info = zoneDoneInfo(station, city, z, idx);
+                const pending = needsExpansionInspect(station, city, z, region);
+                if (info.done && !pending) done += 1;
+            });
+            return done + '/' + zones.length;
+        }
+
+        async function collectStationPackItems(region, city, station, date) {
+            date = date || todayStamp();
+            const daily = (await idbGet('daily-' + date)) || { items: [] };
+            const byZone = new Map();
+            (daily.items || []).forEach((it) => {
+                const r = it && it.record;
+                if (!r || r.station !== station || !cityMatches(r.city, city)) return;
+                const key = String(r.zoneId || r.zoneName || r.zoneIndex || '');
+                if (!key) return;
+                byZone.set(key, it);
+            });
+            // 기록은 있는데 사진 팩이 없으면 행만이라도 엑셀에 넣기
+            const addRecordOnly = (r) => {
+                if (!r || r.station !== station || !cityMatches(r.city, city)) return;
+                if (String(r.date || '').substring(0, 10) !== date) return;
+                const key = String(r.zoneId || r.zoneName || r.zoneIndex || '');
+                if (!key || byZone.has(key)) return;
+                byZone.set(key, { record: r, photos: {} });
+            };
+            (state.completedZones || []).forEach(addRecordOnly);
+            (state.allHistory || []).forEach(addRecordOnly);
+            const items = Array.from(byZone.values());
+            items.sort((a, b) => (Number(a.record.zoneIndex) || 0) - (Number(b.record.zoneIndex) || 0));
+            return items;
+        }
+
+        async function buildStationPackFile(region, city, station, date) {
+            date = date || todayStamp();
+            const items = await collectStationPackItems(region, city, station, date);
+            if (!items.length) return null;
+            const xlsxRows = items.map((it) => recordToLogRow(it.record));
+            const xlsxBytes = dailyLogXlsxBytes(date, xlsxRows);
+            const readme = [
+                '충전소 묶음 점검 파일',
+                '충전소: ' + station,
+                '시군: ' + (city || ''),
+                '날짜: ' + date,
+                '거점 수: ' + items.length,
+                '',
+                '1. 점검일지.xlsx = 이 충전소 거점 측정값(여러 줄)',
+                '2. 사진/ 폴더 = 거점별 사진',
+                '3. 저녁 보고: 여러 충전소 엑셀을 모아서 취합하면 됩니다.'
+            ].join('\n');
+            const entries = [
+                { name: '먼저읽기.txt', bytes: utf8Bytes(readme) },
+                { name: '점검일지.xlsx', bytes: xlsxBytes }
+            ];
+            items.forEach((it) => {
+                zonePhotoFiles(it).forEach((p) => {
+                    entries.push({ name: p.path, bytes: dataUrlToBytes(p.data) });
+                });
+            });
+            const base = [
+                date,
+                folderSafe(city || ''),
+                folderSafe(station || '충전소'),
+                '전체'
+            ].filter(Boolean).join('_');
+            const zipName = base + '.zip';
+            const xlsxName = '일지_' + base + '.xlsx';
+            return {
+                items,
+                zipFile: new File([buildZip(entries)], zipName, { type: 'application/zip' }),
+                zipName,
+                xlsxFile: new File([xlsxBytes], xlsxName, {
+                    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+                }),
+                xlsxName
+            };
+        }
+
+        async function saveStationPackToPhone(pack) {
+            if (!pack) return false;
+            downloadFileToPhone(pack.xlsxFile);
+            await waitMs(350);
+            downloadFileToPhone(pack.zipFile);
+            if (isIosPhone()) {
+                try {
+                    const files = [pack.xlsxFile, pack.zipFile];
+                    if (navigator.canShare && navigator.canShare({ files: [pack.xlsxFile] })) {
+                        await navigator.share({
+                            files: files.filter((f) => navigator.canShare({ files: [f] })),
+                            title: '충전소 묶음',
+                            text: '충전소 전체 일지 엑셀 + 사진 zip'
+                        });
+                    }
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return true;
+                }
+            }
+            return true;
+        }
+
+        async function exportStationPackNow(opts) {
+            opts = opts || {};
+            const region = opts.region || state.region;
+            const city = opts.city || state.city;
+            const station = opts.station || state.station;
+            const date = opts.date || todayStamp();
+            const status = document.getElementById('stationPackStatus');
+            if (!station) {
+                alert('충전소를 먼저 고르세요.');
+                return null;
+            }
+            if (status) status.textContent = '충전소 묶음 만드는 중…';
+            const pack = await buildStationPackFile(region, city, station, date);
+            if (!pack) {
+                if (status) status.textContent = '이 충전소에서 오늘 완료한 거점 기록이 없습니다.';
+                if (!opts.quiet) alert('이 충전소에서 오늘 완료·저장된 거점이 없습니다.\n거점 완료를 먼저 하세요.');
+                return null;
+            }
+            await saveStationPackToPhone(pack);
+            const prog = stationProgressText(region, city, station);
+            const line = '충전소 묶음 저장: 엑셀 ' + pack.xlsxName + ' · zip ' + pack.zipName + ' · 거점 ' + pack.items.length + '곳 (' + prog + ')';
+            if (status) status.textContent = line;
+            return pack;
+        }
+
+        async function maybeExportStationPackAfterComplete(record) {
+            const region = record.region || state.region;
+            const city = record.city || state.city;
+            const station = record.station;
+            if (!stationAllZonesDone(region, city, station)) return null;
+            if (!confirm(
+                '이 충전소 거점을 모두 완료했습니다.\n\n'
+                + '충전소 전체 묶음을 폰에 저장할까요?\n'
+                + '· 일지 엑셀 1개 (거점 여러 줄)\n'
+                + '· 사진 zip 1개 (거점 폴더 포함)'
+            )) return null;
+            return exportStationPackNow({
+                region,
+                city,
+                station,
+                date: record.date || todayStamp(),
+                quiet: true
+            });
         }
 
         async function loadPendingSync() {
@@ -3556,11 +3718,11 @@
             '김제시': [35.804, 126.881], '나주시': [35.016, 126.711], '남원시': [35.416, 127.390],
             '논산시': [36.187, 127.099], '단양군': [36.985, 128.365], '당진시': [36.890, 126.646],
             '대전 대덕구': [36.347, 127.416], '대전 동구': [36.312, 127.455], '대전 서구': [36.355, 127.384],
-            '대전 유성구': [36.362, 127.356], '대전 중구': [36.325, 127.421], '목포시': [34.842, 126.392],
+            '대전 유성구': [36.362, 127.356], '대전 중구': [36.325, 127.421], '목포시': [34.852, 126.392],
             '무안군': [34.990, 126.482], '보령시': [36.333, 126.613], '부여군': [36.276, 126.910],
             '서귀포시': [33.254, 126.560], '서산시': [36.785, 126.450], '서천군': [36.080, 126.692],
             '세종시': [36.480, 127.289], '순천시': [34.951, 127.487], '아산시': [36.790, 127.002],
-            '여수시': [34.770, 127.662], '영광군': [35.277, 126.512], '영암군': [34.840, 126.697],
+            '여수시': [34.770, 127.662], '영광군': [35.277, 126.512], '영암군': [34.850, 126.697],
             '예산군': [36.681, 126.845], '옥천군': [36.306, 127.571], '완도군': [34.312, 126.755],
             '완주군': [35.905, 127.162], '음성군': [36.940, 127.690], '익산시': [35.948, 126.958],
             '장성군': [35.302, 126.785], '장흥군': [34.682, 126.907], '전주시 덕진구': [35.848, 127.120],
@@ -4048,11 +4210,19 @@
             if (!data) return;
             const zones = zonesForStation(state.region, state.city, state.station);
             const total = zones.reduce((sum, z) => sum + (Number(z.chargers) || 0) + (Number(z.extraChargers) || 0), 0);
+            const prog = stationProgressText(state.region, state.city, state.station);
+            const allDone = stationAllZonesDone(state.region, state.city, state.station);
             document.getElementById('stationName').textContent = state.station;
             document.getElementById('stationAddress').textContent = data.address || '';
-            document.getElementById('stationSummary').textContent = `거점 ${zones.length}개, 총 ${total}대`;
+            document.getElementById('stationSummary').textContent = `거점 ${zones.length}개, 총 ${total}대 · 완료 ${prog}` + (allDone ? ' · 전체 완료' : '');
             renderZones(zones);
             document.getElementById('stationInfo').classList.remove('hidden');
+            const packBtn = document.getElementById('stationPackBtn');
+            if (packBtn) {
+                packBtn.textContent = allDone
+                    ? '📦 이 충전소 묶음 저장 (전체 완료 · 엑셀+zip)'
+                    : '📦 이 충전소 묶음 저장 (완료분 ' + prog + ')';
+            }
             if (!keepSelection) return;
             const selectedId = state.selectedZone && state.selectedZone.id;
             const idx = zones.findIndex((z) => String(z.id) === String(selectedId));
@@ -4092,6 +4262,24 @@
                 document.getElementById('addChargersForm').classList.add('hidden');
             });
             document.getElementById('addChargerSave').addEventListener('click', () => saveAddedChargers());
+            const stationPackBtn = document.getElementById('stationPackBtn');
+            if (stationPackBtn && !stationPackBtn.dataset.bound) {
+                stationPackBtn.dataset.bound = '1';
+                stationPackBtn.addEventListener('click', () => {
+                    exportStationPackNow().then((pack) => {
+                        if (pack) {
+                            alert(
+                                '충전소 묶음 저장 완료.\n'
+                                + '일지 엑셀: ' + pack.xlsxName + '\n'
+                                + '사진 zip: ' + pack.zipName + '\n'
+                                + '거점 ' + pack.items.length + '곳'
+                            );
+                        }
+                    }).catch((err) => {
+                        alert('충전소 묶음 저장 실패: ' + (err && err.message ? err.message : err));
+                    });
+                });
+            }
         }
 
         function positiveCount(value) {
@@ -5645,13 +5833,13 @@
         }
 
         async function refreshClosePhotoFields() {
-            // v4.84: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
+            // v4.85: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
             updateMeterHint();
             persistWorking();
         }
 
         async function readMccbAndMeter() {
-            // v4.84: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
+            // v4.85: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
             const sub = document.getElementById('reviewSub');
             if (sub) sub.textContent = '분전반 사진을 보고 MCCB·계량기·접지저항을 직접 적으세요.';
             updateMeterHint();
@@ -7226,15 +7414,29 @@
             let msg = '점검 완료.\n';
             if (record.photoExempt) msg += '사진 촬영 불가 거점 · 비고에 사유 저장\n';
             if (phoneSaved) {
-                msg += '① 사진 zip: ' + (zipName || 'zip') + '\n';
-                msg += '② 일지 엑셀: ' + (record.localExcel || 'xlsx') + '\n';
-                msg += '(개소마다 엑셀이 따로 저장됨 → 저녁에 엑셀만 모아서 취합)';
+                msg += '① 거점 사진 zip: ' + (zipName || 'zip') + '\n';
+                msg += '② 거점 일지 엑셀: ' + (record.localExcel || 'xlsx');
             } else {
                 msg += '폰 저장 실패 — 내보내기로 백업하세요.';
             }
             if (record.sheetOk) msg += '\n시트: 측정값 기록 확인됨';
             else if (sheetQueued) msg += '\n시트: 대기 → 설정에서 「대기 시트 재전송」';
             alert(msg);
+
+            // 이 충전소 거점을 다 끝냈으면 전체 묶음(엑셀 여러줄 + 사진 zip) 제안
+            try {
+                const stationPack = await maybeExportStationPackAfterComplete(record);
+                if (stationPack) {
+                    alert(
+                        '충전소 전체 묶음도 저장했습니다.\n'
+                        + '③ 충전소 일지 엑셀: ' + stationPack.xlsxName + '\n'
+                        + '④ 충전소 사진 zip: ' + stationPack.zipName + '\n'
+                        + '저녁에는 충전소 엑셀들만 모아서 취합하면 됩니다.'
+                    );
+                }
+            } catch (err) {
+                console.warn(err);
+            }
         }
 
         document.getElementById('backBtn').addEventListener('click', () => {

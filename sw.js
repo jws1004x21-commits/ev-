@@ -1,5 +1,5 @@
-// v4.84: per-zone excel + photo zip saved separately for evening merge
-const SW_VER = '4.84';
+// v4.85: station-level pack (multi-row excel + all-zone photo zip) on full station complete
+const SW_VER = '4.85';
 self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
