@@ -1,5 +1,5 @@
-// v4.86: Google Drive/Sheet sync OFF by default; phone zip+excel is source of truth; re-enable in settings
-const SW_VER = '4.86';self.addEventListener('install', (event) => {
+// v4.87: remove route team split; near-first list only
+const SW_VER = '4.87';self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
 
@@ -21,4 +21,3 @@ self.addEventListener('fetch', (event) => {
         : new Request(req.url, { cache: 'no-store', credentials: req.credentials, mode: req.mode, headers: req.headers });
     event.respondWith(fetch(freshReq).catch(() => fetch(req)));
 });
-

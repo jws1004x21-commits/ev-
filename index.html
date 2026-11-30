@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#1a1a2e">
     <title>충전소 점검</title>
-    <link rel="manifest" href="/ev-/manifest.json?v=4.86">
+    <link rel="manifest" href="/ev-/manifest.json?v=4.87">
     <link rel="icon" href="/ev-/icon-192.png">
     <link rel="apple-touch-icon" href="/ev-/icon-192.png">
     <meta name="mobile-web-app-capable" content="yes">
@@ -1311,10 +1311,10 @@
 <body>
     <div class="header">
         <h1>🔌 충전소 점검</h1>
-        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.86</div>
+        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.87</div>
     </div>
     <div id="updateBanner" class="update-banner">
-        새 버전 있음 · 상단이 v4.86이어야 최신
+        새 버전 있음 · 상단이 v4.87이어야 최신
         <button type="button" id="updateReloadBtn">강제 새로고침</button>
     </div>
 
@@ -1326,8 +1326,8 @@
                     <input type="text" class="form-input" id="homeInspector" placeholder="본인 이름을 적으세요" autocomplete="name">
                     <div id="inspectorNeed" class="inspector-need">이름을 적어야 점검을 시작하고 완료할 수 있습니다.</div>
                     <button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="forceAppReload()">🔄 최신 앱으로 강제 새로고침</button>
-                    <a class="btn btn-secondary" style="margin-top:8px;display:block;text-align:center;text-decoration:none;" id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.86&fresh=1">브라우저에서 최신 페이지 열기</a>
-                    <div style="font-size:12px;color:#aaa;margin-top:6px;">상단이 <b>v4.86</b>이어야 최신입니다. 강제 새로고침이 안 되면 위 <b>브라우저에서 최신 페이지 열기</b>를 누르세요.</div>
+                    <a class="btn btn-secondary" style="margin-top:8px;display:block;text-align:center;text-decoration:none;" id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.87&fresh=1">브라우저에서 최신 페이지 열기</a>
+                    <div style="font-size:12px;color:#aaa;margin-top:6px;">상단이 <b>v4.87</b>이어야 최신입니다. 강제 새로고침이 안 되면 위 <b>브라우저에서 최신 페이지 열기</b>를 누르세요.</div>
                     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
                         <button type="button" class="btn btn-secondary btn-small" onclick="openManual()">📖 설명서</button>
                         <button type="button" class="btn btn-secondary btn-small" onclick="openEmergencyMode()" style="border-color:#b45309;color:#fdba74;">🆘 비상모드</button>
@@ -1584,30 +1584,12 @@
                         </select>
                     </div>
                     <div class="text" id="routeGpsHint" style="font-size:12px;color:#aaa;margin:0 0 8px;">GPS를 켜 두면 현재 위치에서 가까운 충전소부터 보입니다.</div>
-                    <div id="routeTeamWrap">
-                    <div class="form-group">
-                        <label class="form-label">몇 조로 나눌까요</label>
-                        <select class="form-select" id="routeTeams">
-                            <option value="1">1조 (혼자 / 하루)</option>
-                            <option value="2">2조</option>
-                            <option value="3">3조</option>
-                            <option value="4">4조</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">볼 조</label>
-                        <select class="form-select" id="routeTeamView">
-                            <option value="all">전체</option>
-                        </select>
-                    </div>
-                    </div>
                     <div id="routeSummary" class="info-box success hidden">
                         <div class="title" id="routeSummaryTitle"></div>
                         <div class="text" id="routeSummaryText"></div>
                     </div>
-                    <div class="text" id="routeSyncStatus" style="font-size:12px;color:#aaa;margin:8px 0;">팀 진행: 구글 시트에서 불러오면 다른 사람 완료도 보입니다.</div>
-                    <button class="btn btn-secondary" id="routeSyncBtn">🔄 팀 완료 불러오기</button>
-                    <button class="btn btn-secondary" id="routeShareBtn" disabled>📤 이 조 목록 보내기</button>
+                    <div class="text" id="routeSyncStatus" style="font-size:12px;color:#aaa;margin:8px 0;">완료 표시는 이 폰 기록 기준입니다. 다른 조원 완료는 폰 엑셀·zip을 모을 때 맞춥니다.</div>
+                    <button class="btn btn-secondary" id="routeShareBtn" disabled>📤 목록 보내기</button>
                     <button class="btn btn-secondary" id="routeDownloadBtn" disabled>📥 엑셀로 내려받기</button>
                 </div>
             </div>
@@ -1923,11 +1905,11 @@
             </div>
 
             <div class="manual-sec">
-                <h3>8. 팀 동기화 / 동선</h3>
+                <h3>8. 동선</h3>
                 <ul>
-                    <li>기록의 기준은 <b>구글 시트 하나</b>. 홈 <b>팀 동기화</b>로 맞춥니다.</li>
-                    <li>다른 폰에서 동기화해도 같은 시트 최신을 각자 자기 폰에 읽어 옵니다.</li>
-                    <li>동선에서 지역·OSM 실지도(클러스터)·가까운 순·카카오/네이버 길안내를 씁니다.</li>
+                    <li>동선은 <b>지역·시군 · OSM 실지도 · 가까운 순</b>만 씁니다. <b>조 나누기는 없습니다.</b></li>
+                    <li>완료/남음 표시는 <b>이 폰 기록 기준</b>입니다. 다른 사람 건은 저녁에 엑셀·zip으로 모읍니다.</li>
+                    <li>길안내는 점 터치 후 카카오·네이버를 씁니다.</li>
                 </ul>
             </div>
 
@@ -1969,9 +1951,9 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
-    <script src="station_data.js?v=4.86"></script>
+    <script src="station_data.js?v=4.87"></script>
     <script>
-        const APP_VERSION = '4.86';
+        const APP_VERSION = '4.87';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -4147,32 +4129,25 @@
         }
 
         function renderStationRouteList(items, title) {
-            const n = Number(document.getElementById('routeTeams').value) || 1;
-            const useTeams = n > 1 && document.getElementById('routeCity').value;
-            const blocks = useTeams
-                ? currentRouteTeams()
-                : [{ team: 1, items }];
-            return blocks.map(({ team, items: teamItems }) => {
-                const html = teamItems.map((it, i) => {
-                    const cls = it.done >= it.total && it.total ? 'done' : (it.done ? 'partial' : '');
-                    const addr = it.address || it.name;
-                    const km = (it.km != null && Number.isFinite(it.km)) ? (` · ${it.km < 10 ? it.km.toFixed(1) : Math.round(it.km)}km`) : '';
-                    return `<div class="route-item ${cls}">
-                        <div><span class="route-num">${i + 1}</span><span class="route-name">${it.name}</span></div>
-                        <div class="route-meta">${it.city ? it.city + ' · ' : ''}${it.address || '주소 없음'}${km}<br>${it.hood || ''} · 거점 ${it.done}/${it.total} 완료 · ${it.chargers}대</div>
-                        ${zonePills(it)}
-                        <div class="route-btns">
-                            <button type="button" class="btn btn-primary" onclick='jumpToStation(${JSON.stringify(it.region)}, ${JSON.stringify(it.city)}, ${JSON.stringify(it.name)})'>이 충전소 점검</button>
-                            <button type="button" class="btn btn-secondary" onclick='copyText(${JSON.stringify(addr)})'>주소 복사</button>
-                            <a class="btn btn-secondary" href="${kakaoMapUrl(addr)}" target="_blank" rel="noopener">카카오맵</a>
-                            <a class="btn btn-secondary" href="${naverMapUrl(addr)}" target="_blank" rel="noopener">네이버맵</a>
-                        </div>
-                    </div>`;
-                }).join('');
-                const driveBtns = driveRouteButtons(teamItems);
-                const head = title || ((useTeams ? (team + '조') : '가까운 순') + ' · ' + teamItems.length + '곳');
-                return `<div class="card"><div class="card-header">${head}</div><div class="card-body">${driveBtns}${html || '없음'}</div></div>`;
+            const html = (items || []).map((it, i) => {
+                const cls = it.done >= it.total && it.total ? 'done' : (it.done ? 'partial' : '');
+                const addr = it.address || it.name;
+                const km = (it.km != null && Number.isFinite(it.km)) ? (` · ${it.km < 10 ? it.km.toFixed(1) : Math.round(it.km)}km`) : '';
+                return `<div class="route-item ${cls}">
+                    <div><span class="route-num">${i + 1}</span><span class="route-name">${it.name}</span></div>
+                    <div class="route-meta">${it.city ? it.city + ' · ' : ''}${it.address || '주소 없음'}${km}<br>${it.hood || ''} · 거점 ${it.done}/${it.total} 완료 · ${it.chargers}대</div>
+                    ${zonePills(it)}
+                    <div class="route-btns">
+                        <button type="button" class="btn btn-primary" onclick='jumpToStation(${JSON.stringify(it.region)}, ${JSON.stringify(it.city)}, ${JSON.stringify(it.name)})'>이 충전소 점검</button>
+                        <button type="button" class="btn btn-secondary" onclick='copyText(${JSON.stringify(addr)})'>주소 복사</button>
+                        <a class="btn btn-secondary" href="${kakaoMapUrl(addr)}" target="_blank" rel="noopener">카카오맵</a>
+                        <a class="btn btn-secondary" href="${naverMapUrl(addr)}" target="_blank" rel="noopener">네이버맵</a>
+                    </div>
+                </div>`;
             }).join('');
+            const driveBtns = driveRouteButtons(items || []);
+            const head = title || ('가까운 순 · ' + (items || []).length + '곳');
+            return `<div class="card"><div class="card-header">${head}</div><div class="card-body">${driveBtns}${html || '없음'}</div></div>`;
         }
 
         async function sortRouteItems(items) {
@@ -5909,13 +5884,13 @@
         }
 
         async function refreshClosePhotoFields() {
-            // v4.86: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
+            // v4.87: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
             updateMeterHint();
             persistWorking();
         }
 
         async function readMccbAndMeter() {
-            // v4.86: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
+            // v4.87: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
             const sub = document.getElementById('reviewSub');
             if (sub) sub.textContent = '분전반 사진을 보고 MCCB·계량기·접지저항을 직접 적으세요.';
             updateMeterHint();
@@ -7715,29 +7690,6 @@
             }).sort((a, b) => a.hood.localeCompare(b.hood, 'ko') || a.address.localeCompare(b.address, 'ko') || a.name.localeCompare(b.name, 'ko'));
         }
 
-        function splitContiguous(items, n) {
-            const teams = Array.from({ length: n }, () => []);
-            if (!items.length) return teams;
-            const total = items.reduce((sum, it) => sum + Math.max(it.chargers, 1), 0);
-            const goal = total / n;
-            let team = 0;
-            let acc = 0;
-            items.forEach((it, i) => {
-                const leftItems = items.length - i;
-                const leftTeams = n - team;
-                if (team < n - 1 && leftItems === leftTeams) {
-                    team += 1;
-                    acc = 0;
-                } else if (team < n - 1 && acc >= goal && teams[team].length) {
-                    team += 1;
-                    acc = 0;
-                }
-                teams[team].push(it);
-                acc += Math.max(it.chargers, 1);
-            });
-            return teams;
-        }
-
         let routePlan = { region: '', city: '', teams: [] };
         let completingLock = false;
 
@@ -8193,12 +8145,6 @@
             if (!shared) alert('점검일지_' + date + '.xlsx 를 저장했습니다. 측정값 양식과 같은 열입니다.');
         }
 
-        function suggestedTeamCount(n) {
-            if (n >= 40) return 3;
-            if (n >= 18) return 2;
-            return 1;
-        }
-
         function initRouteTab() {
             const regionSel = document.getElementById('routeRegion');
             regionSel.innerHTML = '<option value="">선택하세요</option><option value="__ALL__">전국 (호남+충청)</option>';
@@ -8220,15 +8166,11 @@
                 renderRoutePlan();
             });
             document.getElementById('routeCity').addEventListener('change', () => {
-                const region = document.getElementById('routeRegion').value;
-                const city = document.getElementById('routeCity').value;
-                const items = city ? collectRouteStations(region, city) : collectRegionStations(region);
-                document.getElementById('routeTeams').value = String(suggestedTeamCount(Math.min(items.length, 40)));
-                if (!city) document.getElementById('routeSort').value = 'near';
+                if (!document.getElementById('routeCity').value) {
+                    document.getElementById('routeSort').value = 'near';
+                }
                 renderRoutePlan();
             });
-            document.getElementById('routeTeams').addEventListener('change', () => renderRoutePlan());
-            document.getElementById('routeTeamView').addEventListener('change', () => renderRoutePlan());
             document.getElementById('routeFilter').addEventListener('change', () => renderRoutePlan());
             const routeSort = document.getElementById('routeSort');
             if (routeSort) routeSort.addEventListener('change', () => renderRoutePlan());
@@ -8236,17 +8178,9 @@
             if (viewMode) viewMode.addEventListener('change', () => renderRoutePlan());
             document.getElementById('routeShareBtn').addEventListener('click', shareRoutePlan);
             document.getElementById('routeDownloadBtn').addEventListener('click', downloadRoutePlan);
-            document.getElementById('routeSyncBtn').addEventListener('click', () => fetchTeamProgress(true));
             const logDate = document.getElementById('logDate');
             if (logDate) logDate.addEventListener('change', () => renderDailyLog());
             loadCachedProgress();
-        }
-
-        function currentRouteTeams() {
-            const view = document.getElementById('routeTeamView').value;
-            if (view === 'all') return routePlan.teams.map((items, i) => ({ team: i + 1, items }));
-            const idx = Number(view) - 1;
-            return [{ team: idx + 1, items: routePlan.teams[idx] || [] }];
         }
 
         function applyRouteFilter(items) {
@@ -8353,8 +8287,6 @@
             }
             const sel = document.getElementById('routeCity');
             sel.value = city;
-            const items = collectRouteStations(region, city);
-            document.getElementById('routeTeams').value = String(suggestedTeamCount(items.length));
             renderRoutePlan();
             window.scrollTo(0, 0);
         }
@@ -8362,40 +8294,27 @@
         async function renderRoutePlan() {
             const region = document.getElementById('routeRegion').value;
             const city = document.getElementById('routeCity').value;
-            const teamWrap = document.getElementById('routeTeamWrap');
-            const n = Number(document.getElementById('routeTeams').value) || 1;
             const sumBox = document.getElementById('routeSummary');
             const list = document.getElementById('routeList');
             if (!region) {
-                teamWrap.style.display = 'none';
                 sumBox.classList.add('hidden');
                 document.getElementById('routeShareBtn').disabled = true;
                 document.getElementById('routeDownloadBtn').disabled = true;
                 clearRouteMap();
                 list.style.display = '';
-                list.innerHTML = '<div class="info-box"><div class="text"><b>전국</b> 또는 호남권·충청권을 고르면 OSM 실지도로 전체 위치를 볼 수 있습니다. 시/군을 고르면 그 시군만 좁혀 봅니다.</div></div>';
+                list.innerHTML = '<div class="info-box"><div class="text"><b>전국</b> 또는 호남권·충청권을 고르면 OSM 실지도로 전체 위치를 볼 수 있습니다. 시/군을 고르면 그 시군만 좁혀 봅니다. 가까운 순으로 보면 되고, 조 나누기는 없습니다.</div></div>';
                 routePlan = { region: '', city: '', teams: [] };
                 return;
             }
             if (!city || region === '__ALL__') {
                 if (region === '__ALL__') document.getElementById('routeCity').value = '';
-                teamWrap.style.display = 'none';
                 await renderRegionAllStations(region);
                 return;
             }
-            teamWrap.style.display = '';
             const allItems = collectRouteStations(region, city);
             const filtered = applyRouteFilter(allItems);
             const items = await sortRouteItems(filtered);
-            routePlan = { region, city, teams: splitContiguous(items, n), allItems };
-            const viewSel = document.getElementById('routeTeamView');
-            const prev = viewSel.value;
-            viewSel.innerHTML = '<option value="all">전체</option>';
-            routePlan.teams.forEach((team, i) => {
-                if (!team.length) return;
-                viewSel.innerHTML += `<option value="${i + 1}">${i + 1}조 (${team.length}곳)</option>`;
-            });
-            if ([...viewSel.options].some((o) => o.value === prev)) viewSel.value = prev;
+            routePlan = { region, city, teams: [items], allItems };
             const has = allItems.length > 0;
             document.getElementById('routeShareBtn').disabled = !has;
             document.getElementById('routeDownloadBtn').disabled = !has;
@@ -8410,16 +8329,13 @@
             const leftZones = allItems.reduce((s, it) => s + (it.total - it.done), 0);
             document.getElementById('routeSummaryTitle').textContent = `${city} · 남은 거점 ${leftZones}개`;
             document.getElementById('routeSummaryText').textContent =
-                `충전소 ${allItems.length}곳 중 남은 ${leftStations}곳 · 거점 ${allItems.reduce((s, it) => s + it.zones, 0)}개 · ${n}조`;
+                `충전소 ${allItems.length}곳 중 남은 ${leftStations}곳 · 거점 ${allItems.reduce((s, it) => s + it.zones, 0)}개 · 가까운 순 (이 폰 기준)`;
             if (!items.length) {
                 clearRouteMap();
                 await applyRouteView([], '<div class="info-box success"><div class="title">이 보기에는 없습니다</div><div class="text">남은 것만 보기인데 다 끝났거나, 완료만 보기인데 아직 없습니다.</div></div>');
                 return;
             }
-            const viewItems = document.getElementById('routeTeamView').value === 'all'
-                ? items
-                : (routePlan.teams[(Number(document.getElementById('routeTeamView').value) || 1) - 1] || items);
-            await applyRouteView(viewItems, renderStationRouteList(items));
+            await applyRouteView(items, renderStationRouteList(items));
         }
 
         function driveRouteButtons(teamItems) {
@@ -8451,20 +8367,16 @@
                 });
                 return lines.join('\n');
             }
-            const blocks = currentRouteTeams();
-            const title = `${routePlan.city} 점검 동선`;
+            const items = (routePlan.teams && routePlan.teams[0]) || [];
+            const title = `${routePlan.city} 점검 동선 (가까운 순)`;
             const lines = [title, ''];
-            blocks.forEach(({ team, items }) => {
-                if (routePlan.teams.length > 1) lines.push(`【${team}조】`);
-                items.forEach((it, i) => {
-                    const left = it.zoneRows.filter((z) => !z.done).map((z) => z.name);
-                    const done = it.zoneRows.filter((z) => z.done).map((z) => z.name);
-                    lines.push(`${i + 1}. ${it.name}`);
-                    lines.push(`   ${it.address}`);
-                    if (left.length) lines.push(`   남음: ${left.join(', ')}`);
-                    if (done.length) lines.push(`   완료: ${done.join(', ')}`);
-                });
-                lines.push('');
+            items.forEach((it, i) => {
+                const left = it.zoneRows.filter((z) => !z.done).map((z) => z.name);
+                const done = it.zoneRows.filter((z) => z.done).map((z) => z.name);
+                lines.push(`${i + 1}. ${it.name}`);
+                lines.push(`   ${it.address}`);
+                if (left.length) lines.push(`   남음: ${left.join(', ')}`);
+                if (done.length) lines.push(`   완료: ${done.join(', ')}`);
             });
             return lines.join('\n');
         }
@@ -8503,12 +8415,10 @@
                 });
                 filename = `로드맵_${region}.csv`;
             } else {
-                rows = [['조', '순서', '충전소', '거점', '상태', '충전기수', '주소']];
-                routePlan.teams.forEach((items, t) => {
-                    items.forEach((it, i) => {
-                        it.zoneRows.forEach((z) => {
-                            rows.push([t + 1, i + 1, it.name, z.name, z.done ? '완료' : '남음', z.chargers, it.address]);
-                        });
+                rows = [['순서', '충전소', '거점', '상태', '충전기수', '주소']];
+                ((routePlan.teams && routePlan.teams[0]) || []).forEach((it, i) => {
+                    it.zoneRows.forEach((z) => {
+                        rows.push([i + 1, it.name, z.name, z.done ? '완료' : '남음', z.chargers, it.address]);
                     });
                 });
                 filename = `동선_${routePlan.city || '지역'}.csv`;
