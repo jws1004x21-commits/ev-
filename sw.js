@@ -1,5 +1,5 @@
-// v4.87: remove route team split; near-first list only
-const SW_VER = '4.87';self.addEventListener('install', (event) => {
+// v4.88: simplify UI — phone zip/excel first; hide sync/google from daily screens
+const SW_VER = '4.88';self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
 

@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#1a1a2e">
     <title>충전소 점검</title>
-    <link rel="manifest" href="/ev-/manifest.json?v=4.87">
+    <link rel="manifest" href="/ev-/manifest.json?v=4.88">
     <link rel="icon" href="/ev-/icon-192.png">
     <link rel="apple-touch-icon" href="/ev-/icon-192.png">
     <meta name="mobile-web-app-capable" content="yes">
@@ -1302,6 +1302,33 @@
             margin-top: 4px;
         }
         .manual-actions .btn { flex: 1; }
+        details.fold-box {
+            margin-top: 10px;
+            border: 1px solid #333;
+            border-radius: 12px;
+            background: #16162a;
+            padding: 0 12px 10px;
+        }
+        details.fold-box > summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 12px 0 8px;
+            font-size: 13px;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+        details.fold-box > summary::-webkit-details-marker { display: none; }
+        details.fold-box > summary::before {
+            content: '▸ ';
+            color: #94a3b8;
+        }
+        details.fold-box[open] > summary::before { content: '▾ '; }
+        .phone-only-hint {
+            font-size: 12px;
+            color: #94a3b8;
+            margin: -2px 0 12px;
+            line-height: 1.45;
+        }
 
         @media (max-width: 360px) {
             .stats-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1311,10 +1338,10 @@
 <body>
     <div class="header">
         <h1>🔌 충전소 점검</h1>
-        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.87</div>
+        <div class="subtitle" id="appSubtitle">대전팀 26하반기 정기점검 v4.88</div>
     </div>
     <div id="updateBanner" class="update-banner">
-        새 버전 있음 · 상단이 v4.87이어야 최신
+        새 버전 있음 · 상단이 v4.88이어야 최신
         <button type="button" id="updateReloadBtn">강제 새로고침</button>
     </div>
 
@@ -1325,11 +1352,8 @@
                 <div class="card-body">
                     <input type="text" class="form-input" id="homeInspector" placeholder="본인 이름을 적으세요" autocomplete="name">
                     <div id="inspectorNeed" class="inspector-need">이름을 적어야 점검을 시작하고 완료할 수 있습니다.</div>
-                    <button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="forceAppReload()">🔄 최신 앱으로 강제 새로고침</button>
-                    <a class="btn btn-secondary" style="margin-top:8px;display:block;text-align:center;text-decoration:none;" id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.87&fresh=1">브라우저에서 최신 페이지 열기</a>
-                    <div style="font-size:12px;color:#aaa;margin-top:6px;">상단이 <b>v4.87</b>이어야 최신입니다. 강제 새로고침이 안 되면 위 <b>브라우저에서 최신 페이지 열기</b>를 누르세요.</div>
                     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-                        <button type="button" class="btn btn-secondary btn-small" onclick="openManual()">📖 설명서</button>
+                        <button type="button" class="btn btn-secondary btn-small" onclick="openManual()">📖 사용법 (3단계)</button>
                         <button type="button" class="btn btn-secondary btn-small" onclick="openEmergencyMode()" style="border-color:#b45309;color:#fdba74;">🆘 비상모드</button>
                     </div>
                 </div>
@@ -1337,38 +1361,23 @@
             <div class="stats-grid">
                 <button type="button" class="stat-card stat-tap" onclick="openStatsPlaces('today')">
                     <div class="stat-value" id="todayCount">0</div>
-                    <div class="stat-label">오늘 · 눌러서 보기</div>
+                    <div class="stat-label">오늘 · 이 폰</div>
                 </button>
                 <button type="button" class="stat-card stat-tap" onclick="openStatsPlaces('week')">
                     <div class="stat-value" id="weekCount">0</div>
-                    <div class="stat-label">이번주 · 눌러서 보기</div>
+                    <div class="stat-label">이번주 · 이 폰</div>
                 </button>
                 <button type="button" class="stat-card stat-tap" onclick="openStatsPlaces('total')">
                     <div class="stat-value" id="totalCount">0</div>
-                    <div class="stat-label">누적 · 눌러서 보기</div>
+                    <div class="stat-label">누적 · 이 폰</div>
                 </button>
                 <button type="button" class="stat-card stat-tap" onclick="openStatsPlaces('progress')">
                     <div class="stat-value" id="progressPercent">0%</div>
-                    <div class="stat-label">진행률 · 지역별</div>
+                    <div class="stat-label">진행 · 이 폰</div>
                 </button>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;margin:-6px 0 12px;flex-wrap:wrap;">
-                <div style="font-size:11px;color:#888;flex:1;">기록은 구글 시트 하나 · 각자 <b>팀 동기화</b>하면 모든 폰이 같은 최신을 봅니다</div>
-                <button type="button" class="btn btn-secondary btn-small" id="homeSyncBtn" onclick="syncTeamNow()">🔄 팀 동기화</button>
-            </div>
-            <div id="homeSyncStatus" style="font-size:12px;color:#aaa;margin:-4px 0 12px;">앱을 열거나 홈으로 오면 자동으로 맞춥니다. 숫자가 다르면 동기화를 누르세요.</div>
-            <div class="card" style="margin-bottom:12px;">
-                <div class="card-header">전체 자동 점검</div>
-                <div class="card-body">
-                    <div class="text" style="font-size:12px;color:#aaa;margin-bottom:8px;">
-                        한 번에 확인: 앱 기능 · 엑셀 · 지도 · 비상모드 · 보고 zip · <b>더미 사진→드라이브</b> · <b>시트 기록</b> · <b>팀 동기화</b>.<br>
-                        끝나면 <b>초록=이상 없음</b> / <b>빨강=문제 있음</b> 문구 + 알림 + 짧은 음성이 납니다.<br>
-                        테스트 행/폴더(<b>테스트/자동테스트</b>)는 나중에 지워도 됩니다.
-                    </div>
-                    <button type="button" class="btn btn-primary" onclick="runHomeSelfCheck()">🧪 전체 자동 점검 실행 (더미사진+동기화 포함)</button>
-                    <div id="homeSelfCheckResult" style="font-size:12px;color:#ccc;margin-top:10px;line-height:1.55;"></div>
-                </div>
-            </div>
+            <div class="phone-only-hint" id="homeSyncStatus">숫자는 <b>이 폰에서 완료한 것</b>만 봅니다. 다른 사람 건은 앱에 합쳐지지 않습니다. 원본은 거점 완료 때 받는 <b>사진 zip + 일지 엑셀</b>입니다.</div>
+            <a id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.88&fresh=1" style="display:none;" aria-hidden="true"></a>
 
             <div id="selectScreen">
                 <div class="card">
@@ -1454,9 +1463,12 @@
 
                     <div id="zoneDoneWarn" class="zone-done-warn hidden"></div>
                     <button class="btn btn-primary" id="startBtn" disabled>점검 시작</button>
-                    <button type="button" class="btn btn-secondary" id="stationPackBtn" style="margin-top:8px;">📦 이 충전소 묶음 저장 (사진 zip + 일지 엑셀)</button>
-                    <div style="font-size:12px;color:#aaa;margin-top:6px;">이 충전소 거점을 다 끝낸 뒤 누르면, <b>충전소 전체 사진 zip 1개</b> + <b>거점 여러 줄 일지 엑셀 1개</b>가 폰에 저장됩니다. 마지막 거점 완료 때도 자동으로 제안합니다.</div>
-                    <div id="stationPackStatus" style="font-size:12px;color:#86efac;margin-top:6px;"></div>
+                    <details class="fold-box">
+                        <summary>이미 끝난 거점 다시 묶기 (선택)</summary>
+                        <button type="button" class="btn btn-secondary" id="stationPackBtn">📦 이 충전소 묶음 저장</button>
+                        <div style="font-size:12px;color:#aaa;margin-top:6px;">거점을 다 끝낸 뒤, 충전소 전체 사진 zip + 일지 엑셀을 한 번에 다시 받습니다. 평소에는 <b>거점 완료</b>만 하면 됩니다.</div>
+                        <div id="stationPackStatus" style="font-size:12px;color:#86efac;margin-top:6px;"></div>
+                    </details>
                 </div>
             </div>
 
@@ -1471,12 +1483,12 @@
                         </div>
                         <div style="font-weight:600;font-size:14px;margin-bottom:4px;">사진 촬영 — 장수 제한 없음</div>
                         <div style="font-size:12px;color:#aaa;margin-bottom:8px;">순서: <b>전경 → 충전기 → 분전반 → 접지저항 → 전압 → 절연</b>. 분전반은 MCCB·계량기 확인용으로 같이 찍고, <b>MCCB·계량기번호는 직접 입력</b>하세요.</div>
-                        <div id="editBanner" class="edit-banner hidden">완료된 거점입니다. 바꿀 사진·메모만 고치면 시트 같은 줄이 덮어씌워집니다.</div>
+                        <div id="editBanner" class="edit-banner hidden">완료된 거점입니다. 수정 후 다시 완료하면 이 폰 기록이 바뀝니다.</div>
                         <div class="form-group" style="margin-bottom:10px;">
                             <label class="form-label">점검자 이름 (필수)</label>
                             <input type="text" class="form-input" id="inspectInspector" placeholder="이름 없으면 완료 안 됩니다" autocomplete="name">
                         </div>
-                        <div id="zonePhotoTotal" class="drive-count">사진 0장 · 찍으면 폰에 저장 · 완료 시 드라이브</div>
+                        <div id="zonePhotoTotal" class="drive-count">사진 0장 · 찍으면 이 폰에 저장</div>
                         <div id="checklist"></div>
                         <div class="form-group" style="margin-top:16px;">
                             <label class="form-label">이 거점 접지저항·MCCB·계량기번호 · 다른 거점 값을 넣지 마세요</label>
@@ -1521,20 +1533,23 @@
                     ⚠️ 필수 사진은 종류마다 최소 1장씩 촬영해야 완료할 수 있습니다
                 </div>
                 <div class="upload-status" id="uploadStatus"></div>
-                <button class="btn btn-secondary" id="saveToPhoneBtn">📥 사진을 폰으로 내보내기 (백업 zip)</button>
-                <div style="font-size:12px;color:#aaa;margin:6px 0 10px;"><b>거점 완료</b> = 폰에 <b>사진 zip</b> + <b>그 개소 일지 엑셀</b>을 각각 저장. 저녁에 엑셀만 모아서 취합·보고하면 됩니다.</div>
                 <button type="button" class="btn btn-secondary" id="noPhotoBtn" style="border-color:#b45309;color:#fdba74;">📷 사진 촬영 불가 (보안)</button>
-                <div style="font-size:12px;color:#aaa;margin:4px 0 10px;">보안 등으로 사진을 못 찍는 곳만 누르세요. 누르면 사진 없이 완료 가능하고, 비고에 「사진촬영불가」가 들어갑니다.</div>
-                <button class="btn btn-primary" id="completeZoneBtn" disabled>이 거점 점검 완료</button>
+                <div style="font-size:12px;color:#aaa;margin:4px 0 10px;">보안 등으로 사진을 못 찍는 곳만. 사진 없이 완료 가능 · 비고에 「사진촬영불가」.</div>
+                <button class="btn btn-primary" id="completeZoneBtn" disabled>이 거점 완료 · 폰에 저장</button>
+                <div style="font-size:12px;color:#86efac;margin:8px 0 6px;">완료하면 <b>사진 zip + 일지 엑셀</b>이 이 폰에 저장됩니다. 그게 원본입니다.</div>
                 <button class="btn btn-secondary" id="backBtn">뒤로</button>
-                <button type="button" class="btn btn-secondary btn-small" style="margin-top:8px;border-color:#b45309;color:#fdba74;" onclick="openEmergencyMode()">🆘 비상모드</button>
+                <details class="fold-box">
+                    <summary>중간 백업 (선택)</summary>
+                    <button class="btn btn-secondary" id="saveToPhoneBtn">📥 지금 사진만 zip으로 받기</button>
+                    <div style="font-size:12px;color:#aaa;margin-top:6px;">거점 완료 전에 임시로 사진을 받을 때만 쓰세요. 평소에는 완료 버튼만 누르면 됩니다.</div>
+                </details>
             </div>
 
             <div id="completedSection" class="hidden">
                 <div class="card">
-                    <div class="card-header">✅ 오늘 점검 완료</div>
+                    <div class="card-header">✅ 오늘 점검 완료 (이 폰)</div>
                     <div class="card-body">
-                        <button class="btn btn-primary btn-small" onclick="exportTodayReport()" style="margin-bottom:12px;">📤 오늘 점검 카톡으로 보내기</button>
+                        <button class="btn btn-primary btn-small" onclick="exportTodayReport()" style="margin-bottom:12px;">📤 오늘 점검 보내기</button>
                         <div id="completedList"></div>
                     </div>
                 </div>
@@ -1546,9 +1561,9 @@
                 <div class="card-header">🗺️ 지역 동선</div>
                 <div class="card-body">
                     <div class="info-box">
-                        <div class="text"><b>전국</b> 또는 지역을 고르면 <b>오픈스트리트맵 실지도</b>가 뜹니다(API 키 없음). 축소 시 숫자 묶음, 확대 시 도로·건물. 길안내는 점 터치 후 카카오·네이버.</div>
+                        <div class="text">지역·시군을 고르면 <b>가까운 순</b>으로 보입니다. 완료(초록)는 <b>이 폰</b> 기준. 길안내는 점 터치 후 카카오·네이버.</div>
                     </div>
-                    <div class="legend">🟠 남음 &nbsp; 🟢 완료 &nbsp; 🔵 현재 위치 · 점 클릭</div>
+                    <div class="legend">🟠 남음(이 폰) &nbsp; 🟢 완료(이 폰) &nbsp; 🔵 내 위치</div>
                     <div class="form-group">
                         <label class="form-label">표시</label>
                         <select class="form-select" id="routeViewMode">
@@ -1620,45 +1635,34 @@
                 <div class="card-header">📋 점검 내역</div>
                 <div class="card-body">
                     <div class="info-box" style="margin-bottom:10px;">
-                        <div class="title">보고 안내 (저녁 아니어도 됨)</div>
+                        <div class="title">이렇게만 하면 됩니다</div>
                         <div class="text">
-                            ① 조원: <b>거점 저장</b> → 시트·드라이브에 쌓임<br>
-                            ② 조원: 보고할 때 <b>카톡보내기</b> 한 번 (내 사진 묶음)<br>
-                            ③ 팀장: <b>일지 엑셀</b> 한 번(시트 최신) + 조원 zip 사진만 합치면 오늘 전체 보고<br>
-                            ④ 「폰으로 내보내기」는 중간 백업용입니다.
+                            ① 현장: <b>거점 완료</b>할 때마다 폰에 zip·엑셀 저장<br>
+                            ② 보고: 아래 <b>오늘 점검 보내기</b> 한 번 → 팀장에게<br>
+                            ③ 팀장: 받은 파일만 모으면 오늘 전체
                         </div>
                     </div>
-                    <button class="btn btn-primary btn-small" onclick="syncAndShowDailyLog()" style="margin-bottom:8px;">🔄 동기화 후 오늘 점검일지</button>
-                    <button class="btn btn-primary btn-small" onclick="downloadDailyLogExcel()" style="margin-bottom:8px;">📥 일지 엑셀 내려받기</button>
-                    <button class="btn btn-secondary btn-small" onclick="shareDailyLog()" style="margin-bottom:8px;">📤 일지 글자로 보내기</button>
+                    <button class="btn btn-primary" onclick="exportTodayReport()" style="margin-bottom:10px;">📤 오늘 점검 보내기 (사진+일지)</button>
+                    <div style="font-size:12px;color:#aaa;margin-bottom:12px;">이 폰에서 거점 완료한 것만 들어갑니다.</div>
                     <div class="form-group" style="margin-bottom:8px;">
                         <label class="form-label">점검일</label>
                         <input type="date" class="form-input" id="logDate">
                     </div>
                     <div id="dailyLog" class="daily-log"></div>
-                    <div style="font-size:12px;color:#aaa;margin:8px 0 12px;">일지 열: 국소명, 거점, 충전기수, 충전기번호, MCCB용량, 접지저항, 계량기번호, 비고</div>
-                    <button class="btn btn-secondary btn-small" onclick="exportTodayPack()" style="margin-bottom:8px;">📁 오늘 폴더로 저장 (시군/충전소/거점)</button>
-                    <button class="btn btn-secondary btn-small" onclick="exportTodayReport()" style="margin-bottom:8px;">📤 오늘 점검 카톡으로 보내기 (zip)</button>
-                    <button class="btn btn-secondary btn-small" onclick="exportData()" style="margin-bottom:12px;">📋 전체 기록만 엑셀</button>
-                    <div style="font-size:12px;color:#aaa;margin-bottom:12px;">zip을 풀면 점검일지 + 사진/시군/충전소/거점 폴더가 나옵니다. 거점 완료를 안 한 것은 묶음에 없습니다.</div>
-                    <div id="historyList"></div>
+                    <details class="fold-box">
+                        <summary>추가 내려받기 (필요할 때만)</summary>
+                        <button class="btn btn-secondary btn-small" onclick="downloadDailyLogExcel()" style="margin-bottom:8px;">📥 일지 엑셀만</button>
+                        <button class="btn btn-secondary btn-small" onclick="shareDailyLog()" style="margin-bottom:8px;">📤 일지 글자로 보내기</button>
+                        <button class="btn btn-secondary btn-small" onclick="exportTodayPack()" style="margin-bottom:8px;">📁 오늘 폴더로 저장</button>
+                        <button class="btn btn-secondary btn-small" onclick="exportData()" style="margin-bottom:8px;">📋 전체 기록만 엑셀</button>
+                        <div style="font-size:12px;color:#aaa;">평소에는 위 큰 버튼만 쓰면 됩니다.</div>
+                    </details>
+                    <div id="historyList" style="margin-top:12px;"></div>
                 </div>
             </div>
         </div>
 
         <div id="tab-settings" class="tab-content">
-            <div class="card">
-                <div class="card-header">📖 사용설명서</div>
-                <div class="card-body">
-                    <div class="info-box">
-                        <div class="text">초보자용입니다. 최신 앱 기준으로 점검 → 사진 → 저장 → 엑셀 보고 순서만 적어 두었습니다.</div>
-                    </div>
-                    <button type="button" class="btn btn-primary" onclick="openManual()">사용설명서 보기</button>
-                    <button type="button" class="btn btn-secondary" style="margin-top:8px;border-color:#b45309;color:#fdba74;" onclick="openEmergencyMode()">🆘 비상모드 (앱 장애 시)</button>
-                    <button type="button" class="btn btn-secondary" style="margin-top:8px;" onclick="forceAppReload()">🔄 강제 새로고침 (버전 안 바뀔 때)</button>
-                </div>
-            </div>
-
             <div class="card">
                 <div class="card-header">⚙️ 설정</div>
                 <div class="card-body">
@@ -1667,45 +1671,41 @@
                         <input type="text" class="form-input" id="inspectorName" placeholder="이름 입력">
                     </div>
                     <button class="btn btn-secondary" onclick="saveSettings()">저장</button>
+                    <button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="openManual()">📖 사용법 (3단계)</button>
+                    <button type="button" class="btn btn-secondary" style="margin-top:8px;border-color:#b45309;color:#fdba74;" onclick="openEmergencyMode()">🆘 비상모드</button>
+                    <button type="button" class="btn btn-secondary" style="margin-top:8px;" onclick="forceAppReload()">🔄 강제 새로고침</button>
+                    <div style="font-size:12px;color:#aaa;margin-top:6px;">상단 버전이 안 바뀔 때만 누르세요.</div>
+                    <div class="text" style="font-size:12px;color:#aaa;margin-top:12px;" id="localBackupStatus">폰 저장 확인 중...</div>
                     <button class="btn btn-danger" onclick="clearAllData()" style="margin-top:12px;">🗑️ 모든 데이터 삭제</button>
                 </div>
             </div>
 
             <div class="card">
-                <div class="card-header">☁️ 구글 연동</div>
+                <div class="card-header">고급 (평소에 안 씀)</div>
                 <div class="card-body">
-                    <div class="info-box">
-                        <div class="title">구글 연동: 지금은 보류</div>
-                        <div class="text">
-                            오류가 많아 <b>시트·드라이브 자동 연동은 꺼 두었습니다.</b><br>
-                            점검 원본은 <b>폰 사진 zip + 일지 엑셀</b>입니다. 나중에 안정되면 아래 스위치로 다시 켜면 됩니다.
+                    <details class="fold-box" style="margin-top:0;">
+                        <summary>구글 연동 · 지금은 보류</summary>
+                        <div class="info-box" style="margin-bottom:10px;">
+                            <div class="text">
+                                현장 원본은 <b>폰 zip·엑셀</b>입니다. 구글 시트/드라이브는 오류가 많아 <b>꺼 둔 상태</b>입니다.
+                            </div>
                         </div>
-                    </div>
-                    <div class="form-group" style="margin-bottom:12px;">
-                        <label class="form-label">구글 시트/드라이브 연동</label>
-                        <button type="button" class="btn btn-secondary" id="googleSyncToggleBtn" onclick="toggleGoogleSync()">연동 꺼짐 (보류 중)</button>
-                        <div style="font-size:12px;color:#aaa;margin-top:6px;" id="googleSyncHint">꺼진 동안에는 거점 완료 때 구글로 보내지 않습니다.</div>
-                    </div>
-                    <div class="text" style="font-size:12px;color:#aaa;margin-bottom:10px;" id="localBackupStatus">
-                        폰 저장 확인 중...
-                    </div>
-                    <div class="text" style="font-size:12px;color:#fdba74;margin-bottom:10px;" id="pendingSyncStatus"></div>
-                    <button class="btn btn-secondary" onclick="testGoogleLink()">구글 연결 테스트</button>
-                    <button class="btn btn-secondary" onclick="retryPendingUploads()">대기 시트 재전송 (연동 ON일 때만)</button>
-                    <button class="btn btn-secondary" onclick="retryDriveZipUploads()">WiFi: 사진 zip 드라이브 (연동 ON일 때만)</button>
-                    <button class="btn btn-secondary" style="margin-top:8px;" onclick="runHomeSelfCheck()">🧪 전체 자동 점검 (업로드 없음)</button>
-                    <div class="upload-status" id="googleTestStatus"></div>
-                    <div id="autoTestResults" style="margin-top:12px;font-size:13px;"></div>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-header">📊 통계</div>
-                <div class="card-body">
-                    <div class="text" style="font-size:13px;color:#aaa;">
-                        전체 대상: 4,571대<br>
-                        대전팀 충전소: 624개<br>
-                        거점: 1,120개
+                        <div class="form-group" style="margin-bottom:12px;">
+                            <label class="form-label">구글 시트/드라이브 연동</label>
+                            <button type="button" class="btn btn-secondary" id="googleSyncToggleBtn" onclick="toggleGoogleSync()">연동 꺼짐 (보류 중)</button>
+                            <div style="font-size:12px;color:#aaa;margin-top:6px;" id="googleSyncHint">꺼진 동안에는 거점 완료 때 구글로 보내지 않습니다.</div>
+                        </div>
+                        <div class="text" style="font-size:12px;color:#fdba74;margin-bottom:10px;" id="pendingSyncStatus"></div>
+                        <button class="btn btn-secondary" onclick="testGoogleLink()">구글 연결 테스트</button>
+                        <button class="btn btn-secondary" onclick="retryPendingUploads()">대기 시트 재전송</button>
+                        <button class="btn btn-secondary" onclick="retryDriveZipUploads()">WiFi: 사진 zip 드라이브</button>
+                        <button class="btn btn-secondary" style="margin-top:8px;" onclick="runHomeSelfCheck()">🧪 앱 자동 점검</button>
+                        <div class="upload-status" id="googleTestStatus"></div>
+                        <div id="autoTestResults" style="margin-top:12px;font-size:13px;"></div>
+                        <div id="homeSelfCheckResult" style="font-size:12px;color:#ccc;margin-top:10px;line-height:1.55;"></div>
+                    </details>
+                    <div class="text" style="font-size:13px;color:#aaa;margin-top:12px;">
+                        전체 대상: 4,571대 · 대전팀 충전소 624개 · 거점 1,120개
                     </div>
                 </div>
             </div>
@@ -1822,105 +1822,44 @@
 
     <div id="manualOverlay" class="manual-overlay hidden">
         <div class="manual-sheet">
-            <h2>앱 사용설명서</h2>
+            <h2>사용법 (3단계)</h2>
             <div class="manual-ver" id="manualVersion">최신 버전</div>
 
             <div class="manual-sec">
-                <h3>1. 어디에 무엇이 저장되나 (제일 중요)</h3>
-                <ul>
-                    <li><b>사진만 찍었을 때</b> → 인터넷과 무관하게 <b>이 폰 앱 저장소</b>에 즉시 저장. 앱을 다시 열면 이어서 나옴.</li>
-                    <li><b>거점 완료</b> → 그 개소 사진 zip + 일지 엑셀 저장. <b>충전소 거점 다 끝</b>이면 충전소 전체 묶음(엑셀 여러 줄+사진 zip)도 저장.</li>
-                    <li>지하·신호 약하면 구글은 대기열에만 들어가고, 나중에 <b>팀 동기화</b> 또는 설정 <b>재시도</b>로 올립니다.</li>
-                    <li><b>저녁 보고 (내역)</b> → 오늘 점검분을 일지 엑셀+폴더로 다시 묶어 폰/카톡.</li>
-                </ul>
-                <div class="tip">정리: 거점완료=폰 zip 우선 → 구글은 zip 1회+시트. 장당 업로드로 오래 기다리지 않습니다.</div>
-            </div>
-
-            <div class="manual-sec">
-                <h3>2. 하루 일과 순서</h3>
+                <h3>1. 이름 → 위치 → 점검</h3>
                 <ol>
                     <li>홈에서 <b>이름</b> 적기</li>
-                    <li>충전소·거점 고르기 → 사진 찍기 (전경→충전기→분전반→접지저항→전압→절연)</li>
-                    <li>분전반 사진 보고 <b>MCCB·계량기번호·접지저항을 직접 입력</b></li>
-                    <li><b>이 거점 점검 완료</b> → 확인 → <b>이 거점 저장</b> (이때 시트·드라이브)</li>
-                    <li>다음 거점 반복</li>
-                    <li>저녁에 <b>내역</b> → 동기화 → 일지 엑셀 / 오늘 폴더로 저장</li>
+                    <li>지역 · 시군 · 충전소 · 거점 고르기 → <b>점검 시작</b></li>
+                    <li>사진: 전경 → 충전기 → 분전반 → 접지저항 → 전압 → 절연</li>
+                    <li>MCCB(50/75/125) · 접지저항 · 계량기번호 · 충전기번호 · 비고 입력</li>
                 </ol>
             </div>
 
             <div class="manual-sec">
-                <h3>3. 사진 찍는 법</h3>
+                <h3>2. 거점 완료 = 폰에 저장 (원본)</h3>
                 <ul>
-                    <li><b>앱 카메라</b>가 기본입니다. 셔터만 누르면 확인 없이 연속 촬영됩니다.</li>
-                    <li><b>폰카메라</b>는 OS 「사용/확인」이 한 번 뜬 뒤, 바로 다음 촬영이 다시 열립니다.</li>
-                    <li><b>1~6번</b> 필수(전경·충전기·분전반·접지저항·전압·절연). 보안상 못 찍으면 <b>사진 촬영 불가</b>.</li>
-                    <li>차단기 용량은 <b>50/75/125</b> 버튼, 계량기번호·비고는 직접 입력(일지 비고란 반영).</li>
-                    <li>찍은 사진은 목록에서 눌러 <b>좌우로 밀어</b> 확인할 수 있습니다.</li>
+                    <li><b>이 거점 완료 · 폰에 저장</b>을 누르면 끝입니다.</li>
+                    <li>그때 <b>사진 zip + 일지 엑셀</b>이 이 폰에 생깁니다. <b>그게 원본</b>입니다.</li>
+                    <li>인터넷·구글 동기화는 필요 없습니다.</li>
+                    <li>숫자는 전부 <b>이 폰 기준</b>입니다. 다른 사람 완료는 앱에 안 보입니다.</li>
                 </ul>
+                <div class="tip">보안상 사진 불가 장소만 「사진 촬영 불가」를 쓰세요.</div>
             </div>
 
             <div class="manual-sec">
-                <h3>4. 거점 완료 = 구글 연동</h3>
+                <h3>3. 보고할 때</h3>
                 <ol>
-                    <li><b>이 거점 점검 완료</b>를 누릅니다.</li>
-                    <li>확인 화면에서 분전반 사진을 보며 접지저항·MCCB·제조번호를 <b>직접 확인·입력</b>합니다. 제조번호는 <b>08-47-0019049</b>처럼 대시를 남깁니다.</li>
-                    <li><b>이 거점 저장</b> → 사진이 드라이브로 올라가고, 시트에 기록이 들어갑니다.</li>
+                    <li>아래 메뉴 <b>내역</b> → <b>오늘 점검 보내기</b> 한 번 → 팀장에게</li>
+                    <li>팀장: 받은 zip·엑셀만 모으면 오늘 전체</li>
                 </ol>
-                <div class="tip">드라이브 경로: 내 드라이브 / 전기차충전소점검_대전팀 / 점검사진 / 지역 / 시군 / 충전소 / 거점폴더</div>
+                <div class="tip">동선은 가까운 곳 찾기용. 조 나누기·팀 동기화는 없습니다.</div>
             </div>
 
             <div class="manual-sec">
-                <h3>5. 보고할 때 (저녁 아니어도 됨)</h3>
-                <ol>
-                    <li>아래 메뉴 <b>내역</b>으로 갑니다.</li>
-                    <li><b>동기화 후 오늘 점검일지</b> → 구글 시트 최신으로 맞춤</li>
-                    <li><b>일지 엑셀 내려받기</b> → MCCB·접지저항·계량기번호가 들어간 측정값 양식</li>
-                    <li><b>오늘 폴더로 저장</b> 또는 <b>카톡으로 보내기</b> → 일지 + <b>사진/시군/충전소/거점</b> 폴더</li>
-                </ol>
-                <div class="tip">거점 완료한 것만 들어갑니다. 드라이브=보관소, 오늘 폴더/카톡 zip=보고용 묶음.</div>
-            </div>
-
-            <div class="manual-sec">
-                <h3>6. 팀 보고는 이렇게 (제일 중요)</h3>
-                <ol>
-                    <li><b>조원</b>: 맡은 거점마다 <b>거점 완료(저장)</b>만 확실히 합니다.</li>
-                    <li><b>조원</b>: 보고 시각에 <b>내역 → 오늘 점검 카톡으로 보내기</b>를 <b>한 번</b> 눌러 팀장에게 보냅니다. (내 폰에서 완료한 사진 묶음)</li>
-                    <li><b>팀장</b>: <b>내역 → 일지 엑셀 내려받기</b>를 <b>한 번</b>만 합니다. (구글 시트에 전원 기록이 이미 모여 있어서 엑셀은 여러 개 합칠 필요 없음)</li>
-                    <li><b>팀장</b>: 조원들이 보낸 <b>사진 zip</b>만 풀어서 시군/충전소/거점끼리 합칩니다. (또는 구글 드라이브 거점 폴더를 그대로 써도 됩니다)</li>
-                </ol>
-                <div class="tip">한 줄 요약: 엑셀은 팀장 1번(시트 최신) · 사진 zip은 조원마다 1번 · 합치면 오늘 전체 보고.</div>
+                <h3>막히면</h3>
                 <ul>
-                    <li><b>팀 동기화</b> = “누가 어디까지 했나” 장부(시트)를 내 화면에 맞추기. <b>사진은 안 내려옵니다.</b></li>
-                    <li>사진은 거점 완료 때 <b>구글 드라이브</b>에 올라가 있고, 카톡 zip은 보고용 사본입니다.</li>
-                </ul>
-            </div>
-
-            <div class="manual-sec">
-                <h3>7. 「사진을 폰으로 내보내기」는?</h3>
-                <ul>
-                    <li><b>지금 보고 있는 거점</b> 사진만 zip으로 폰에 받는 백업입니다.</li>
-                    <li>구글 드라이브 업로드와는 <b>다릅니다.</b> 내보내기만 했다고 시트/드라이브에 안 들어갑니다.</li>
-                    <li>공식 보고용은 <b>거점 저장</b> + (나중에) <b>카톡보내기/오늘 폴더</b>입니다.</li>
-                </ul>
-            </div>
-
-            <div class="manual-sec">
-                <h3>8. 동선</h3>
-                <ul>
-                    <li>동선은 <b>지역·시군 · OSM 실지도 · 가까운 순</b>만 씁니다. <b>조 나누기는 없습니다.</b></li>
-                    <li>완료/남음 표시는 <b>이 폰 기록 기준</b>입니다. 다른 사람 건은 저녁에 엑셀·zip으로 모읍니다.</li>
-                    <li>길안내는 점 터치 후 카카오·네이버를 씁니다.</li>
-                </ul>
-            </div>
-
-            <div class="manual-sec">
-                <h3>9. 자주 막히는 것</h3>
-                <ul>
-                    <li>버전이 안 바뀌면 → 홈 <b>강제 새로고침</b> (상단 v번호 확인)</li>
-                    <li>칸이 비면 → 분전반 사진 보고 MCCB·계량기를 직접 적기</li>
-                    <li>드라이브에 사진이 없으면 → 거점 저장을 했는지 확인</li>
-                    <li>카톡 zip에 사진이 적으면 → 오늘 이 폰에서 거점 완료한 것만 들어감</li>
-                    <li>앱이 아예 안 되면 → 홈 <b>비상모드</b> (카메라+메모로 진행)</li>
+                    <li>버전 안 바뀜 → 설정 <b>강제 새로고침</b></li>
+                    <li>앱이 안 됨 → <b>비상모드</b> (기본 카메라 + 메모)</li>
                 </ul>
             </div>
 
@@ -1951,9 +1890,9 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
-    <script src="station_data.js?v=4.87"></script>
+    <script src="station_data.js?v=4.88"></script>
     <script>
-        const APP_VERSION = '4.87';
+        const APP_VERSION = '4.88';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -2049,8 +1988,10 @@
                     ? '켜짐: 거점 완료 때 시트 글자 전송 시도. 사진은 여전히 선택 업로드.'
                     : '꺼짐: 거점 완료 = 폰 zip·엑셀만. 구글로는 보내지 않습니다.';
             }
-            if (home && !on) {
-                home.textContent = '구글 연동 보류 중 · 진행은 이 폰 기록 기준';
+            if (home) {
+                home.innerHTML = on
+                    ? '구글 연동 ON · 시트 동기화를 사용할 수 있습니다. 원본은 여전히 폰 zip·엑셀입니다.'
+                    : '숫자는 <b>이 폰에서 완료한 것</b>만 봅니다. 다른 사람 건은 앱에 합쳐지지 않습니다. 원본은 거점 완료 때 받는 <b>사진 zip + 일지 엑셀</b>입니다.';
             }
         }
 
@@ -2179,15 +2120,9 @@
 
         function driveCountLine(stats) {
             const s = stats || drivePhotoStats();
-            if (s.folder != null) {
-                if (s.folder < s.total) return `사진 ${s.total}장 · 드라이브 폴더 ${s.folder}장 확인 · 부족 ${s.total - s.folder}장`;
-                return `사진 ${s.total}장 · 드라이브 폴더 ${s.folder}장 확인됨`;
-            }
-            if (s.uploading) return `사진 ${s.total}장 · 드라이브 올리는 중 ${s.uploading}장`;
-            if (s.fail) return `사진 ${s.total}장 · 드라이브 ${s.sent}장 · 실패 ${s.fail}장`;
-            if (s.local) return `사진 ${s.total}장 · 폰에 ${s.local}장 대기 · 거점 완료 시 드라이브`;
-            if (s.sent) return `사진 ${s.total}장 · 드라이브 ${s.sent}장`;
-            return `사진 ${s.total}장 · 찍으면 폰에 저장 · 완료 시 드라이브`;
+            if (!s.total) return '사진 0장 · 찍으면 이 폰에 저장';
+            if (s.local) return `사진 ${s.total}장 · 이 폰에 저장됨 · 완료 시 zip·엑셀`;
+            return `사진 ${s.total}장 · 이 폰에 저장됨`;
         }
 
         function waitMs(ms) {
@@ -3420,10 +3355,13 @@
 
         function uniqueTeamCompletions() {
             const map = new Map();
-            (state.teamProgress || []).forEach((row) => {
-                const key = `${row.station}|${row.zone || ''}`;
-                if (!map.has(key)) map.set(key, row);
-            });
+            // 구글 연동 OFF면 이 폰 기록만 (팀 시트 진행 섞지 않음)
+            if (isGoogleSyncEnabled()) {
+                (state.teamProgress || []).forEach((row) => {
+                    const key = `${row.station}|${row.zone || ''}`;
+                    if (!map.has(key)) map.set(key, row);
+                });
+            }
             (state.allHistory || []).forEach((h) => {
                 const zone = zoneLabel(h);
                 const key = `${h.station}|${zone}`;
@@ -3584,10 +3522,10 @@
                         </div>
                     </div>`;
                 }).join('') || '<div class="stats-place">지역 데이터가 없습니다.</div>';
-                openSimpleSheet('지역별 진행률', `전체 ${((totalDone / totalAll) * 100).toFixed(1)}% · 팀 동기화 반영`, body);
+                openSimpleSheet('지역별 진행 (이 폰)', `전체 ${((totalDone / totalAll) * 100).toFixed(1)}% · 이 폰 기록`, body);
                 return;
             }
-            const titles = { today: '오늘 점검', week: '이번주 점검', total: '누적 점검' };
+            const titles = { today: '오늘 점검 (이 폰)', week: '이번주 점검 (이 폰)', total: '누적 점검 (이 폰)' };
             const rows = statsPlaceRows(mode);
             const body = rows.length
                 ? rows.map((row) => {
@@ -3605,8 +3543,8 @@
                         </div>` : ''}
                     </div>`;
                 }).join('')
-                : '<div class="stats-place">이 기간에 기록이 없습니다. 팀 동기화 후 다시 눌러 보세요.</div>';
-            openSimpleSheet(titles[mode] || '점검 목록', rows.length + '곳 · 팀 동기화 반영', body);
+                : '<div class="stats-place">이 기간에 이 폰 기록이 없습니다. 거점 완료 후 다시 보세요.</div>';
+            openSimpleSheet(titles[mode] || '점검 목록', rows.length + '곳 · 이 폰 기록', body);
         }
 
         function jumpToRegionProgress(region) {
@@ -4665,7 +4603,7 @@
             document.getElementById('chargerCount').textContent = inspectChargerCount(zone);
             document.getElementById('makerInfo').textContent = zone.maker || '미상';
             document.getElementById('editBanner').classList.toggle('hidden', !state.editing);
-            document.getElementById('completeZoneBtn').textContent = state.editing ? '수정 저장' : '이 거점 점검 완료';
+            document.getElementById('completeZoneBtn').textContent = state.editing ? '수정 저장 · 폰에 저장' : '이 거점 완료 · 폰에 저장';
             const chargerNo = document.getElementById('logChargerNo');
             if (chargerNo && !chargerNo.value) chargerNo.value = chargerNoDefault();
             syncInspectorFields(state.inspector || '');
@@ -5884,13 +5822,13 @@
         }
 
         async function refreshClosePhotoFields() {
-            // v4.87: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
+            // v4.88: 분전반 사진은 확인용. MCCB·계량기 OCR 자동기입 안 함.
             updateMeterHint();
             persistWorking();
         }
 
         async function readMccbAndMeter() {
-            // v4.87: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
+            // v4.88: MCCB·계량기는 분전반 사진 확인 후 수동 입력. OCR 자동기입 안 함.
             const sub = document.getElementById('reviewSub');
             if (sub) sub.textContent = '분전반 사진을 보고 MCCB·계량기·접지저항을 직접 적으세요.';
             updateMeterHint();
@@ -6022,8 +5960,8 @@
                     ? '사진 촬영 불가 거점입니다. 차단기 용량·계량기·접지저항·비고를 직접 확인하세요.'
                     : '분전반 사진을 보고 MCCB·계량기·접지저항을 직접 적으세요. 사진 자동인식은 하지 않습니다.';
                 const autoCard = `<div class="review-block">
-                    <h4>자동으로 시트에 들어갑니다</h4>
-                    <div class="review-guide">국소명 · 거점 · 충전기 수 · 충전기 번호. 비고는 아래 입력칸 내용이 일지 비고란으로 갑니다.</div>
+                    <h4>일지 엑셀에 들어가는 항목</h4>
+                    <div class="review-guide">국소명 · 거점 · 충전기 수 · 충전기 번호. 비고는 아래 입력칸이 일지 비고란으로 갑니다.</div>
                     <div style="font-size:14px;line-height:1.7;">
                         국소명 ${htmlEscape(state.station || '')}<br>
                         거점 ${htmlEscape(place.zone || '')}<br>
@@ -7156,7 +7094,7 @@
                     ? '드라이브 올리는 중...'
                     : missing.length
                         ? `빠진 사진 ${missing.length}개`
-                        : (state.editing ? '수정 저장' : '이 거점 점검 완료');
+                        : (state.editing ? '수정 저장 · 폰에 저장' : '이 거점 완료 · 폰에 저장');
             const warn = document.getElementById('requiredWarning');
             if (!named) {
                 warn.classList.remove('hidden');
@@ -7462,20 +7400,22 @@
             refreshOpenStation(false);
             const addChargersBtn = document.getElementById('addChargersBtn');
             if (addChargersBtn) addChargersBtn.disabled = true;
-            btn.textContent = '이 거점 점검 완료';
+            btn.textContent = '이 거점 완료 · 폰에 저장';
             status.textContent = '';
 
             let msg = '점검 완료.\n';
             if (record.photoExempt) msg += '사진 촬영 불가 거점 · 비고에 사유 저장\n';
             if (phoneSaved) {
-                msg += '① 거점 사진 zip: ' + (zipName || 'zip') + '\n';
-                msg += '② 거점 일지 엑셀: ' + (record.localExcel || 'xlsx');
+                msg += '이 폰에 저장됨\n';
+                msg += '① 사진 zip: ' + (zipName || 'zip') + '\n';
+                msg += '② 일지 엑셀: ' + (record.localExcel || 'xlsx');
             } else {
-                msg += '폰 저장 실패 — 내보내기로 백업하세요.';
+                msg += '폰 저장 실패 — 중간 백업(zip)으로 받으세요.';
             }
-            if (!isGoogleSyncEnabled()) msg += '\n구글 연동: 보류(전송 안 함)';
-            else if (record.sheetOk) msg += '\n시트: 측정값 기록 확인됨';
-            else if (sheetQueued) msg += '\n시트: 대기 → 설정에서 재전송';
+            if (isGoogleSyncEnabled()) {
+                if (record.sheetOk) msg += '\n시트: 측정값 기록 확인됨';
+                else if (sheetQueued) msg += '\n시트: 대기 → 설정 고급에서 재전송';
+            }
             alert(msg);
 
             // 이 충전소 거점을 다 끝냈으면 전체 묶음(엑셀 여러줄 + 사진 zip) 제안
@@ -7746,18 +7686,14 @@
         async function fetchTeamProgress(force) {
             if (!force && lastProgressFetch && Date.now() - lastProgressFetch < 60000) return;
             updateRouteSyncStatus(null, '팀 진행 불러오는 중...');
-            const homeSync = document.getElementById('homeSyncStatus');
-            if (homeSync && force) homeSync.textContent = '구글 시트에서 팀 완료 불러오는 중...';
             const probe = await googleJsonp('action=progress', 15000);
             if (!probe.ok || !probe.data) {
                 updateRouteSyncStatus(null, '불러오기 실패. 인터넷을 확인하세요.');
-                if (homeSync) homeSync.textContent = '동기화 실패. 인터넷을 확인하세요.';
                 updateStats();
                 return;
             }
             if (!Array.isArray(probe.data.progress)) {
                 updateRouteSyncStatus(null, '구글 스크립트를 최신으로 다시 배포해야 팀 진행이 됩니다.');
-                if (homeSync) homeSync.textContent = '구글 스크립트를 최신으로 배포해야 팀 동기화가 됩니다.';
                 updateStats();
                 return;
             }
@@ -7770,9 +7706,7 @@
                 locks: state.zoneLocks
             }));
             updateRouteSyncStatus(lastProgressFetch);
-            if (homeSync) {
-                homeSync.textContent = `동기화됨 · 팀 완료 ${state.teamProgress.length}건 · ${new Date(lastProgressFetch).toLocaleTimeString()}`;
-            }
+            if (isGoogleSyncEnabled()) refreshGoogleSyncUi();
             updateStats();
             renderRoutePlan();
             if (Array.isArray(probe.data.extras)) mergeServerExtras(probe.data.extras);
