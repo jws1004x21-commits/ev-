@@ -1722,6 +1722,16 @@
                     <button type="button" class="btn btn-secondary" style="margin-top:8px;border-color:#b45309;color:#fdba74;" onclick="openEmergencyMode()">🆘 비상모드</button>
                     <button type="button" class="btn btn-secondary" style="margin-top:8px;" onclick="forceAppReload()">🔄 강제 새로고침</button>
                     <div style="font-size:12px;color:#aaa;margin-top:6px;">상단 버전이 안 바뀔 때만 누르세요.</div>
+                    <div class="info-box" style="margin-top:14px;">
+                        <div class="title">이미 끝난 거점 · 일괄 표기</div>
+                        <div class="text">
+                            카톡/폴더로 끝난 분(마스터 기준 48거점)을 이 폰에 초록 완료로 넣습니다.
+                            사진·zip은 안 만들고, 동선·진행률만 맞춥니다. 원본은 PC 폴더·엑셀입니다.
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary" style="margin-top:8px;" onclick="applyPriorCompletedMarks()">✅ 카톡완료 일괄 표기</button>
+                    <button type="button" class="btn btn-secondary" style="margin-top:8px;" onclick="clearPriorCompletedMarks()">일괄표기만 지우기</button>
+                    <div style="font-size:12px;color:#aaa;margin-top:6px;" id="priorDoneStatus">일괄표기 상태 확인 중...</div>
                     <div class="text" style="font-size:12px;color:#aaa;margin-top:12px;" id="localBackupStatus">폰 저장 확인 중...</div>
                     <button class="btn btn-danger" onclick="clearAllData()" style="margin-top:12px;">🗑️ 모든 데이터 삭제</button>
                 </div>
@@ -1947,9 +1957,10 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
-    <script src="station_data.js?v=4.98"></script>
+    <script src="station_data.js?v=5.00"></script>
+    <script src="seed_prior_completed.js?v=5.00"></script>
     <script>
-        const APP_VERSION = '4.99';
+        const APP_VERSION = '5.00';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -3225,6 +3236,7 @@
             updateLocalBackupStatus();
             updatePendingSyncStatus();
             refreshGoogleSyncUi();
+            refreshPriorDoneStatus();
             if (isGoogleSyncEnabled()) {
                 syncTeamNow(true).catch(() => fetchTeamProgress(false));
             }
@@ -3432,7 +3444,10 @@
                     chargerNo: h.chargerNo,
                     upload: h.upload,
                     added: !!h.added,
-                    expansion: !!h.expansion
+                    expansion: !!h.expansion,
+                    priorMark: !!h.priorMark,
+                    localZip: h.localZip || '',
+                    localExcel: h.localExcel || ''
                 })),
                 todayInspected: state.todayInspected,
                 weekInspected: state.weekInspected,
@@ -4770,8 +4785,9 @@
         }
 
         function findLocalRecord(station, zoneId) {
-            return (state.allHistory || []).find((h) => h.station === station && h.zoneId === zoneId)
-                || (state.completedZones || []).find((h) => h.station === station && h.zoneId === zoneId)
+            const zid = String(zoneId);
+            return (state.allHistory || []).find((h) => h.station === station && String(h.zoneId) === zid)
+                || (state.completedZones || []).find((h) => h.station === station && String(h.zoneId) === zid)
                 || null;
         }
 
@@ -8080,9 +8096,11 @@
             const zoneId = zone && zone.id;
             const hit = (h) => {
                 if (h.station !== station || !cityMatches(h.city, city)) return false;
-                if (zone && zone.added) return h.zoneId === zoneId || (h.added && h.zoneName === zone.name);
+                if (zone && zone.added) {
+                    return String(h.zoneId) === String(zoneId) || (h.added && h.zoneName === zone.name);
+                }
                 if (h.expansion || String(h.zoneId || '').indexOf('expand-') === 0) return false;
-                return h.zoneId === zoneId;
+                return String(h.zoneId) === String(zoneId);
             };
             const local = (state.allHistory || []).find(hit) || (state.completedZones || []).find(hit);
             if (local) {
@@ -8949,6 +8967,146 @@
             }
             saveState();
             alert('설정이 저장되었습니다.');
+        }
+
+        function priorDoneKey(h) {
+            return [h.station || '', h.city || '', String(h.zoneId)].join('|');
+        }
+
+        function recountInspectedFromHistory() {
+            const today = todayStamp();
+            const weekStart = getWeekStart();
+            let todayN = 0;
+            let weekN = 0;
+            let totalN = 0;
+            (state.allHistory || []).forEach((h) => {
+                const n = Number(h.chargers) || 0;
+                totalN += n;
+                if (h.date === today) todayN += n;
+                try {
+                    if (h.date && new Date(h.date + 'T00:00:00') >= weekStart) weekN += n;
+                } catch (err) {}
+            });
+            state.todayInspected = todayN;
+            state.weekInspected = weekN;
+            state.totalInspected = totalN;
+        }
+
+        function refreshPriorDoneStatus() {
+            const el = document.getElementById('priorDoneStatus');
+            if (!el) return;
+            const seed = (typeof SEED_PRIOR_COMPLETED !== 'undefined' && Array.isArray(SEED_PRIOR_COMPLETED))
+                ? SEED_PRIOR_COMPLETED
+                : [];
+            const marked = (state.allHistory || []).filter((h) => h.priorMark).length;
+            const covered = seed.filter((item) => {
+                const key = priorDoneKey(item);
+                return (state.allHistory || []).some((h) => priorDoneKey(h) === key);
+            }).length;
+            el.textContent = seed.length
+                ? ('시드 ' + seed.length + '거점 · 반영됨 ' + covered + ' · 일괄표기 기록 ' + marked)
+                : '시드 목록이 없습니다. 강제 새로고침 후 다시 열어보세요.';
+        }
+
+        function applyPriorCompletedMarks() {
+            const seed = (typeof SEED_PRIOR_COMPLETED !== 'undefined' && Array.isArray(SEED_PRIOR_COMPLETED))
+                ? SEED_PRIOR_COMPLETED
+                : [];
+            if (!seed.length) {
+                alert('시드 목록이 없습니다. 강제 새로고침 후 다시 시도하세요.');
+                return;
+            }
+            if (!confirm(
+                '카톡/폴더로 이미 끝난 ' + seed.length + '거점을 이 폰에 완료 표시할까요?\n'
+                + '사진·zip은 만들지 않습니다. 초록 표시·진행률만 맞춥니다.\n'
+                + '원본은 PC 폴더·통합엑셀입니다.'
+            )) return;
+
+            const existing = new Set((state.allHistory || []).map(priorDoneKey));
+            let added = 0;
+            let skipped = 0;
+            const inspector = currentInspectorName() || '카톡완료';
+            const today = todayStamp();
+
+            seed.forEach((item) => {
+                const key = priorDoneKey(item);
+                if (existing.has(key)) {
+                    skipped += 1;
+                    return;
+                }
+                const record = {
+                    station: item.station,
+                    zoneId: item.zoneId,
+                    zoneName: item.zoneName,
+                    zoneIndex: item.zoneIndex,
+                    chargers: item.chargers || 0,
+                    added: false,
+                    expansion: false,
+                    maker: item.maker || '',
+                    serials: item.serials || [],
+                    time: '',
+                    date: item.date || today,
+                    gps: null,
+                    memo: '카톡/폴더 완료분 · 앱 일괄표기',
+                    inspector: inspector,
+                    region: item.region,
+                    city: item.city,
+                    address: item.address || '',
+                    photoCount: 0,
+                    priorMark: true,
+                    upload: '일괄표기(원본=폴더/엑셀)'
+                };
+                if (!state.allHistory) state.allHistory = [];
+                state.allHistory.push(record);
+                if (record.date === today) {
+                    if (!state.completedZones) state.completedZones = [];
+                    state.completedZones.push(record);
+                }
+                existing.add(key);
+                added += 1;
+            });
+
+            recountInspectedFromHistory();
+            saveState();
+            updateStats();
+            renderCompletedList();
+            renderHistory();
+            if (typeof renderRoutePlan === 'function') {
+                try { renderRoutePlan(); } catch (err) {}
+            }
+            try {
+                localStorage.setItem('priorCompletedAppliedV1', JSON.stringify({
+                    at: Date.now(),
+                    added: added,
+                    skipped: skipped,
+                    seed: seed.length
+                }));
+            } catch (err) {}
+            refreshPriorDoneStatus();
+            alert('일괄표기 완료\n새로 반영: ' + added + ' · 이미 있음: ' + skipped + ' · 시드: ' + seed.length);
+        }
+
+        function clearPriorCompletedMarks() {
+            const before = (state.allHistory || []).filter((h) => h.priorMark).length;
+            if (!before) {
+                alert('일괄표기 기록이 없습니다.');
+                refreshPriorDoneStatus();
+                return;
+            }
+            if (!confirm('일괄표기한 ' + before + '건만 지울까요?\n앱에서 직접 거점 완료한 기록은 남습니다.')) return;
+            state.allHistory = (state.allHistory || []).filter((h) => !h.priorMark);
+            state.completedZones = (state.completedZones || []).filter((h) => !h.priorMark);
+            recountInspectedFromHistory();
+            saveState();
+            updateStats();
+            renderCompletedList();
+            renderHistory();
+            if (typeof renderRoutePlan === 'function') {
+                try { renderRoutePlan(); } catch (err) {}
+            }
+            try { localStorage.removeItem('priorCompletedAppliedV1'); } catch (err) {}
+            refreshPriorDoneStatus();
+            alert('일괄표기 ' + before + '건을 지웠습니다.');
         }
 
         async function runHomeSelfCheck() {

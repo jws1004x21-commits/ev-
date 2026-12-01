@@ -1,11 +1,13 @@
-// v4.99: widen meterNo/비고 columns in daily log xlsx
-const SW_VER = '4.99';
+// v5.00: prior completed bulk mark + seed_prior_completed.js
+const SW_VER = '5.00';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',
     '/ev-/index.html',
     '/ev-/station_data.js?v=' + SW_VER,
     '/ev-/station_data.js',
+    '/ev-/seed_prior_completed.js?v=' + SW_VER,
+    '/ev-/seed_prior_completed.js',
     '/ev-/manifest.json?v=' + SW_VER,
     '/ev-/manifest.json',
     '/ev-/version.json',
