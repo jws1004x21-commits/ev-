@@ -1,5 +1,5 @@
-// v4.98: iOS save uses share only (no double download+share)
-const SW_VER = '4.98';
+// v4.99: widen meterNo/비고 columns in daily log xlsx
+const SW_VER = '4.99';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',
