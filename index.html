@@ -1958,9 +1958,9 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="seed_prior_completed.js?v=5.00"></script>
+    <script src="seed_prior_completed.js?v=5.02"></script>
     <script>
-        const APP_VERSION = '5.01';
+        const APP_VERSION = '5.02';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -2598,11 +2598,18 @@
         function formatLogZoneIndex(row) {
             if (!row) return '';
             if (row.kind === '증설' || row.expansion) return '증설';
-            if (row.kind === '추가' || row.added) return '추가';
-            const n = Number(row.zoneIndex);
-            if (n > 0 && n < 8000) return n + '거점';
+            if (row.kind === '추가' || row.added) {
+                const rawAdded = String(row.zoneIndex || '').trim();
+                if (rawAdded && !/^(추가|증설)$/.test(rawAdded)) {
+                    return /거점$/.test(rawAdded) ? rawAdded : (rawAdded + '거점');
+                }
+                return '추가';
+            }
             const raw = String(row.zoneIndex || '').trim();
             if (/^\d+거점$/.test(raw) || raw === '증설' || raw === '추가') return raw;
+            if (/^\d+(-\d+)?$/.test(raw)) return raw + '거점';
+            const n = Number(row.zoneIndex);
+            if (n > 0 && n < 8000) return n + '거점';
             return raw;
         }
 
@@ -9025,7 +9032,7 @@
         }
 
         function priorDoneKey(h) {
-            return [h.station || '', h.city || '', String(h.zoneId)].join('|');
+            return [h.station || '', h.city || '', String(h.zoneId || ''), String(h.zoneIndex || '')].join('|');
         }
 
         function recountInspectedFromHistory() {
@@ -9095,18 +9102,22 @@
                     zoneName: item.zoneName,
                     zoneIndex: item.zoneIndex,
                     chargers: item.chargers || 0,
-                    added: false,
-                    expansion: false,
+                    added: !!item.added,
+                    expansion: !!item.expansion,
                     maker: item.maker || '',
                     serials: item.serials || [],
                     time: '',
                     date: item.date || today,
                     gps: null,
-                    memo: '카톡/폴더 완료분 · 앱 일괄표기',
+                    memo: item.memoHint || '카톡/폴더 완료분 · 앱 일괄표기',
                     inspector: inspector,
                     region: item.region,
                     city: item.city,
                     address: item.address || '',
+                    mccb: item.mccb || '',
+                    ground: item.ground || '',
+                    meterNo: item.meterNo || '',
+                    chargerNo: item.chargerNo || '',
                     photoCount: 0,
                     priorMark: true,
                     upload: '일괄표기(원본=폴더/엑셀)'

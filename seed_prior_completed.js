@@ -859,5 +859,47 @@ const SEED_PRIOR_COMPLETED = [
       "SN10052312091924"
     ],
     "date": "2026-11-30"
+  },
+  {
+    "region": "충청권",
+    "city": "대전 유성구",
+    "station": "유성숲오투그란데3차아파트",
+    "address": "대전광역시 유성구 학하중앙로 60",
+    "zoneId": "added-otugrande-2",
+    "zoneName": "506동 지하1층주차장 기둥B28",
+    "zoneIndex": 2,
+    "chargers": 4,
+    "maker": "",
+    "serials": [],
+    "date": "2026-11-12",
+    "added": true
+  },
+  {
+    "region": "충청권",
+    "city": "대전 유성구",
+    "station": "노은리슈빌3",
+    "address": "대전광역시 유성구 지족동로 124",
+    "zoneId": "added-risuville-2",
+    "zoneName": "카톡 2거점",
+    "zoneIndex": 2,
+    "chargers": 0,
+    "maker": "",
+    "serials": [],
+    "date": "2026-11-10",
+    "added": true
+  },
+  {
+    "region": "충청권",
+    "city": "대전 유성구",
+    "station": "노은3지구네이쳐뷰",
+    "address": "대전광역시 유성구 지족로148번길 22",
+    "zoneId": "added-natureview-1-1",
+    "zoneName": "306동 앞 지상주차장",
+    "zoneIndex": "1-1",
+    "chargers": 3,
+    "maker": "",
+    "serials": [],
+    "date": "2026-11-12",
+    "added": true
   }
 ];
