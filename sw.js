@@ -1,5 +1,5 @@
-// v5.03: rename prior mark UI to 일괄표기 (no kakao wording)
-const SW_VER = '5.03';
+// v5.04: official extra zones + seed sync for Daejeon completes
+const SW_VER = '5.04';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',
