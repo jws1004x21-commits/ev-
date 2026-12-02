@@ -1960,7 +1960,7 @@
     <script src="station_data.js?v=5.00"></script>
     <script src="seed_prior_completed.js?v=5.00"></script>
     <script>
-        const APP_VERSION = '5.00';
+        const APP_VERSION = '5.01';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -2064,15 +2064,25 @@
         }
 
         const photoTypes = [
-            { id: 'overview', label: '1. 전경', required: true },
-            { id: 'charger', label: '2. 충전기', required: true },
-            { id: 'panel', label: '3. 분전반', required: true },
-            { id: 'resistance', label: '4. 접지저항', required: true },
-            { id: 'voltage', label: '5. 전압', required: true },
-            { id: 'insulation', label: '6. 절연', required: true },
-            { id: 'issue', label: '7. 기타', required: false }
+            { id: 'overview', label: '1. 전경', short: '전경', required: true },
+            { id: 'charger', label: '2. 충전기', short: '충전기', required: true },
+            { id: 'panel', label: '3. 분전반', short: '분전반', required: true },
+            { id: 'resistance', label: '4. 접지저항', short: '접지', required: true },
+            { id: 'voltage', label: '5. 전압', short: '전압', required: true },
+            { id: 'insulation', label: '6. 절연', short: '절연', required: true },
+            { id: 'issue', label: '7. 기타', short: '기타', required: false }
         ];
-        const STATION_REPORT_TYPE = { id: 'stationReport', label: '점검결과서(사인본)', required: true };
+        const STATION_REPORT_TYPE = { id: 'stationReport', label: '점검결과서(사인본)', short: '결과서', required: true };
+        const PHOTO_SHORT = {
+            overview: '전경',
+            charger: '충전기',
+            panel: '분전반',
+            resistance: '접지',
+            voltage: '전압',
+            insulation: '절연',
+            issue: '기타',
+            stationReport: '결과서'
+        };
 
         let state = {
             region: '',
@@ -2585,11 +2595,30 @@
             return btoa(binary);
         }
 
+        function formatLogZoneIndex(row) {
+            if (!row) return '';
+            if (row.kind === '증설' || row.expansion) return '증설';
+            if (row.kind === '추가' || row.added) return '추가';
+            const n = Number(row.zoneIndex);
+            if (n > 0 && n < 8000) return n + '거점';
+            const raw = String(row.zoneIndex || '').trim();
+            if (/^\d+거점$/.test(raw) || raw === '증설' || raw === '추가') return raw;
+            return raw;
+        }
+
+        function logCellValue(row, col) {
+            if (col.key === 'zoneIndex') return formatLogZoneIndex(row);
+            return row[col.key] || '';
+        }
+
         function recordToLogRow(record) {
             const kind = record.expansion ? '증설' : (record.added ? '추가' : 'base');
             return {
                 station: record.station || '',
                 zoneIndex: record.zoneIndex || '',
+                kind: kind,
+                expansion: !!record.expansion,
+                added: !!record.added,
                 chargers: record.chargers || '',
                 chargerNo: record.chargerNo || '',
                 mccb: record.mccb || '',
@@ -2767,7 +2796,9 @@
             ];
             (reportPhotos || []).forEach((item, i) => {
                 if (!item || !item.data || !String(item.data).startsWith('data:')) return;
-                const name = item.filename || ('00_점검결과서사인_' + String(i + 1).padStart(2, '0') + '.jpg');
+                const name = item.filename && /결과서\d+\.jpe?g$/i.test(item.filename)
+                    ? item.filename
+                    : shortPhotoFileName(STATION_REPORT_TYPE, i + 1);
                 entries.push({ name: '점검결과서/' + name, bytes: dataUrlToBytes(item.data) });
             });
             items.forEach((it) => {
@@ -3147,10 +3178,35 @@
             return concatBytes([...locals, ...centrals, end]);
         }
 
+        function photoShortLabel(typeOrId) {
+            if (!typeOrId) return '사진';
+            if (typeof typeOrId === 'string') {
+                return PHOTO_SHORT[typeOrId] || String(typeOrId).replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '') || '사진';
+            }
+            return typeOrId.short || PHOTO_SHORT[typeOrId.id] || String(typeOrId.label || typeOrId.id || '사진')
+                .replace(/^\d+\.\s*/, '')
+                .replace(/[\\/:*?"<>|]/g, '')
+                .replace(/\s+/g, '') || '사진';
+        }
+
+        function shortPhotoFileName(typeOrId, shotNo) {
+            return photoShortLabel(typeOrId) + String(shotNo || 1) + '.jpg';
+        }
+
         function exportPhotoName(item, index) {
-            if (item.filename && /^\d{2}_/.test(item.filename)) return item.filename;
-            const label = String(item.label || '사진').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '');
-            return `${String(index + 1).padStart(2, '0')}_${label}.jpg`;
+            if (item && item.shortName) return item.shortName;
+            if (item && item.typeId) {
+                const n = item.shotNo != null ? item.shotNo : (index + 1);
+                return shortPhotoFileName(item.typeId, n);
+            }
+            const fromFile = String((item && item.filename) || '');
+            if (/^(전경|충전기|분전반|접지|전압|절연|기타|결과서)\d+\.jpe?g$/i.test(fromFile)) return fromFile;
+            const label = String((item && item.label) || '사진')
+                .replace(/^\d+\.\s*/, '')
+                .replace(/[\\/:*?"<>|]/g, '')
+                .replace(/\s+/g, '');
+            const short = PHOTO_SHORT[(item && item.id) || ''] || label || '사진';
+            return short + String(index + 1) + '.jpg';
         }
 
         async function savePhotosToPhone() {
@@ -4628,13 +4684,10 @@
         let inspectZoneKey = '';
 
         function photoFilename(type, shotNo) {
-            const n = String(shotNo).padStart(2, '0');
             if (type && type.id === 'stationReport') {
-                return `00_점검결과서사인_${n}.jpg`;
+                return shortPhotoFileName(STATION_REPORT_TYPE, shotNo);
             }
-            const typeNo = String(photoTypes.findIndex((t) => t.id === type.id) + 1).padStart(2, '0');
-            const cat = String(type.label || type.id).replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '').trim();
-            return `${typeNo}_${cat}_${n}.jpg`;
+            return shortPhotoFileName(type, shotNo);
         }
 
         function nextShotIndex(type) {
@@ -5142,8 +5195,7 @@
 
         function zoneFolderName(index, name) {
             const n = (Number(index) || 0) + 1;
-            const tail = String(name || '').trim();
-            return tail ? `거점${n}_${tail}` : `거점${n}`;
+            return `${n}거점`;
         }
 
         function driveFolderFields(loc) {
@@ -7156,7 +7208,7 @@
                     failed: false,
                     blurry,
                     label: type.label,
-                    filename: report ? '00_점검결과서사인_01.jpg' : nextPhotoFilename(type),
+                    filename: report ? shortPhotoFileName(STATION_REPORT_TYPE, 1) : nextPhotoFilename(type),
                     location: currentLocationFields()
                 };
                 if (report) {
@@ -7604,16 +7656,17 @@
         }
 
         function zoneLabel(record) {
-            if (record && record.expansion) return `증설: ${record.zoneName || ''}`;
-            if (record && record.added) return `추가: ${record.zoneName || ''}`;
-            return `거점${record.zoneIndex}: ${record.zoneName || ''}`;
+            const place = String((record && record.zoneName) || '').trim();
+            if (record && record.expansion) return place ? `증설 · ${place}` : '증설';
+            if (record && record.added) return place ? `추가 · ${place}` : '추가';
+            const n = Number(record && record.zoneIndex) || 1;
+            return place ? `${n}거점 · ${place}` : `${n}거점`;
         }
 
         function folderForLabel(record) {
-            const name = String((record && record.zoneName) || '').trim();
-            if (record && record.expansion) return name ? `증설_${name}` : '증설';
-            if (record && record.added) return name ? `추가_${name}` : '추가';
-            return zoneFolderName(((Number(record && record.zoneIndex) || 1) - 1), name);
+            if (record && record.expansion) return '증설';
+            if (record && record.added) return '추가';
+            return zoneFolderName(((Number(record && record.zoneIndex) || 1) - 1), (record && record.zoneName) || '');
         }
 
         async function maybeComplete() {
@@ -7987,7 +8040,7 @@
                 <div class="completed-item">
                     <span class="check">✓</span>
                     <div>
-                        <div style="font-weight:500;">${htmlEscape(item.station)} - ${htmlEscape(zoneLabel(item).replace(/: .*$/, '') || ('거점' + item.zoneIndex))}</div>
+                        <div style="font-weight:500;">${htmlEscape(item.station)} - ${htmlEscape(formatLogZoneIndex(item) || zoneLabel(item))}</div>
                         <div style="font-size:11px;color:#888;">
                             ${item.zoneName} (${item.chargers}대) · ${item.time}
                             <br><b style="color:${item.driveFail ? '#fdba74' : '#86efac'}">${
@@ -8040,12 +8093,14 @@
         }
 
         function parseSheetZone(label) {
-            const raw = String(label || '');
-            const m = raw.match(/^거점\s*(\d+)\s*:\s*(.*)$/);
-            if (m) return { zoneIndex: Number(m[1]), zoneName: m[2].trim(), kind: 'base' };
-            const added = raw.match(/^(추가|증설)\s*:\s*(.*)$/);
-            if (added) return { zoneIndex: added[1] === '증설' ? 9000 : 8000, zoneName: added[2].trim(), kind: added[1] };
-            return { zoneIndex: 0, zoneName: raw.trim(), kind: '' };
+            const raw = String(label || '').trim();
+            let m = raw.match(/^(\d+)\s*거점(?:\s*[·:\-_/]\s*(.*))?$/);
+            if (m) return { zoneIndex: Number(m[1]), zoneName: (m[2] || '').trim(), kind: 'base' };
+            m = raw.match(/^거점\s*(\d+)\s*[:：_\-\s]*(.*)$/);
+            if (m) return { zoneIndex: Number(m[1]), zoneName: (m[2] || '').trim(), kind: 'base' };
+            const added = raw.match(/^(추가|증설)\s*(?:[·:\-_/]\s*(.*))?$/);
+            if (added) return { zoneIndex: added[1] === '증설' ? 9000 : 8000, zoneName: (added[2] || '').trim(), kind: added[1] };
+            return { zoneIndex: 0, zoneName: raw, kind: '' };
         }
 
         function rowMatchesZone(rowZone, zone, idx) {
@@ -8478,7 +8533,7 @@
             const rows = rowsForDailyLog(date);
             const cols = dailyLogColumns();
             const head = '<tr>' + cols.map((col) => '<th>' + col.title + '</th>').join('') + '</tr>';
-            const body = rows.map((r) => '<tr>' + cols.map((col) => '<td>' + String(r[col.key] || '').replace(/</g, '&lt;') + '</td>').join('') + '</tr>').join('');
+            const body = rows.map((r) => '<tr>' + cols.map((col) => '<td>' + String(logCellValue(r, col) || '').replace(/</g, '&lt;') + '</td>').join('') + '</tr>').join('');
             box.innerHTML = '<div style="font-size:13px;margin-bottom:6px;">점검일 : ' + formDateLabel(date) + ' · ' + rows.length + '거점</div>'
                 + '<table><thead>' + head + '</thead><tbody>' + (body || '<tr><td colspan="9">이 날짜 기록이 없습니다.</td></tr>') + '</tbody></table>';
         }
@@ -8488,7 +8543,7 @@
             const lines = ['점검일 : ' + formDateLabel(date), ''];
             lines.push(cols.map((col) => col.title).join('\t'));
             rows.forEach((r) => {
-                lines.push(cols.map((col) => r[col.key] || '').join('\t'));
+                lines.push(cols.map((col) => logCellValue(r, col) || '').join('\t'));
             });
             if (!rows.length) lines.push('이 날짜에 기록이 없습니다.');
             return lines.join('\n');
@@ -8548,7 +8603,7 @@
             sheetRows.push('<row r="2">' + cols.map((col, i) => xlsxInlineCell(2, i, col.title)).join('') + '</row>');
             rows.forEach((row, idx) => {
                 const r = idx + 3;
-                sheetRows.push('<row r="' + r + '">' + cols.map((col, i) => xlsxInlineCell(r, i, row[col.key] || '')).join('') + '</row>');
+                sheetRows.push('<row r="' + r + '">' + cols.map((col, i) => xlsxInlineCell(r, i, logCellValue(row, col) || '')).join('') + '</row>');
             });
             if (!rows.length) {
                 sheetRows.push('<row r="3">' + xlsxInlineCell(3, 0, '이 날짜 기록이 없습니다.') + '</row>');
@@ -9622,9 +9677,8 @@
             photoTypes.forEach((type) => {
                 (it.photos[type.id] || []).forEach((p, i) => {
                     if (!p.data || !String(p.data).startsWith('data:')) return;
-                    const safeLabel = String(type.label || type.id).replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '');
-                    const name = p.filename || (String(i + 1).padStart(2, '0') + '_' + safeLabel + '.jpg');
-                    files.push({ path: dir + '/' + name, label: type.label, data: p.data });
+                    const name = shortPhotoFileName(type, i + 1);
+                    files.push({ path: dir + '/' + name, label: type.label, data: p.data, filename: name });
                 });
             });
             return files;
@@ -9785,7 +9839,9 @@
                 const reports = await getStationReportPhotos(r.region || '', r.city || '', r.station, stamp);
                 (reports || []).forEach((item, i) => {
                     if (!item || !item.data || !String(item.data).startsWith('data:')) return;
-                    const name = item.filename || ('00_점검결과서사인_' + String(i + 1).padStart(2, '0') + '.jpg');
+                    const name = item.filename && /결과서\d+\.jpe?g$/i.test(item.filename)
+                    ? item.filename
+                    : shortPhotoFileName(STATION_REPORT_TYPE, i + 1);
                     const path = ['사진', folderSafe(r.city), folderSafe(r.station), '점검결과서', name].join('/');
                     entries.push({ name: path, bytes: dataUrlToBytes(item.data) });
                 });

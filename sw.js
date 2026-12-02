@@ -1,5 +1,5 @@
-// v5.00: prior completed bulk mark + seed_prior_completed.js
-const SW_VER = '5.00';
+// v5.01: short photo/folder names + N거점 sheet labels
+const SW_VER = '5.01';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',
