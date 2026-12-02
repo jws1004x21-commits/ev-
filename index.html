@@ -1723,13 +1723,13 @@
                     <button type="button" class="btn btn-secondary" style="margin-top:8px;" onclick="forceAppReload()">🔄 강제 새로고침</button>
                     <div style="font-size:12px;color:#aaa;margin-top:6px;">상단 버전이 안 바뀔 때만 누르세요.</div>
                     <div class="info-box" style="margin-top:14px;">
-                        <div class="title">이미 끝난 거점 · 일괄 표기</div>
+                        <div class="title">이미 끝난 거점 · 일괄표기</div>
                         <div class="text">
-                            카톡/폴더로 끝난 분(마스터 기준 48거점)을 이 폰에 초록 완료로 넣습니다.
+                            이미 끝난 거점(마스터 기준)을 이 폰에 초록 완료로 넣습니다.
                             사진·zip은 안 만들고, 동선·진행률만 맞춥니다. 원본은 PC 폴더·엑셀입니다.
                         </div>
                     </div>
-                    <button type="button" class="btn btn-primary" style="margin-top:8px;" onclick="applyPriorCompletedMarks()">✅ 카톡완료 일괄 표기</button>
+                    <button type="button" class="btn btn-primary" style="margin-top:8px;" onclick="applyPriorCompletedMarks()">✅ 일괄표기</button>
                     <button type="button" class="btn btn-secondary" style="margin-top:8px;" onclick="clearPriorCompletedMarks()">일괄표기만 지우기</button>
                     <div style="font-size:12px;color:#aaa;margin-top:6px;" id="priorDoneStatus">일괄표기 상태 확인 중...</div>
                     <div class="text" style="font-size:12px;color:#aaa;margin-top:12px;" id="localBackupStatus">폰 저장 확인 중...</div>
@@ -1958,9 +1958,9 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="seed_prior_completed.js?v=5.02"></script>
+    <script src="seed_prior_completed.js?v=5.03"></script>
     <script>
-        const APP_VERSION = '5.02';
+        const APP_VERSION = '5.03';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -9079,7 +9079,7 @@
                 return;
             }
             if (!confirm(
-                '카톡/폴더로 이미 끝난 ' + seed.length + '거점을 이 폰에 완료 표시할까요?\n'
+                '이미 끝난 ' + seed.length + '거점을 이 폰에 일괄표기할까요?\n'
                 + '사진·zip은 만들지 않습니다. 초록 표시·진행률만 맞춥니다.\n'
                 + '원본은 PC 폴더·통합엑셀입니다.'
             )) return;
@@ -9087,7 +9087,7 @@
             const existing = new Set((state.allHistory || []).map(priorDoneKey));
             let added = 0;
             let skipped = 0;
-            const inspector = currentInspectorName() || '카톡완료';
+            const inspector = currentInspectorName() || '일괄표기';
             const today = todayStamp();
 
             seed.forEach((item) => {
@@ -9109,7 +9109,7 @@
                     time: '',
                     date: item.date || today,
                     gps: null,
-                    memo: item.memoHint || '카톡/폴더 완료분 · 앱 일괄표기',
+                    memo: item.memoHint || '이미 끝난 거점 · 일괄표기',
                     inspector: inspector,
                     region: item.region,
                     city: item.city,

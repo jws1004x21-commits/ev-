@@ -880,7 +880,7 @@ const SEED_PRIOR_COMPLETED = [
     "station": "노은리슈빌3",
     "address": "대전광역시 유성구 지족동로 124",
     "zoneId": "added-risuville-2",
-    "zoneName": "카톡 2거점",
+    "zoneName": "추가 2거점",
     "zoneIndex": 2,
     "chargers": 0,
     "maker": "",

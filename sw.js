@@ -1,5 +1,5 @@
-// v5.02: Daejeon kakao-completed zones (+extras) in prior seed
-const SW_VER = '5.02';
+// v5.03: rename prior mark UI to 일괄표기 (no kakao wording)
+const SW_VER = '5.03';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',
