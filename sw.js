@@ -1,5 +1,5 @@
-// v5.04: official extra zones + seed sync for Daejeon completes
-const SW_VER = '5.04';
+// v5.05: short folders, 1:1 photos, no report HTML, editable memo
+const SW_VER = '5.05';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',

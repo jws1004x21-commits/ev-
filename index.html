@@ -1492,27 +1492,10 @@
                     <div id="zoneDoneWarn" class="zone-done-warn hidden"></div>
                     <button class="btn btn-primary" id="startBtn" disabled>점검 시작</button>
 
-                    <div class="card" id="stationReportCard" style="margin-top:12px;">
-                        <div class="card-header">📝 점검결과서 (사인본) · 충전소당 1장</div>
-                        <div class="card-body">
-                            <div class="text" style="font-size:12px;color:#aaa;margin-bottom:8px;line-height:1.5;">
-                                <b>거점을 모두 끝낸 맨 마지막</b>에 찍습니다. (거점마다 아님 · <b>충전소 1장</b>)<br>
-                                종이 결과서 작성·사인 → <b>한 부 현장 전달</b> · <b>한 부 사진 보관</b><br>
-                                다시 찍으면 이전 장은 교체됩니다.
-                            </div>
-                            <div id="stationReportThumbs" class="thumb-row"></div>
-                            <div class="photo-actions" style="margin-top:8px;">
-                                <button type="button" class="btn-camera" id="stationReportCamBtn" onclick="takeStationReportPhoto('camera')">📷 결과서 1장 촬영</button>
-                                <button type="button" class="btn-album" id="stationReportGalBtn" onclick="takeStationReportPhoto('gallery')">🖼 앨범에서 넣기</button>
-                            </div>
-                            <div id="stationReportStatus" style="font-size:12px;color:#fdba74;margin-top:8px;"></div>
-                        </div>
-                    </div>
-
                     <details class="fold-box">
                         <summary>이미 끝난 거점 다시 묶기 (선택)</summary>
                         <button type="button" class="btn btn-secondary" id="stationPackBtn">📦 이 충전소 묶음 저장</button>
-                        <div style="font-size:12px;color:#aaa;margin-top:6px;">거점 + 점검결과서 사진을 충전소 전체 zip·엑셀로 다시 받습니다. 평소에는 <b>거점 완료</b>만 하면 됩니다.</div>
+                        <div style="font-size:12px;color:#aaa;margin-top:6px;">완료한 거점 사진·일지를 충전소 전체 zip·엑셀로 다시 받습니다. 평소에는 <b>거점 완료</b>만 하면 됩니다.</div>
                         <div id="stationPackStatus" style="font-size:12px;color:#86efac;margin-top:6px;"></div>
                     </details>
                 </div>
@@ -1528,7 +1511,7 @@
                             <div class="text">충전기 <strong id="chargerCount"></strong>대 | 제조사: <span id="makerInfo"></span></div>
                         </div>
                         <div style="font-weight:600;font-size:14px;margin-bottom:4px;">사진 촬영 — 장수 제한 없음</div>
-                        <div style="font-size:12px;color:#aaa;margin-bottom:8px;">순서: <b>전경 → 충전기 → 분전반 → 접지저항 → 전압 → 절연</b>. 분전반은 MCCB·계량기 확인용으로 같이 찍고, <b>MCCB·계량기번호는 직접 입력</b>하세요.</div>
+                        <div style="font-size:12px;color:#aaa;margin-bottom:8px;">순서: <b>전경 → 충전기 → 분전반 → 접지 → 전압 → 절연 → 기타사진</b>. 전경만 가로·세로 자유, 나머지는 <b>1:1</b>. MCCB·계량기번호는 <b>직접 입력</b>.</div>
                         <div id="editBanner" class="edit-banner hidden">완료된 거점입니다. 수정 후 다시 완료하면 이 폰 기록이 바뀝니다.</div>
                         <div class="form-group" style="margin-bottom:10px;">
                             <label class="form-label">점검자 이름 (필수)</label>
@@ -1537,7 +1520,7 @@
                         <div id="zonePhotoTotal" class="drive-count">사진 0장 · 찍으면 이 폰에 저장</div>
                         <div id="checklist"></div>
                         <div class="form-group" style="margin-top:16px;">
-                            <label class="form-label">이 거점 접지저항·MCCB·계량기번호 · 다른 거점 값을 넣지 마세요</label>
+                            <label class="form-label">이 거점 접지·MCCB·계량기번호 · 다른 거점 값을 넣지 마세요</label>
                             <div class="meter-grid">
                                 <div class="form-group hidden">
                                     <input type="number" id="meterV220">
@@ -1546,16 +1529,11 @@
                                 </div>
                                 <div class="form-group meter-mccb-field">
                                     <label class="form-label">차단기(MCCB) 용량</label>
-                                    <input type="text" class="form-input" id="logMccb" placeholder="버튼을 누르거나 직접 입력">
-                                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-                                        <button type="button" class="btn btn-secondary btn-small" data-mccb="50A">50A</button>
-                                        <button type="button" class="btn btn-secondary btn-small" data-mccb="75A">75A</button>
-                                        <button type="button" class="btn btn-secondary btn-small" data-mccb="125A">125A</button>
-                                    </div>
+                                    <input type="text" class="form-input" id="logMccb" placeholder="예: 50A / 75A / 125A" inputmode="text" autocomplete="off">
                                 </div>
                                 <div class="form-group meter-ground-field">
-                                    <label class="form-label">접지저항</label>
-                                    <input type="text" class="form-input" id="meterGround" inputmode="decimal" placeholder="저항 사진의 숫자">
+                                    <label class="form-label">접지</label>
+                                    <input type="text" class="form-input" id="meterGround" inputmode="decimal" placeholder="접지 사진의 숫자">
                                 </div>
                                 <div class="form-group charger-no-field">
                                     <label class="form-label">충전기</label>
@@ -1850,7 +1828,7 @@
                     <li>아래 <b>점검 메모</b> 복사 → 메모장·카톡</li>
                     <li>거점마다 메모 + 사진 세트</li>
                 </ol>
-                <div class="tip">필수: 전경·충전기·분전반·접지저항·전압·절연</div>
+                <div class="tip">필수: 전경·충전기·분전반·접지·전압·절연 · 기타사진은 선택</div>
             </div>
             <div class="manual-sec">
                 <h3>빠른 실행</h3>
@@ -1886,8 +1864,9 @@
                 <ol>
                     <li>홈에서 <b>이름</b> 적기</li>
                     <li>지역 · 시군 · 충전소 · 거점 고르기 → <b>점검 시작</b></li>
-                    <li>사진: 전경 → 충전기 → 분전반 → 접지저항 → 전압 → 절연</li>
-                    <li>MCCB(50/75/125) · 접지저항 · 계량기번호(<b>명판 전부</b>) · 충전기번호 · 비고</li>
+                    <li>사진: 전경 → 충전기 → 분전반 → 접지 → 전압 → 절연 → 기타사진</li>
+                    <li>전경만 자유 비율, 나머지 사진은 <b>1:1</b></li>
+                    <li>MCCB · 접지 · 계량기번호(<b>명판 전부</b>) · 충전기번호 · 비고는 직접 입력</li>
                 </ol>
             </div>
 
@@ -1896,24 +1875,14 @@
                 <ul>
                     <li><b>이 거점 완료 · 폰에 저장</b>을 누르면 끝입니다.</li>
                     <li>그때 <b>사진 zip + 일지 엑셀</b>이 이 폰에 생깁니다. <b>그게 원본</b>입니다.</li>
+                    <li>폴더: <b>국소명 / 1거점 / 접지1.jpg</b> 형식 (HTML 등 불필요 파일 없음)</li>
                     <li>인터넷·구글 동기화는 필요 없습니다.</li>
-                    <li>숫자는 전부 <b>이 폰 기준</b>입니다. 다른 사람 완료는 앱에 안 보입니다.</li>
                 </ul>
-                <div class="tip">보안상 사진 불가 장소만 「사진 촬영 불가」를 쓰세요.</div>
+                <div class="tip">보안상 사진 불가 장소만 「사진 촬영 불가」를 쓰세요. 이상·추가 장면은 <b>기타사진</b>에 넣으세요.</div>
             </div>
 
             <div class="manual-sec">
-                <h3>3. 충전소 끝 · 점검결과서 (충전소당 1장)</h3>
-                <ol>
-                    <li>그 충전소 <b>거점을 모두 완료</b>한 뒤</li>
-                    <li>종이 점검결과서 작성·사인 → <b>한 부 전달</b> · <b>한 부 사진 1장</b></li>
-                    <li>홈에서 충전소 선택 → <b>결과서 1장 촬영</b> → 묶음 저장</li>
-                </ol>
-                <div class="tip">거점마다 찍지 마세요. 충전소 마지막에 한 장만입니다.</div>
-            </div>
-
-            <div class="manual-sec">
-                <h3>4. 보고할 때</h3>
+                <h3>3. 보고할 때</h3>
                 <ol>
                     <li>아래 메뉴 <b>내역</b> → <b>오늘 점검 보내기</b> 한 번 → 팀장에게</li>
                     <li>팀장: 받은 zip·엑셀만 모으면 오늘 전체</li>
@@ -1958,9 +1927,9 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="seed_prior_completed.js?v=5.04"></script>
+    <script src="seed_prior_completed.js?v=5.05"></script>
     <script>
-        const APP_VERSION = '5.04';
+        const APP_VERSION = '5.05';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -2067,12 +2036,12 @@
             { id: 'overview', label: '1. 전경', short: '전경', required: true },
             { id: 'charger', label: '2. 충전기', short: '충전기', required: true },
             { id: 'panel', label: '3. 분전반', short: '분전반', required: true },
-            { id: 'resistance', label: '4. 접지저항', short: '접지', required: true },
+            { id: 'resistance', label: '4. 접지', short: '접지', required: true },
             { id: 'voltage', label: '5. 전압', short: '전압', required: true },
             { id: 'insulation', label: '6. 절연', short: '절연', required: true },
-            { id: 'issue', label: '7. 기타', short: '기타', required: false }
+            { id: 'issue', label: '7. 기타사진', short: '기타', required: false }
         ];
-        const STATION_REPORT_TYPE = { id: 'stationReport', label: '점검결과서(사인본)', short: '결과서', required: true };
+        const STATION_REPORT_TYPE = { id: 'stationReport', label: '기타사진(구결과서)', short: '기타', required: false };
         const PHOTO_SHORT = {
             overview: '전경',
             charger: '충전기',
@@ -2081,7 +2050,7 @@
             voltage: '전압',
             insulation: '절연',
             issue: '기타',
-            stationReport: '결과서'
+            stationReport: '기타'
         };
 
         let state = {
@@ -2642,7 +2611,9 @@
                 added: !!record.added,
                 expansion: !!record.expansion
             };
-            const folder = folderSafe(folderForLabel(loc) || ('거점' + (record.zoneIndex || 1)));
+            const stationFolder = folderSafe(record.station || '충전소');
+            const zoneFolder = folderSafe(folderForLabel(loc) || ('거점' + (record.zoneIndex || 1)));
+            const folder = stationFolder + '/' + zoneFolder;
             const packItem = { record, photos: photos || {} };
             const entries = [];
             zonePhotoFiles(packItem).forEach((p) => {
@@ -2650,22 +2621,9 @@
                 entries.push({ name: folder + '/' + name, bytes: dataUrlToBytes(p.data) });
             });
             const xlsx = dailyLogXlsxBytes(record.date || todayStamp(), [recordToLogRow(record)]);
-            // zip 안(폴더) + zip 루트 둘 다 — 풀었을 때 바로 보이게
-            entries.push({ name: folder + '/점검일지.xlsx', bytes: xlsx });
-            entries.push({ name: '점검일지_' + folder + '.xlsx', bytes: xlsx });
-            const memo = [
-                '충전소: ' + (record.station || ''),
-                '거점: ' + zoneLabel(record),
-                '점검자: ' + (record.inspector || ''),
-                '일시: ' + (record.date || '') + ' ' + (record.time || ''),
-                'MCCB: ' + (record.mccb || ''),
-                '접지저항: ' + (record.ground || ''),
-                '계량기번호: ' + (record.meterNo || ''),
-                '충전기번호: ' + (record.chargerNo || ''),
-                '비고: ' + (record.memo || '')
-            ].join('\n');
-            entries.push({ name: folder + '/측정값.txt', bytes: utf8Bytes(memo) });
-            return { folder, entries, xlsxBytes: xlsx };
+            // 사진만 거점 폴더, 일지 엑셀은 국소명 폴더에 1개
+            entries.push({ name: stationFolder + '/점검일지.xlsx', bytes: xlsx });
+            return { folder: zoneFolder, stationFolder, entries, xlsxBytes: xlsx };
         }
 
         function zoneExcelFileName(record, folder) {
@@ -2783,31 +2741,10 @@
             if (!items.length) return null;
             const xlsxRows = items.map((it) => recordToLogRow(it.record));
             const xlsxBytes = dailyLogXlsxBytes(date, xlsxRows);
-            const reportPhotos = await getStationReportPhotos(region, city, station, date);
-            const readme = [
-                '충전소 묶음 점검 파일',
-                '충전소: ' + station,
-                '시군: ' + (city || ''),
-                '날짜: ' + date,
-                '거점 수: ' + items.length,
-                '점검결과서(사인본) 사진: ' + (reportPhotos.length || 0) + '장',
-                '',
-                '1. 점검일지.xlsx = 이 충전소 거점 측정값(여러 줄)',
-                '2. 점검결과서/ = 종이 결과서 사인본 사진 (한 부 현장 전달 · 한 부 사진 보관)',
-                '3. 사진/ 폴더 = 거점별 사진',
-                '4. 저녁 보고: 여러 충전소 엑셀을 모아서 취합하면 됩니다.'
-            ].join('\n');
+            const stationFolder = folderSafe(station || '충전소');
             const entries = [
-                { name: '먼저읽기.txt', bytes: utf8Bytes(readme) },
-                { name: '점검일지.xlsx', bytes: xlsxBytes }
+                { name: stationFolder + '/점검일지.xlsx', bytes: xlsxBytes }
             ];
-            (reportPhotos || []).forEach((item, i) => {
-                if (!item || !item.data || !String(item.data).startsWith('data:')) return;
-                const name = item.filename && /결과서\d+\.jpe?g$/i.test(item.filename)
-                    ? item.filename
-                    : shortPhotoFileName(STATION_REPORT_TYPE, i + 1);
-                entries.push({ name: '점검결과서/' + name, bytes: dataUrlToBytes(item.data) });
-            });
             items.forEach((it) => {
                 zonePhotoFiles(it).forEach((p) => {
                     entries.push({ name: p.path, bytes: dataUrlToBytes(p.data) });
@@ -2816,7 +2753,7 @@
             const base = [
                 date,
                 folderSafe(city || ''),
-                folderSafe(station || '충전소'),
+                stationFolder,
                 '전체'
             ].filter(Boolean).join('_');
             const zipName = base + '.zip';
@@ -2869,19 +2806,6 @@
                 return null;
             }
             if (status) status.textContent = '충전소 묶음 만드는 중…';
-            await loadStationReportPhotos(region, city, station, date);
-            if (stationAllZonesDone(region, city, station) && !photosOf('stationReport').length && !opts.allowNoReport) {
-                if (status) status.textContent = '점검결과서(사인본) 사진을 먼저 찍어 주세요.';
-                if (!opts.quiet) {
-                    alert('점검결과서 사인본 사진이 없습니다.\n한 부는 현장 전달, 한 부는 사진 보관 후 다시 저장하세요.');
-                    renderStationReportUi();
-                    const card = document.getElementById('stationReportCard');
-                    if (card) {
-                        try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
-                    }
-                }
-                return null;
-            }
             let pack = await buildStationPackFile(region, city, station, date);
             // 수동 묶음: 오늘 기록이 없으면 최근 일일팩에서 같은 충전소 찾기
             if (!pack && !opts.date) {
@@ -2902,8 +2826,7 @@
             }
             await saveStationPackToPhone(pack);
             const prog = stationProgressText(region, city, station);
-            const reportN = photosOf('stationReport').length;
-            const line = '충전소 묶음 저장: 엑셀 ' + pack.xlsxName + ' · zip ' + pack.zipName + ' · 거점 ' + pack.items.length + '곳 · 결과서 ' + reportN + '장 (' + prog + ')';
+            const line = '충전소 묶음 저장: 엑셀 ' + pack.xlsxName + ' · zip ' + pack.zipName + ' · 거점 ' + pack.items.length + '곳 (' + prog + ')';
             if (status) status.textContent = line;
             return pack;
         }
@@ -2913,27 +2836,11 @@
             const city = record.city || state.city;
             const station = record.station;
             if (!stationAllZonesDone(region, city, station)) return null;
-            await loadStationReportPhotos(region, city, station, record.date || todayStamp());
-            renderStationReportUi();
-            if (!photosOf('stationReport').length) {
-                alert(
-                    '이 충전소 거점을 모두 완료했습니다.\n\n'
-                    + '마지막 단계 (충전소당 1장):\n'
-                    + '종이 점검결과서 작성·사인 → 한 부 전달\n'
-                    + '→ 「결과서 1장 촬영」으로 보관\n\n'
-                    + '찍은 뒤 「이 충전소 묶음 저장」을 누르세요.'
-                );
-                const card = document.getElementById('stationReportCard');
-                if (card) {
-                    try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
-                }
-                return null;
-            }
             if (!confirm(
-                '이 충전소 거점 + 점검결과서 사진까지 준비됐습니다.\n\n'
+                '이 충전소 거점을 모두 완료했습니다.\n\n'
                 + '충전소 전체 묶음을 폰에 저장할까요?\n'
                 + '· 일지 엑셀 1개\n'
-                + '· 사진 zip (거점 + 점검결과서)'
+                + '· 사진 zip (국소명/1거점/…)'
             )) return null;
             return exportStationPackNow({
                 region,
@@ -3225,9 +3132,10 @@
             const files = items.map((item, i) => dataUrlToFile(item.data, exportPhotoName(item, i)));
             const place = currentLocationFields();
             const zipName = `${state.station || '충전소'}_${place.zoneFolder || '거점'}_점검사진.zip`;
+            const stationFolder = folderSafe(state.station || '충전소');
             const zoneFolder = folderSafe(place.zoneFolder || '거점');
             const zipBytes = buildZip(items.map((item, i) => ({
-                name: zoneFolder + '/' + exportPhotoName(item, i),
+                name: stationFolder + '/' + zoneFolder + '/' + exportPhotoName(item, i),
                 bytes: dataUrlToBytes(item.data)
             })));
             downloadFileToPhone(new File([zipBytes], zipName, { type: 'application/zip' }));
@@ -4439,9 +4347,6 @@
                     ? '📦 이 충전소 묶음 저장 (전체 완료 · 엑셀+zip)'
                     : '📦 이 충전소 묶음 저장 (완료분 ' + prog + ')';
             }
-            loadStationReportPhotos(state.region, state.city, state.station).then(() => {
-                renderStationReportUi();
-            }).catch(() => renderStationReportUi());
             if (!keepSelection) return;
             const selectedId = state.selectedZone && state.selectedZone.id;
             const idx = zones.findIndex((z) => String(z.id) === String(selectedId));
@@ -4491,8 +4396,7 @@
                                 phoneSaveHint('station') + '\n'
                                 + '일지 엑셀: ' + pack.xlsxName + '\n'
                                 + '사진 zip: ' + pack.zipName + '\n'
-                                + '거점 ' + pack.items.length + '곳 · 결과서 '
-                                + photosOf('stationReport').length + '장'
+                                + '거점 ' + pack.items.length + '곳'
                             );
                         }
                     }).catch((err) => {
@@ -5134,62 +5038,15 @@
         }
 
         function renderStationReportUi() {
-            const thumbs = document.getElementById('stationReportThumbs');
-            const status = document.getElementById('stationReportStatus');
+            // 점검결과서 UI 제거 → 거점「기타사진」으로 대체
             const card = document.getElementById('stationReportCard');
-            const camBtn = document.getElementById('stationReportCamBtn');
-            const galBtn = document.getElementById('stationReportGalBtn');
-            if (!thumbs) return;
-            if (card) card.style.display = state.station ? '' : 'none';
-            const allDone = !!(state.station && stationAllZonesDone(state.region, state.city, state.station));
-            const shots = photosOf('stationReport').slice(0, 1);
-            if (Array.isArray(state.stationReportPhotos) && state.stationReportPhotos.length > 1) {
-                state.stationReportPhotos = shots.slice();
-                saveStationReportPhotos().catch(() => {});
-            }
-            thumbs.innerHTML = shots.map((item, i) => {
-                const src = item.thumb || item.data;
-                const preview = src
-                    ? `<img src="${src}" alt="점검결과서" onclick="openLightbox('stationReport', ${i})">`
-                    : `<div class="remote-ph">결과서</div>`;
-                return `<div class="thumb">${preview}<button type="button" class="thumb-del" onclick="deletePhoto('stationReport', ${i})">×</button><div class="thumb-status">보관 1장</div></div>`;
-            }).join('') || '<div style="color:#666;font-size:12px;">아직 없음 · 충전소 마지막에 사인본 1장</div>';
-            if (camBtn) {
-                camBtn.disabled = !allDone;
-                camBtn.textContent = shots.length ? '📷 결과서 다시 찍기 (1장 교체)' : '📷 결과서 1장 촬영';
-                camBtn.style.opacity = allDone ? '1' : '0.45';
-            }
-            if (galBtn) {
-                galBtn.disabled = !allDone;
-                galBtn.style.opacity = allDone ? '1' : '0.45';
-            }
-            if (status) {
-                if (!allDone) {
-                    status.textContent = '거점을 모두 끝낸 뒤에 활성화됩니다 · 충전소당 마지막 1장';
-                    status.style.color = '#94a3b8';
-                } else if (shots.length) {
-                    status.textContent = '결과서 1장 보관됨 · 이제 충전소 묶음 저장 가능';
-                    status.style.color = '#86efac';
-                } else {
-                    status.textContent = '마지막 단계: 사인본 1장 촬영 (한 부 전달 · 한 부 사진)';
-                    status.style.color = '#fdba74';
-                }
-            }
+            if (card) card.style.display = 'none';
         }
 
         function takeStationReportPhoto(source) {
-            if (!state.station) {
-                alert('충전소를 먼저 고르세요.');
-                return;
-            }
-            if (!stationAllZonesDone(state.region, state.city, state.station)) {
-                alert('거점을 모두 완료한 뒤, 맨 마지막에 결과서 1장만 찍으세요.\n(거점마다 찍는 것이 아닙니다)');
-                return;
-            }
-            if (photosOf('stationReport').length) {
-                if (!confirm('이미 결과서 1장이 있습니다.\n다시 찍으면 이전 사진을 교체합니다.')) return;
-            }
-            takePhoto('stationReport', source);
+            // 구 결과서 버튼 호환: 기타사진으로 안내
+            alert('점검결과서 촬영은 없앴습니다.\n거점 점검의 「기타사진」에 넣어 주세요.');
+            if (source) takePhoto('issue', source);
         }
 
         function allPhotos() {
@@ -5307,15 +5164,20 @@
             return photoId === 'voltage' || photoId === 'resistance' || photoId === 'insulation';
         }
 
+        function wantSquarePhoto(photoId) {
+            // 전경만 자유 비율, 나머지(충전기·분전반·접지·전압·절연·기타)는 1:1
+            return !!(photoId && photoId !== 'overview' && !isStationReportId(photoId));
+        }
+
         function cameraHintFor(photoId) {
-            if (photoId === 'stationReport') return '점검결과서 전체 + 사인이 보이게 · 한 부는 현장 전달';
-            if (photoId === 'overview') return '충전소·거점 전경이 나오게';
-            if (photoId === 'charger') return '충전기가 잘 보이게';
-            if (photoId === 'panel') return '분전반 + MCCB·계량기가 같이 보이게(확인용). 숫자는 직접 입력';
-            if (photoId === 'resistance') return '가까이 대고 접지저항 숫자가 크게 보이게';
-            if (photoId === 'voltage') return '가까이 대고 전압 숫자가 크게 보이게. 보이는 그대로 저장';
-            if (photoId === 'insulation') return '가까이 대고 절연 숫자가 크게 보이게';
-            return '보이는 화면 전체가 저장됩니다';
+            if (photoId === 'overview') return '전경 · 가로·세로 자유';
+            if (photoId === 'charger') return '1:1 · 충전기가 잘 보이게';
+            if (photoId === 'panel') return '1:1 · 분전반 + MCCB·계량기 확인용. 숫자는 직접 입력';
+            if (photoId === 'resistance') return '1:1 · 가까이 대고 접지 숫자가 크게';
+            if (photoId === 'voltage') return '1:1 · 가까이 대고 전압 숫자가 크게';
+            if (photoId === 'insulation') return '1:1 · 가까이 대고 절연 숫자가 크게';
+            if (photoId === 'issue') return '1:1 · 이상·추가 장면(기타사진)';
+            return '1:1로 저장됩니다';
         }
 
         function showCameraWarn(msg) {
@@ -5364,7 +5226,10 @@
         }
 
         function memoWithoutTemp(memo) {
-            return String(memo || '').split('\n').filter((line) => !/^\s*기온\s*=/.test(line)).join('\n').trim();
+            return String(memo || '').split('\n')
+                .map((line) => String(line || '').trim())
+                .filter((line) => line && !/^\s*기온\s*=/.test(line) && line.indexOf('측정:') !== 0)
+                .join('\n').trim();
         }
 
         function readMeterFields() {
@@ -6477,13 +6342,12 @@
                     : '분전반 사진을 보고 MCCB·계량기·접지저항을 직접 적으세요. 사진 자동인식은 하지 않습니다.';
                 const autoCard = `<div class="review-block">
                     <h4>일지 엑셀에 들어가는 항목</h4>
-                    <div class="review-guide">국소명 · 거점 · 충전기 수 · 충전기 번호. 비고는 아래 입력칸이 일지 비고란으로 갑니다.</div>
+                    <div class="review-guide">국소명 · 거점 · 충전기 수 · 충전기 번호. 비고는 아래 입력칸만 들어가며, 지우거나 고쳐 쓸 수 있습니다.</div>
                     <div style="font-size:14px;line-height:1.7;">
                         국소명 ${htmlEscape(state.station || '')}<br>
                         거점 ${htmlEscape(place.zone || '')}<br>
                         충전기수 ${count}대<br>
-                        충전기번호 ${htmlEscape(numbers)}<br>
-                        비고 ${htmlEscape(memoNow || zone.name || '')}
+                        충전기번호 ${htmlEscape(numbers)}
                     </div>
                 </div>`;
                 const panelCard = `<div class="review-block">
@@ -6493,16 +6357,11 @@
                         : (place.zone + ' · 충전기 ' + count + '대. MCCB·계량기가 보이게 찍은 사진입니다. 숫자는 직접 입력하세요.'))}</div>
                     <div class="review-thumbs">${thumbsOf('panel')}</div>
                     <div class="meter-grid" style="margin-top:8px;">
-                        ${fieldInput('logMccb', '차단기(MCCB) 용량', '50A / 75A / 125A', 'form-group meter-mccb-field')}
-                        <div class="form-group meter-mccb-field" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px;">
-                            <button type="button" class="btn btn-secondary btn-small" data-mccb="50A">50A</button>
-                            <button type="button" class="btn btn-secondary btn-small" data-mccb="75A">75A</button>
-                            <button type="button" class="btn btn-secondary btn-small" data-mccb="125A">125A</button>
-                        </div>
-                        ${fieldInput('meterGround', '접지저항', '저항 사진의 숫자', 'form-group meter-ground-field')}
+                        ${fieldInput('logMccb', '차단기(MCCB) 용량', '예: 50A / 75A / 125A', 'form-group meter-mccb-field')}
+                        ${fieldInput('meterGround', '접지', '저항 사진의 숫자', 'form-group meter-ground-field')}
                         ${fieldInput('logChargerNo', '충전기', '1~4', 'form-group charger-no-field')}
                         ${fieldInput('logMeterNo', '계량기 번호 (숫자만 OK)', '354502616602209', 'form-group meter-no-field')}
-                        ${fieldInput('memoInput', '비고 (일지 비고란)', '사진촬영불가, 이상내용 등', 'form-group meter-mccb-field')}
+                        ${fieldInput('memoInput', '비고 (일지 비고란 · 수정·삭제 가능)', '사진촬영불가, 이상내용 등', 'form-group meter-mccb-field')}
                     </div>
                     ${state.photoExempt ? '' : '<button type="button" class="btn btn-secondary btn-small" data-shot="panel" style="margin-top:8px;">분전반 다시 찍기</button>'}
                 </div>`;
@@ -6521,30 +6380,36 @@
 
         function layoutSquareGuide() {
             const cam = document.getElementById('liveCamera');
-            if (cam) cam.classList.remove('show-square');
+            const square = document.getElementById('liveCameraSquare');
+            const video = document.getElementById('liveCameraVideo');
+            if (!cam || !square) return;
+            const on = wantSquarePhoto(currentPhotoId);
+            cameraSquare = on;
+            cam.classList.toggle('show-square', on);
+            if (!on) return;
+            const stage = document.getElementById('liveCameraGesture') || video;
+            const rect = stage ? stage.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
+            const side = Math.max(80, Math.min(rect.width, rect.height) * 0.92);
+            square.style.width = side + 'px';
+            square.style.height = side + 'px';
         }
 
         function updateLiveCameraHud() {
             const type = photoTypeById(currentPhotoId);
             const short = type ? String(type.label).replace(/^\d+\.\s*/, '') : '촬영';
-            const reportMode = isStationReportId(currentPhotoId);
             const idx = Math.max(0, photoTypes.findIndex((p) => p.id === currentPhotoId));
             document.getElementById('liveCameraTitle').textContent = short;
-            document.getElementById('liveCameraCount').textContent = reportMode
-                ? ((type ? photosOf(type.id).length : 0) + '장 · 결과서 사인본')
-                : ((type ? photosOf(type.id).length : 0) + '장 · ' + (idx + 1) + '/' + photoTypes.length + ' 눌러서 항목');
+            document.getElementById('liveCameraCount').textContent =
+                ((type ? photosOf(type.id).length : 0) + '장 · ' + (idx + 1) + '/' + photoTypes.length
+                    + (wantSquarePhoto(currentPhotoId) ? ' · 1:1' : ' · 전경'));
             document.getElementById('liveCameraHint').textContent = cameraHintFor(currentPhotoId);
             const box = document.getElementById('liveCameraTypes');
-            if (reportMode) {
-                box.innerHTML = `<button type="button" class="on" data-id="stationReport">결과서${photosOf('stationReport').length ? ' ' + photosOf('stationReport').length : ''}</button>`;
-            } else {
-                box.innerHTML = photoTypes.map((p) => {
-                    const n = photosOf(p.id).length;
-                    const on = p.id === currentPhotoId ? 'on' : '';
-                    const name = String(p.label).replace(/^\d+\.\s*/, '');
-                    return `<button type="button" class="${on}" data-id="${p.id}">${name}${n ? ' ' + n : ''}</button>`;
-                }).join('');
-            }
+            box.innerHTML = photoTypes.map((p) => {
+                const n = photosOf(p.id).length;
+                const on = p.id === currentPhotoId ? 'on' : '';
+                const name = String(p.label).replace(/^\d+\.\s*/, '');
+                return `<button type="button" class="${on}" data-id="${p.id}">${name}${n ? ' ' + n : ''}</button>`;
+            }).join('');
             refreshTorchButton();
             refreshZoomButtons();
             renderLiveCameraFilm();
@@ -6557,7 +6422,7 @@
             const next = photoTypes[i + dir];
             if (!next) return;
             currentPhotoId = next.id;
-            cameraSquare = false;
+            cameraSquare = wantSquarePhoto(currentPhotoId);
             const sheet = document.getElementById('liveCameraSheet');
             if (sheet) sheet.classList.add('hidden');
             updateLiveCameraHud();
@@ -6761,6 +6626,15 @@
             const exposure = caps.exposureMode || [];
             if (focus.indexOf('continuous') >= 0) advanced.push({ focusMode: 'continuous' });
             if (exposure.indexOf('continuous') >= 0) advanced.push({ exposureMode: 'continuous' });
+            if (caps.imageStabilization) {
+                try {
+                    if (Array.isArray(caps.imageStabilization) && caps.imageStabilization.indexOf('on') >= 0) {
+                        advanced.push({ imageStabilization: 'on' });
+                    } else if (caps.imageStabilization === true) {
+                        advanced.push({ imageStabilization: true });
+                    }
+                } catch (err) {}
+            }
             if (!advanced.length) return;
             try { await track.applyConstraints({ advanced }); } catch (err) {}
         }
@@ -6774,8 +6648,11 @@
                     await track.applyConstraints({ advanced: [{ focusMode: 'single-shot' }] });
                 } else if (modes.indexOf('continuous') >= 0) {
                     await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
-                } else return;
-                await waitMs(220);
+                } else {
+                    await waitMs(120);
+                    return;
+                }
+                await waitMs(380);
             } catch (err) {}
         }
 
@@ -6890,19 +6767,25 @@
         }
 
         async function captureStillBlob(video) {
+            await focusBeforeShot();
             const track = cameraTrack();
             const range = cameraZoomRange();
+            const square = wantSquarePhoto(currentPhotoId);
             if (track && typeof ImageCapture === 'function') {
                 try {
-                    const blob = await takePhotoBlob(track);
+                    let blob = await takePhotoBlob(track);
                     if (blob && blob.size) {
-                        if (!range.hardware && cameraZoom > 1.05) return cropBlobCenter(blob, cameraZoom);
+                        if (!range.hardware && cameraZoom > 1.05) blob = await cropBlobCenter(blob, cameraZoom);
+                        if (square) {
+                            const dataUrl = await readFile(new File([blob], 'shot.jpg', { type: blob.type || 'image/jpeg' }));
+                            const squared = await cropCenterSquare(dataUrl);
+                            blob = await (await fetch(squared)).blob();
+                        }
                         return blob;
                     }
                 } catch (err) {}
             }
-            await focusBeforeShot();
-            const canvas = captureCanvasFromVideo(video);
+            const canvas = captureCanvasFromVideo(video, square);
             return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
         }
 
@@ -6930,15 +6813,22 @@
             }
         }
 
-        function captureCanvasFromVideo(video) {
+        function captureCanvasFromVideo(video, square) {
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
             const range = cameraZoomRange();
             const scale = range.hardware ? 1 : Math.max(1, cameraZoom);
-            const sw = video.videoWidth / scale;
-            const sh = video.videoHeight / scale;
-            const sx = (video.videoWidth - sw) / 2;
-            const sy = (video.videoHeight - sh) / 2;
+            let sw = video.videoWidth / scale;
+            let sh = video.videoHeight / scale;
+            let sx = (video.videoWidth - sw) / 2;
+            let sy = (video.videoHeight - sh) / 2;
+            if (square) {
+                const side = Math.min(sw, sh);
+                sx += (sw - side) / 2;
+                sy += (sh - side) / 2;
+                sw = side;
+                sh = side;
+            }
             canvas.width = Math.max(1, Math.round(sw));
             canvas.height = Math.max(1, Math.round(sh));
             ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
@@ -6978,7 +6868,7 @@
         function startLiveCamera(photoId) {
             stopNativeBurst();
             currentPhotoId = photoId;
-            cameraSquare = false;
+            cameraSquare = wantSquarePhoto(photoId);
             if (cameraStream && liveCameraOpen() && !cameraPreviewDead()) {
                 updateLiveCameraHud();
                 return Promise.resolve();
@@ -7063,7 +6953,7 @@
                 const blob = await captureStillBlob(video);
                 if (blob && blob.size) {
                     const file = new File([blob], 'shot.jpg', { type: blob.type || 'image/jpeg' });
-                    const added = await addFiles([file], false);
+                    const added = await addFiles([file], wantSquarePhoto(currentPhotoId));
                     if (added > 0) {
                         const thumb = document.getElementById('liveCameraThumb');
                         if (thumb.src && thumb.src.startsWith('blob:')) URL.revokeObjectURL(thumb.src);
@@ -7191,8 +7081,7 @@
             const photoId = currentPhotoId;
             const type = photoTypeById(photoId);
             if (!photoId || !type || !fileList || !fileList.length) return 0;
-            if (square === undefined) square = cameraSquare;
-            const report = isStationReportId(photoId);
+            if (square === undefined) square = wantSquarePhoto(photoId);
             const meter = ['voltage', 'resistance', 'insulation'].includes(photoId);
             const panel = photoId === 'panel';
             let added = 0;
@@ -7202,11 +7091,11 @@
                 if (square) dataUrl = await cropCenterSquare(dataUrl);
                 const full = await compressImage(
                     dataUrl,
-                    report ? 1600 : (panel ? 1400 : (meter ? 1400 : 1280)),
-                    report ? 0.78 : (panel ? 0.72 : (meter ? 0.72 : 0.68))
+                    panel || meter ? 1600 : 1400,
+                    panel || meter ? 0.82 : 0.78
                 );
-                const thumb = await compressImage(full, 720, 0.6);
-                const blurry = meter && (await blurScore(full)) < 55;
+                const thumb = await compressImage(full, 720, 0.62);
+                const blurry = meter && (await blurScore(full)) < 60;
                 const item = {
                     thumb,
                     data: full,
@@ -7215,32 +7104,20 @@
                     failed: false,
                     blurry,
                     label: type.label,
-                    filename: report ? shortPhotoFileName(STATION_REPORT_TYPE, 1) : nextPhotoFilename(type),
+                    filename: nextPhotoFilename(type),
                     location: currentLocationFields()
                 };
-                if (report) {
-                    // 충전소당 1장만 유지 (다시 찍으면 교체)
-                    state.stationReportPhotos = [item];
-                } else {
-                    photosOf(photoId).push(item);
-                }
+                photosOf(photoId).push(item);
                 added += 1;
-                if (report) {
-                    renderStationReportUi();
-                    await saveStationReportPhotos();
-                    showCameraWarn('결과서 1장 보관됨 · 한 부는 현장 전달');
-                    stopLiveCamera();
-                } else {
-                    renderChecklist();
-                    if (blurry) showCameraWarn('숫자가 흐릴 수 있습니다. 다시 찍어 주세요.');
-                    else if (panel) showCameraWarn('폰에 저장됨 · MCCB·계량기는 직접 입력');
-                    else showCameraWarn('폰에 저장됨(인터넷 불필요) · 거점 완료 시 zip');
-                    await persistWorkingNow();
-                }
+                renderChecklist();
+                if (blurry) showCameraWarn('숫자가 흐릴 수 있습니다. 다시 찍어 주세요.');
+                else if (panel) showCameraWarn('1:1 저장 · MCCB·계량기는 직접 입력');
+                else if (square) showCameraWarn('1:1 저장됨 · 거점 완료 시 zip');
+                else showCameraWarn('전경 저장됨 · 거점 완료 시 zip');
+                await persistWorkingNow();
             }
             if (navigator.vibrate) navigator.vibrate(50);
-            if (report) await saveStationReportPhotos();
-            else await persistWorkingNow();
+            await persistWorkingNow();
             return added;
         }
 
@@ -7349,7 +7226,7 @@
             const btn = e.target.closest('button[data-id]');
             if (!btn) return;
             currentPhotoId = btn.getAttribute('data-id');
-            cameraSquare = false;
+            cameraSquare = wantSquarePhoto(currentPhotoId);
             document.getElementById('liveCameraSheet').classList.add('hidden');
             updateLiveCameraHud();
         });
@@ -7366,7 +7243,7 @@
                 stopNativeBurst();
                 return;
             }
-            await addFiles(list, false);
+            await addFiles(list, wantSquarePhoto(currentPhotoId));
             // 폰카메라는 OS 확인 화면을 없앨 수 없어, 확인 후 바로 다시 열어 연속 촬영처럼 만듦.
             if (nativeBurst) {
                 showCameraWarn('저장됨 · 다음 촬영 여는 중… (끝내려면 취소/뒤로)');
@@ -7392,7 +7269,7 @@
         document.getElementById('galleryInput').addEventListener('change', async (e) => {
             const list = Array.from(e.target.files || []);
             e.target.value = '';
-            await addFiles(list, false);
+            await addFiles(list, wantSquarePhoto(currentPhotoId));
         });
 
         function deletePhoto(photoId, index) {
@@ -7995,7 +7872,7 @@
                     alert(
                         phoneSaveHint('station') + '\n'
                         + '③ 일지 엑셀: ' + stationPack.xlsxName + '\n'
-                        + '④ 사진 zip (거점+결과서): ' + stationPack.zipName
+                        + '④ 사진 zip (국소명/거점): ' + stationPack.zipName
                     );
                 }
             } catch (err) {
@@ -8337,14 +8214,12 @@
         }
 
         function remarkForLog(place, memo, kind) {
-            const user = String(memo || '').split('\n').map((line) => line.trim())
-                .filter((line) => line && line.indexOf('측정:') !== 0 && !/^기온\s*=/.test(line))
-                .join(' ');
-            const bits = [];
-            if (kind === '증설') bits.push('증설');
-            if (place) bits.push(place);
-            if (user) bits.push(user);
-            return bits.join(' · ');
+            // 비고란에는 사용자가 적은 내용만. 거점명·장소명은 고정으로 붙이지 않음.
+            const user = memoWithoutTemp(memo).replace(/\s*\n\s*/g, ' ').trim();
+            if (kind === '증설' && user.indexOf('증설') < 0) {
+                return user ? ('증설 · ' + user) : '증설';
+            }
+            return user;
         }
 
         function rowsForDailyLog(date) {
@@ -9277,7 +9152,7 @@
                     }
                 };
                 const photoPaths = zonePhotoFiles(packItem).map((p) => p.path).join('|');
-                add(photoPaths.indexOf('사진/') >= 0 && photoPaths.indexOf('거점') >= 0, '보고 사진 경로(시군/충전소/거점)');
+                add(photoPaths.indexOf('거점') >= 0 && photoPaths.indexOf('/') >= 0, '보고 사진 경로(국소명/거점)');
                 const bundle = await buildDailyBundle({ date: date, items: [packItem] });
                 const names = (bundle.entries || []).map((e) => e.name);
                 add(names.some((n) => n === '점검일지.xlsx'), '오늘 묶음에 점검일지.xlsx');
@@ -9671,7 +9546,8 @@
         }
 
         function zoneDir(record) {
-            return ['사진', folderSafe(record.city), folderSafe(record.station), folderSafe(folderForLabel(record))].join('/');
+            // 국소명 / 1거점 / 접지1.jpg
+            return [folderSafe(record.station || '충전소'), folderSafe(folderForLabel(record))].join('/');
         }
 
         function htmlEscape(text) {
@@ -9800,63 +9676,16 @@
             const stamp = pack.date || todayStamp();
             const items = pack.items || [];
             await hydrateDrivePhotos(items);
-            const readme = '1. 점검일지.jpg 가 손으로 쓰던 일지 양식입니다. 보고할 때 이 사진을 같이 첨부하세요.\n2. 점검목록.html 을 브라우저로 여세요.\n3. 원본 사진은 사진 / 시군 / 충전소 / 거점 폴더에 있습니다.\n4. 점검결과서(사인본) 사진은 사진 / 시군 / 충전소 / 점검결과서 폴더에 있습니다.\n5. 이 파일은 그날 완료한 거점만 들어 있습니다.\n';
-            const formBlob = await dailyLogFormBlob(stamp, (items || []).map((it) => {
-                const record = it.record || {};
-                return {
-                    station: record.station || '',
-                    zoneIndex: record.zoneIndex || '',
-                    chargers: record.chargers || '',
-                    chargerNo: record.chargerNo || '',
-                    mccb: record.mccb || '',
-                    ground: record.ground || '',
-                    meterNo: record.meterNo || '',
-                    place: record.zoneName || ''
-                };
-            }));
-            const formBytes = formBlob ? new Uint8Array(await formBlob.arrayBuffer()) : null;
-            const xlsxRows = (items || []).map((it) => {
-                const record = it.record || {};
-                return {
-                    station: record.station || '',
-                    zoneIndex: record.zoneIndex || '',
-                    chargers: record.chargers || '',
-                    chargerNo: record.chargerNo || '',
-                    mccb: record.mccb || '',
-                    ground: record.ground || '',
-                    meterNo: record.meterNo || '',
-                    place: record.zoneName || ''
-                };
-            });
+            const xlsxRows = (items || []).map((it) => recordToLogRow(it.record || {}));
+            // 사진 + 일지 엑셀만 (HTML/CSV/결과서 등 불필요 파일 제외)
             const entries = [
-                { name: '먼저읽기.txt', bytes: utf8Bytes(readme) },
-                { name: '점검목록.html', bytes: utf8Bytes(dailyHtml(stamp, items)) },
-                { name: '점검기록.csv', bytes: utf8Bytes(dailyCsv(items)) },
                 { name: '점검일지.xlsx', bytes: dailyLogXlsxBytes(stamp, xlsxRows) }
             ];
-            if (formBytes && formBytes.length) entries.unshift({ name: '점검일지.jpg', bytes: formBytes });
             items.forEach((it) => {
                 zonePhotoFiles(it).forEach((p) => {
                     entries.push({ name: p.path, bytes: dataUrlToBytes(p.data) });
                 });
             });
-            const reportKeys = new Set();
-            for (const it of items) {
-                const r = it && it.record;
-                if (!r || !r.station) continue;
-                const key = [r.region || '', r.city || '', r.station].join('|');
-                if (reportKeys.has(key)) continue;
-                reportKeys.add(key);
-                const reports = await getStationReportPhotos(r.region || '', r.city || '', r.station, stamp);
-                (reports || []).forEach((item, i) => {
-                    if (!item || !item.data || !String(item.data).startsWith('data:')) return;
-                    const name = item.filename && /결과서\d+\.jpe?g$/i.test(item.filename)
-                    ? item.filename
-                    : shortPhotoFileName(STATION_REPORT_TYPE, i + 1);
-                    const path = ['사진', folderSafe(r.city), folderSafe(r.station), '점검결과서', name].join('/');
-                    entries.push({ name: path, bytes: dataUrlToBytes(item.data) });
-                });
-            }
             const zipName = '대전팀_점검_' + stamp + '.zip';
             const zipFile = new File([buildZip(entries)], zipName, { type: 'application/zip' });
             return { stamp, items, entries, zipFile, zipName };
