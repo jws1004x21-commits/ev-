@@ -8,9 +8,8 @@
  * 4. 배포 → 배포 관리 → 연필(수정) → 버전: 새 버전 → 배포
  * 5. 권한: 시트만 쓰면 드라이브 폴더 권한은 사실상 불필요(사진은 폰 zip)
  *
- * v18: 「통합일지」열 = 실사용 일지 기준
- *      점검일,권역,시군구,국소명,거점,거점위치,충전기수,충전기번호,MCCB용량,접지저항,계량기번호,비고
- *      (기온·사진폴더 등은 PC 양식에만 있고 폰/시트 실사용 안 함 → 제외)
+ * v18: 「통합일지」= 종이 점검일지 양식과 동일
+ *      점검일,국소명,거점,충전기수,충전기번호,MCCB용량,접지저항,계량기번호,비고
  */
 
 var ROOT_FOLDER_NAME = '전기차충전소점검_대전팀';
@@ -25,7 +24,7 @@ function setupDrive() {
 function doGet(e) {
   var action = e && e.parameter && e.parameter.action;
   var p = e.parameter || {};
-  var payload = { ok: true, version: 'v18', message: '충전소 점검 서버 정상 · 통합일지=점검일지_통합 형식' };
+  var payload = { ok: true, version: 'v18', message: '충전소 점검 서버 정상 · 통합일지=종이점검일지 양식' };
   if (action === 'progress') {
     payload.progress = loadProgress_();
     payload.locks = loadLocks_();
@@ -201,8 +200,8 @@ function doPost(e) {
 }
 
 function unifiedLogHeader_() {
-  // 폰에서 실제로 올리는 측정·위치 열만 (기온/사진폴더 등 미사용 열 제외)
-  return ['점검일', '권역', '시군구', '국소명', '거점', '거점위치', '충전기수', '충전기번호', 'MCCB용량', '접지저항', '계량기번호', '비고'];
+  // 종이 점검일지 사진 양식과 동일 (+점검일은 여러 날 쌓기용)
+  return ['점검일', '국소명', '거점', '충전기수', '충전기번호', 'MCCB용량', '접지저항', '계량기번호', '비고'];
 }
 
 function unifiedLogSheet_() {
@@ -288,7 +287,7 @@ function unifiedPhotoStatus_(data) {
 }
 
 function findUnifiedLogRow_(sheet, data) {
-  // 점검일(0) + 국소명(3) + 거점(4)
+  // 점검일(0) + 국소명(1) + 거점(2)
   var date = String((data && data.date) || '').substring(0, 10);
   var station = String((data && data.station) || '');
   var zone = formatLogZone_(data);
@@ -297,28 +296,34 @@ function findUnifiedLogRow_(sheet, data) {
   var wantZone = normalizeZoneKey_(zone);
   for (var i = 1; i < values.length; i++) {
     if (String(values[i][0] || '').substring(0, 10) !== date) continue;
-    if (String(values[i][3] || '') !== station) continue;
-    var cell = String(values[i][4] || '');
+    if (String(values[i][1] || '') !== station) continue;
+    var cell = String(values[i][2] || '');
     if (cell === zone || normalizeZoneKey_(cell) === wantZone) return i + 1;
   }
   return 0;
+}
+
+function paperRemark_(data) {
+  // 종이 일지 비고란 = 주로 거점 위치, 있으면 사용자 비고 추가
+  var place = formatLogPlace_(data);
+  var note = unifiedRemark_(data);
+  if (place && note && note.indexOf(place) >= 0) return note;
+  if (place && note) return place + ' · ' + note;
+  return place || note || '';
 }
 
 function writeUnifiedLogRow_(data) {
   var sheet = unifiedLogSheet_();
   var row = [
     String((data && data.date) || '').substring(0, 10),
-    data.region || '',
-    data.city || '',
     data.station || '',
     formatLogZone_(data),
-    formatLogPlace_(data),
     data.chargers || '',
     data.chargerNo || '',
     data.mccb || '',
     data.ground || '',
     data.meterNo || '',
-    unifiedRemark_(data)
+    paperRemark_(data)
   ];
   var existing = findUnifiedLogRow_(sheet, data);
   if (existing) {
