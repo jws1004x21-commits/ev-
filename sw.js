@@ -1,5 +1,5 @@
-// v5.09: sheet-only sync to unified log on today's send
-const SW_VER = '5.09';
+// v5.10: backfill phone history (incl. yesterday) to unified sheet
+const SW_VER = '5.10';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',

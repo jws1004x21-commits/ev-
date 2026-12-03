@@ -1747,6 +1747,7 @@
                         <button class="btn btn-secondary" onclick="testGoogleLink()">구글 시트 연결 테스트</button>
                         <button class="btn btn-secondary" onclick="retryPendingUploads()">대기 시트 재전송</button>
                         <button class="btn btn-secondary" onclick="syncTodayToSheetNow()">오늘분 통합시트만 전송</button>
+                        <button class="btn btn-secondary" onclick="syncPhoneHistoryToSheetNow()">폰 기록 전부→통합시트 (어제·이전 포함)</button>
                         <button class="btn btn-secondary" style="margin-top:8px;" onclick="runHomeSelfCheck()">🧪 앱 자동 점검</button>
                         <div class="upload-status" id="googleTestStatus"></div>
                         <div id="autoTestResults" style="margin-top:12px;font-size:13px;"></div>
@@ -1940,9 +1941,9 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="seed_prior_completed.js?v=5.09"></script>
+    <script src="seed_prior_completed.js?v=5.10"></script>
     <script>
-        const APP_VERSION = '5.09';
+        const APP_VERSION = '5.10';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -9793,23 +9794,20 @@
             return false;
         }
 
-        async function syncTodayRowsToSheet(quiet) {
-            const pack = await loadTodayPack();
-            if (!pack || !(pack.items || []).length) {
-                if (!quiet) alert('오늘 이 폰에서 완료한 거점이 없습니다.');
+        async function syncRecordsToSheet(records, quiet) {
+            const list = (records || []).filter((r) => r && r.station);
+            if (!list.length) {
+                if (!quiet) alert('이 폰에 보낼 완료 기록이 없습니다.');
                 return { ok: 0, fail: 0, total: 0 };
             }
             let ok = 0;
             let fail = 0;
             const status = document.getElementById('googleTestStatus') || document.getElementById('uploadStatus');
-            for (let i = 0; i < pack.items.length; i++) {
-                const record = (pack.items[i] && pack.items[i].record) || {};
-                if (!record.station) {
-                    fail += 1;
-                    continue;
-                }
+            for (let i = 0; i < list.length; i++) {
+                const record = list[i];
                 if (status) {
-                    status.textContent = '통합일지 전송 ' + (i + 1) + '/' + pack.items.length + ' · ' + (record.station || '');
+                    status.textContent = '통합일지 전송 ' + (i + 1) + '/' + list.length
+                        + ' · ' + (record.date || '') + ' ' + (record.station || '');
                 }
                 const loc = {
                     zone: zoneLabel(record),
@@ -9818,10 +9816,10 @@
                 };
                 let sheetOk = false;
                 try {
-                    sheetOk = await saveSheetViaJsonp(record, loc, false);
+                    sheetOk = await saveSheetViaJsonp(record, loc, !!record.originalDate);
                     if (!sheetOk) {
-                        try { await postSheetRecord(record, loc, false); } catch (err) {}
-                        sheetOk = await saveSheetViaJsonp(record, loc, false);
+                        try { await postSheetRecord(record, loc, !!record.originalDate); } catch (err) {}
+                        sheetOk = await saveSheetViaJsonp(record, loc, !!record.originalDate);
                     }
                 } catch (err) {
                     sheetOk = false;
@@ -9831,10 +9829,51 @@
             }
             if (status) {
                 status.textContent = fail
-                    ? ('통합일지 ' + ok + '건 성공 · ' + fail + '건 실패(대기 재전송)')
+                    ? ('통합일지 ' + ok + '건 성공 · ' + fail + '건 실패')
                     : ('통합일지 ' + ok + '건 반영 완료');
             }
-            return { ok: ok, fail: fail, total: pack.items.length };
+            return { ok: ok, fail: fail, total: list.length };
+        }
+
+        function collectPhoneSheetRecords() {
+            const byKey = new Map();
+            const add = (r) => {
+                if (!r || !r.station) return;
+                const key = [
+                    String(r.date || '').substring(0, 10),
+                    r.station,
+                    r.zoneId || '',
+                    r.zoneIndex || '',
+                    r.expansion ? '증설' : (r.added ? '추가' : 'base')
+                ].join('|');
+                const prev = byKey.get(key);
+                if (!prev) {
+                    byKey.set(key, r);
+                    return;
+                }
+                // 같은 거점이면 측정값이 더 채워진 쪽 유지
+                const score = (x) => [x.mccb, x.ground, x.meterNo, x.chargerNo, x.memo]
+                    .filter((v) => String(v || '').trim()).length;
+                if (score(r) >= score(prev)) byKey.set(key, r);
+            };
+            (state.allHistory || []).forEach(add);
+            (state.completedZones || []).forEach(add);
+            return Array.from(byKey.values()).sort((a, b) =>
+                String(a.date || '').localeCompare(String(b.date || ''))
+                || String(a.city || '').localeCompare(String(b.city || ''), 'ko')
+                || String(a.station || '').localeCompare(String(b.station || ''), 'ko')
+                || (Number(a.zoneIndex) || 0) - (Number(b.zoneIndex) || 0)
+            );
+        }
+
+        async function syncTodayRowsToSheet(quiet) {
+            const pack = await loadTodayPack();
+            const records = (pack && pack.items || []).map((it) => it.record).filter(Boolean);
+            if (!records.length) {
+                if (!quiet) alert('오늘 이 폰에서 완료한 거점이 없습니다.');
+                return { ok: 0, fail: 0, total: 0 };
+            }
+            return syncRecordsToSheet(records, quiet);
         }
 
         async function syncTodayToSheetNow() {
@@ -9848,7 +9887,30 @@
                 '오늘분 통합일지 전송\n'
                 + '성공 ' + r.ok + ' / 전체 ' + r.total
                 + (r.fail ? ('\n실패 ' + r.fail + ' · 설정에서 대기 시트 재전송') : '')
-                + '\n\n구글시트 「통합일지」탭을 확인하세요.\n(Apps Script v17+ 배포 필요)'
+                + '\n\n구글시트 「통합일지」탭을 확인하세요.'
+            );
+        }
+
+        async function syncPhoneHistoryToSheetNow() {
+            const records = collectPhoneSheetRecords();
+            if (!records.length) {
+                alert('이 폰에 완료 기록이 없습니다.\n(다른 폰에서 한 것은 그 폰에서 보내야 합니다)');
+                return;
+            }
+            if (!isGoogleSyncEnabled()) {
+                if (!confirm('시트 연동이 꺼져 있습니다.\n켜고 이 폰 기록(어제·이전 포함)을 통합일지에 보낼까요?')) return;
+                setGoogleSyncEnabled(true);
+            } else if (!confirm(
+                '이 폰 완료 기록 ' + records.length + '건을 통합일지에 올릴까요?\n'
+                + '(어제·이전 포함 · 같은 날짜·국소·거점은 덮어씀)\n'
+                + '다른 폰 기록은 그 폰에서 따로 보내야 합니다.'
+            )) return;
+            const r = await syncRecordsToSheet(records, false);
+            alert(
+                '폰 기록 → 통합일지\n'
+                + '성공 ' + r.ok + ' / 전체 ' + r.total
+                + (r.fail ? ('\n실패 ' + r.fail) : '')
+                + '\n\n구글시트 「통합일지」탭에서 어제·이전 줄이 생겼는지 확인하세요.'
             );
         }
 
