@@ -1,5 +1,5 @@
-// v5.13: Apps Script 버전 안내를 v19로 맞춤
-const SW_VER = '5.13';
+// v5.14: 로컬날짜·진행키·시트 v20 대응
+const SW_VER = '5.14';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',

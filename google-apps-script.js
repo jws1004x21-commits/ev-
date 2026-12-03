@@ -1,5 +1,5 @@
 /**
- * 충전소 점검앱 v19 — Google Apps Script
+ * 충전소 점검앱 v20 — Google Apps Script
  *
  * 사용법:
  * 1. 구글 시트 → 확장 프로그램 → Apps Script
@@ -8,10 +8,10 @@
  * 4. 배포 → 배포 관리 → 연필(수정) → 버전: 새 버전 → 배포
  * 5. 권한: 시트만 쓰면 드라이브 폴더 권한은 사실상 불필요(사진은 폰 zip)
  *
- * 현재 배포 버전: v19
- * - 일지 저장은 「통합일지」탭 하나만 사용 (시트1 중복 기록 중단)
- * - 열 = 종이 점검일지: 점검일,국소명,거점,충전기수,충전기번호,MCCB용량,접지저항,계량기번호,비고
- * - doGet/doPost ping·기본 응답 version: 'v19'
+ * 현재 배포 버전: v20
+ * - 일지 = 「통합일지」단일
+ * - 열 = 종이양식 9열 + 권역·시군구·점검자
+ * - 계량기번호는 텍스트(앞자리 0 유지)
  */
 
 var ROOT_FOLDER_NAME = '전기차충전소점검_대전팀';
@@ -26,7 +26,7 @@ function setupDrive() {
 function doGet(e) {
   var action = e && e.parameter && e.parameter.action;
   var p = e.parameter || {};
-  var payload = { ok: true, version: 'v19', message: '충전소 점검 서버 정상 · 일지=통합일지 단일' };
+  var payload = { ok: true, version: 'v20', message: '충전소 점검 서버 정상 · 일지=통합일지 · 계량기텍스트' };
   if (action === 'progress') {
     payload.progress = loadProgress_();
     payload.locks = loadLocks_();
@@ -89,27 +89,22 @@ function inspectionSheet_() {
 
 function loadProgress_() {
   var sheet = unifiedLogSheet_();
-  var values = sheet.getDataRange().getValues();
+  // DisplayValues: 계량기 앞자리 0 유지
+  var values = sheet.getDataRange().getDisplayValues();
   var out = [];
   for (var i = 1; i < values.length; i++) {
     var station = String(values[i][1] || '');
     if (!station || station === '국소명') continue;
     if (station.indexOf('테스트') >= 0) continue;
-    var rawDate = values[i][0];
-    var dateStr = '';
-    if (rawDate instanceof Date) {
-      dateStr = Utilities.formatDate(rawDate, Session.getScriptTimeZone(), 'yyyy-MM-dd');
-    } else {
-      dateStr = String(rawDate || '').substring(0, 10);
-    }
+    var dateStr = String(values[i][0] || '').substring(0, 10);
     out.push({
-      region: '',
-      city: '',
+      region: String(values[i][9] || ''),
+      city: String(values[i][10] || ''),
       station: station,
       zone: String(values[i][2] || ''),
-      inspector: '',
+      inspector: String(values[i][11] || ''),
       date: dateStr,
-      chargers: Number(values[i][3]) || 0,
+      chargers: Number(String(values[i][3] || '').replace(/,/g, '')) || 0,
       chargerNo: String(values[i][4] || ''),
       mccb: String(values[i][5] || ''),
       ground: String(values[i][6] || ''),
@@ -128,7 +123,7 @@ function doPost(e) {
     var action = data.action || 'complete';
 
     if (action === 'ping') {
-      return json_({ ok: true, version: 'v19' });
+      return json_({ ok: true, version: 'v20' });
     }
 
     if (action === 'photo') {
@@ -189,8 +184,12 @@ function doPost(e) {
 }
 
 function unifiedLogHeader_() {
-  // 종이 점검일지 사진 양식과 동일 (+점검일은 여러 날 쌓기용)
-  return ['점검일', '국소명', '거점', '충전기수', '충전기번호', 'MCCB용량', '접지저항', '계량기번호', '비고'];
+  // 종이 점검일지 9열 + 앱 진행용 권역·시군구·점검자
+  return [
+    '점검일', '국소명', '거점', '충전기수', '충전기번호',
+    'MCCB용량', '접지저항', '계량기번호', '비고',
+    '권역', '시군구', '점검자'
+  ];
 }
 
 function unifiedLogSheet_() {
@@ -200,15 +199,25 @@ function unifiedLogSheet_() {
     sh = ss.insertSheet('통합일지');
   }
   var header = unifiedLogHeader_();
+  var lastCol = Math.max(sh.getLastColumn(), header.length);
   if (sh.getLastRow() < 1) {
-    sh.appendRow(header);
+    sh.getRange(1, 1, 1, header.length).setValues([header]);
   } else {
-    var first = sh.getRange(1, 1, 1, header.length).getDisplayValues()[0];
-    if (String(first[0] || '') !== '점검일') {
-      // 예전 짧은 헤더(날짜…)면 1행을 새 형식으로 교체
+    var first = sh.getRange(1, 1, 1, lastCol).getDisplayValues()[0];
+    var need = false;
+    for (var i = 0; i < header.length; i++) {
+      if (String(first[i] || '') !== header[i]) {
+        need = true;
+        break;
+      }
+    }
+    if (need) {
       sh.getRange(1, 1, 1, header.length).setValues([header]);
     }
   }
+  // 계량기번호 열(8) 텍스트 서식
+  var lastRow = Math.max(sh.getLastRow(), 2);
+  sh.getRange(2, 8, lastRow, 8).setNumberFormat('@');
   return sh;
 }
 
@@ -276,20 +285,27 @@ function unifiedPhotoStatus_(data) {
 }
 
 function findUnifiedLogRow_(sheet, data) {
-  // 점검일(0) + 국소명(1) + 거점(2)
+  // 점검일(0)+국소명(1)+거점(2). 날짜 없으면 같은 국소·거점의 마지막 행.
   var date = String((data && data.date) || '').substring(0, 10);
   var station = String((data && data.station) || '');
   var zone = formatLogZone_(data);
-  if (!date || !station || !zone) return 0;
+  if (!station || !zone) return 0;
   var values = sheet.getDataRange().getDisplayValues();
   var wantZone = normalizeZoneKey_(zone);
+  var lastHit = 0;
   for (var i = 1; i < values.length; i++) {
-    if (String(values[i][0] || '').substring(0, 10) !== date) continue;
     if (String(values[i][1] || '') !== station) continue;
     var cell = String(values[i][2] || '');
-    if (cell === zone || normalizeZoneKey_(cell) === wantZone) return i + 1;
+    if (!(cell === zone || normalizeZoneKey_(cell) === wantZone || normalizeZoneKey_(formatLogZone_({ zone: cell })) === wantZone)) {
+      continue;
+    }
+    if (date) {
+      if (String(values[i][0] || '').substring(0, 10) === date) return i + 1;
+    } else {
+      lastHit = i + 1;
+    }
   }
-  return 0;
+  return lastHit;
 }
 
 function paperRemark_(data) {
@@ -303,6 +319,7 @@ function paperRemark_(data) {
 
 function writeUnifiedLogRow_(data) {
   var sheet = unifiedLogSheet_();
+  var meter = String((data && data.meterNo) != null ? data.meterNo : '');
   var row = [
     String((data && data.date) || '').substring(0, 10),
     data.station || '',
@@ -311,16 +328,25 @@ function writeUnifiedLogRow_(data) {
     data.chargerNo || '',
     data.mccb || '',
     data.ground || '',
-    data.meterNo || '',
-    paperRemark_(data)
+    meter,
+    paperRemark_(data),
+    data.region || '',
+    data.city || '',
+    data.inspector || ''
   ];
   var existing = findUnifiedLogRow_(sheet, data);
+  var r;
   if (existing) {
-    sheet.getRange(existing, 1, 1, row.length).setValues([row]);
-    return { ok: true, updated: true, sheet: '통합일지' };
+    r = existing;
+    sheet.getRange(r, 1, 1, row.length).setValues([row]);
+  } else {
+    sheet.appendRow(row);
+    r = sheet.getLastRow();
   }
-  sheet.appendRow(row);
-  return { ok: true, sheet: '통합일지' };
+  // 앞자리 0 유지: 텍스트 서식 후 문자열로 재기록
+  sheet.getRange(r, 8).setNumberFormat('@');
+  sheet.getRange(r, 8).setValue(meter);
+  return { ok: true, updated: !!existing, sheet: '통합일지' };
 }
 
 function writeInspectionRow_(data, opts) {
@@ -356,16 +382,18 @@ function normalizeZoneKey_(s) {
 }
 
 function findRow_(sheet, station, zone) {
+  // 통합일지(종이): 국소명=1, 거점=2
   station = String(station || '');
   zone = String(zone || '');
   if (!station || !zone) return 0;
-  var values = sheet.getDataRange().getValues();
-  var want = normalizeZoneKey_(zone);
+  var values = sheet.getDataRange().getDisplayValues();
+  var want = normalizeZoneKey_(formatLogZone_({ zoneFolder: zone, zone: zone }));
   for (var i = 1; i < values.length; i++) {
-    if (String(values[i][5]) !== station) continue;
-    var cell = String(values[i][6] || '');
-    if (cell === zone) return i + 1;
-    if (normalizeZoneKey_(cell) === want) return i + 1;
+    if (String(values[i][1] || '') !== station) continue;
+    var cell = String(values[i][2] || '');
+    if (cell === zone || normalizeZoneKey_(cell) === want || normalizeZoneKey_(formatLogZone_({ zone: cell })) === want) {
+      return i + 1;
+    }
   }
   return 0;
 }
@@ -402,30 +430,33 @@ function folderFileCount_(folder) {
 function loadRecord_(p) {
   var station = String(p.station || '');
   var zone = String(p.zone || '');
-  var sheet = inspectionSheet_();
-  var row = findRowFlexible_(sheet, p);
+  var sheet = unifiedLogSheet_();
+  var row = findUnifiedLogRow_(sheet, p);
+  if (!row) row = findRowFlexible_(sheet, p);
   if (!row) row = findRow_(sheet, station, zone);
   var rec = { found: false, station: station, zone: zone, photos: [] };
   if (row) {
-    var lastCol = Math.max(sheet.getLastColumn(), 14);
-    var values = sheet.getRange(row, 1, 1, lastCol).getDisplayValues()[0];
+    var values = sheet.getRange(row, 1, 1, 12).getDisplayValues()[0];
     rec.found = true;
-    rec.date = values[0];
-    rec.time = values[1];
-    rec.inspector = values[2];
-    rec.region = values[3];
-    rec.city = values[4];
-    rec.memo = values[10];
-    rec.address = values[11];
-    rec.photoCount = values[12];
-    rec.folderUrl = values[13];
-    rec.v220 = values[14] || '';
-    rec.v380 = values[15] || '';
-    rec.ground = values[16] || '';
-    rec.insul = values[17] || '';
-    rec.mccb = values[18] || '';
-    rec.meterNo = values[19] || '';
-    rec.chargerNo = values[20] || '';
+    rec.date = values[0] || '';
+    rec.station = values[1] || station;
+    rec.zone = values[2] || zone;
+    rec.chargers = values[3] || '';
+    rec.chargerNo = values[4] || '';
+    rec.mccb = values[5] || '';
+    rec.ground = values[6] || '';
+    rec.meterNo = values[7] || '';
+    rec.memo = values[8] || '';
+    rec.region = values[9] || p.region || '';
+    rec.city = values[10] || p.city || '';
+    rec.inspector = values[11] || '';
+    rec.time = '';
+    rec.address = '';
+    rec.photoCount = '';
+    rec.folderUrl = '폰zip보관';
+    rec.v220 = '';
+    rec.v380 = '';
+    rec.insul = '';
   }
   rec.photos = listPhotos_({
     region: rec.region || p.region,

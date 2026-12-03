@@ -1894,7 +1894,7 @@
                     <li><b>이 거점 완료 · 폰에 저장</b>을 누르면 끝입니다.</li>
                     <li>그때 <b>사진 zip + 일지 엑셀</b>이 이 폰에 생깁니다. <b>그게 원본</b>입니다.</li>
                     <li>폴더: <b>국소명 / 1거점 / 접지1.jpg</b> 형식 (HTML 등 불필요 파일 없음)</li>
-                    <li>인터넷·구글 동기화는 필요 없습니다.</li>
+                    <li>사진 원본은 폰 zip입니다. 설정에서 <b>시트 연동 ON</b>이면 측정값만 통합일지에 올라갑니다.</li>
                 </ul>
                 <div class="tip">보안상 사진 불가 장소만 「사진 촬영 불가」를 쓰세요. 이상·추가 장면은 <b>기타사진</b>에 넣으세요.</div>
             </div>
@@ -1904,8 +1904,9 @@
                 <ol>
                     <li>아래 메뉴 <b>내역</b> → <b>오늘 점검 보내기</b> 한 번 → 팀장에게</li>
                     <li>팀장: 받은 zip·엑셀만 모으면 오늘 전체</li>
+                    <li>남은 거·진행은 홈/동선의 <b>진행 새로고침 (시트 기준)</b>으로 맞춤</li>
                 </ol>
-                <div class="tip">동선은 가까운 곳 찾기용. 조 나누기·팀 동기화는 없습니다.</div>
+                <div class="tip">동선은 가까운 곳 찾기용. 시트 연동 ON이면 팀 완료분이 진행에 반영됩니다.</div>
             </div>
 
             <div class="manual-sec">
@@ -1945,9 +1946,9 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="seed_prior_completed.js?v=5.13"></script>
+    <script src="seed_prior_completed.js?v=5.14"></script>
     <script>
-        const APP_VERSION = '5.13';
+        const APP_VERSION = '5.14';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -2024,7 +2025,7 @@
                     + '· 드라이브(사진)는 안 씀\n'
                     + '· 측정값 글자만 「통합일지」시트에 저장\n'
                     + '· 사진 원본은 폰 zip·엑셀\n\n'
-                    + '※ Apps Script는 현재 v19(통합일지 단일) 배포본을 씁니다.'
+                    + '※ Apps Script는 현재 v20(통합일지·계량기텍스트) 배포본을 씁니다.'
                 )) return;
             } else {
                 if (!confirm('시트 연동을 끌까요?\n시트로 측정값을 보내지 않습니다.')) return;
@@ -3525,27 +3526,59 @@
             return 0;
         }
 
+        function sheetZoneKey(zoneOrRecord) {
+            if (zoneOrRecord && typeof zoneOrRecord === 'object') {
+                const h = zoneOrRecord;
+                if (h.expansion) return '증설';
+                if (h.added) return '추가';
+                const n = Number(h.zoneIndex) || 0;
+                if (n > 0) return n + '거점';
+                return progressZoneKey(zoneLabel(h));
+            }
+            return progressZoneKey(zoneOrRecord);
+        }
+
+        function progressZoneKey(label) {
+            const raw = String(label || '').trim();
+            if (!raw) return '';
+            const parsed = parseSheetZone(raw);
+            if (parsed.kind === '추가') return '추가';
+            if (parsed.kind === '증설') return '증설';
+            if (parsed.zoneIndex) {
+                // 1-1거점 같은 표기는 raw 유지
+                if (/^\d+-\d+거점/.test(raw.replace(/\s/g, ''))) {
+                    return raw.replace(/\s*·.*$/, '').trim();
+                }
+                return parsed.zoneIndex + '거점';
+            }
+            const m = raw.match(/^(\d+(?:-\d+)?거점|추가|증설)/);
+            return m ? m[1] : raw.replace(/\s*·.*$/, '').trim();
+        }
+
         function uniqueTeamCompletions() {
             const map = new Map();
             // 구글 연동 OFF면 이 폰 기록만 (팀 시트 진행 섞지 않음)
             if (isGoogleSyncEnabled()) {
                 (state.teamProgress || []).forEach((row) => {
-                    const key = `${row.station}|${row.zone || ''}`;
+                    const key = `${row.station}|${sheetZoneKey(row.zone || '')}`;
                     if (!map.has(key)) map.set(key, row);
                 });
             }
             (state.allHistory || []).forEach((h) => {
-                const zone = zoneLabel(h);
-                const key = `${h.station}|${zone}`;
+                const key = `${h.station}|${sheetZoneKey(h)}`;
                 if (!map.has(key)) {
                     map.set(key, {
                         region: h.region || '',
                         station: h.station,
                         city: h.city,
-                        zone,
+                        zone: sheetZoneKey(h),
                         date: h.date,
                         chargers: h.chargers || 0,
-                        inspector: h.inspector || ''
+                        inspector: h.inspector || '',
+                        mccb: h.mccb || '',
+                        ground: h.ground || '',
+                        meterNo: h.meterNo || '',
+                        chargerNo: h.chargerNo || ''
                     });
                 }
             });
@@ -3562,7 +3595,7 @@
 
         function updateStats() {
             const rows = uniqueTeamCompletions();
-            const todayStr = new Date().toISOString().slice(0, 10);
+            const todayStr = todayStamp();
             const weekStart = getWeekStart();
             let today = 0;
             let week = 0;
@@ -3587,7 +3620,7 @@
         }
 
         function statsPlaceRows(mode) {
-            const todayStr = new Date().toISOString().slice(0, 10);
+            const todayStr = todayStamp();
             const weekStart = getWeekStart();
             const rows = uniqueTeamCompletions().filter((row) => {
                 const ds = parseSheetDate(row.date);
@@ -4702,6 +4735,11 @@
                 const who = [info.who, info.date].filter(Boolean).join(' · ');
                 if (!confirm(`이미 완료된 거점입니다${who ? ` (${who})` : ''}.\n수정으로 들어가면 같은 줄을 덮어씁니다.`)) return;
                 const local = findLocalRecord(state.station, zone.id) || {};
+                const team = (state.teamProgress || []).find((row) =>
+                    row.station === state.station
+                    && cityMatches(row.city, state.city)
+                    && rowMatchesZone(row.zone, zone, state.selectedZoneIdx)
+                ) || {};
                 startEdit({
                     region: state.region,
                     city: state.city,
@@ -4712,13 +4750,16 @@
                     chargers: zone.chargers,
                     maker: zone.maker,
                     serials: zone.serials,
-                    memo: local.memo || '',
-                    date: local.date || info.date || '',
+                    memo: local.memo || team.memo || '',
+                    date: local.date || info.date || team.date || '',
                     inspector: state.inspector,
                     v220: local.v220,
                     v380: local.v380,
-                    ground: local.ground,
-                    insul: local.insul
+                    ground: local.ground || team.ground || '',
+                    insul: local.insul,
+                    mccb: local.mccb || team.mccb || '',
+                    meterNo: local.meterNo || team.meterNo || '',
+                    chargerNo: local.chargerNo || team.chargerNo || ''
                 });
                 return;
             }
@@ -5423,7 +5464,7 @@
                 station: state.station || '(충전소)',
                 zone: zoneName || '(거점)',
                 zoneIdx: (state.selectedZoneIdx || 0) + 1,
-                date: new Date().toISOString().slice(0, 10),
+                date: todayStamp(),
                 time: new Date().toTimeString().slice(0, 5)
             };
         }
@@ -7782,7 +7823,7 @@
                 maker: zone.maker,
                 serials: zone.serials,
                 time: new Date().toLocaleTimeString(),
-                date: new Date().toISOString().split('T')[0],
+                date: todayStamp(),
                 originalDate: editingNow ? (state.originalDate || '') : '',
                 gps: state.currentGPS,
                 memo,
@@ -9525,7 +9566,7 @@
                 }
                 await postGoogle({
                     action: 'complete',
-                    date: new Date().toISOString().split('T')[0],
+                    date: todayStamp(),
                     time: new Date().toLocaleTimeString(),
                     inspector: state.inspector || '자동테스트',
                     region: loc.region,
@@ -9558,7 +9599,7 @@
             try {
                 await postGoogle({
                     action: 'complete',
-                    date: new Date().toISOString().split('T')[0],
+                    date: todayStamp(),
                     time: new Date().toLocaleTimeString(),
                     inspector: state.inspector || '연결테스트',
                     region: '테스트',
@@ -10007,7 +10048,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `점검기록_${new Date().toISOString().split('T')[0]}.csv`;
+            a.download = `점검기록_${todayStamp()}.csv`;
             a.click();
             URL.revokeObjectURL(url);
         }
