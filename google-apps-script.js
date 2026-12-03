@@ -8,8 +8,9 @@
  * 4. 배포 → 배포 관리 → 연필(수정) → 버전: 새 버전 → 배포
  * 5. 권한: 시트만 쓰면 드라이브 폴더 권한은 사실상 불필요(사진은 폰 zip)
  *
- * v18: 「통합일지」열 = PC 점검일지_통합.xlsx 와 동일
- *      점검일,권역,시군구,국소명,거점,거점위치,충전기수,충전기번호,MCCB용량,접지저항,계량기번호,기온,비고,사진폴더,사진상태
+ * v18: 「통합일지」열 = 실사용 일지 기준
+ *      점검일,권역,시군구,국소명,거점,거점위치,충전기수,충전기번호,MCCB용량,접지저항,계량기번호,비고
+ *      (기온·사진폴더 등은 PC 양식에만 있고 폰/시트 실사용 안 함 → 제외)
  */
 
 var ROOT_FOLDER_NAME = '전기차충전소점검_대전팀';
@@ -200,8 +201,8 @@ function doPost(e) {
 }
 
 function unifiedLogHeader_() {
-  // PC 점검일지_통합.xlsx 점검일지 탭과 동일
-  return ['점검일', '권역', '시군구', '국소명', '거점', '거점위치', '충전기수', '충전기번호', 'MCCB용량', '접지저항', '계량기번호', '기온', '비고', '사진폴더', '사진상태'];
+  // 폰에서 실제로 올리는 측정·위치 열만 (기온/사진폴더 등 미사용 열 제외)
+  return ['점검일', '권역', '시군구', '국소명', '거점', '거점위치', '충전기수', '충전기번호', 'MCCB용량', '접지저항', '계량기번호', '비고'];
 }
 
 function unifiedLogSheet_() {
@@ -317,10 +318,7 @@ function writeUnifiedLogRow_(data) {
     data.mccb || '',
     data.ground || '',
     data.meterNo || '',
-    unifiedTemp_(data),
-    unifiedRemark_(data),
-    unifiedPhotoFolder_(data),
-    unifiedPhotoStatus_(data)
+    unifiedRemark_(data)
   ];
   var existing = findUnifiedLogRow_(sheet, data);
   if (existing) {
