@@ -1941,9 +1941,9 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="seed_prior_completed.js?v=5.10"></script>
+    <script src="seed_prior_completed.js?v=5.11"></script>
     <script>
-        const APP_VERSION = '5.10';
+        const APP_VERSION = '5.11';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -2924,6 +2924,16 @@
 
         function sheetRowQuery(record, loc, editing) {
             const memo = String(record.memo || '').substring(0, 700);
+            const zoneFolder = loc.zoneFolder || folderForLabel(record) || '';
+            const zoneName = record.zoneName || '';
+            const photoFolder = [record.region, record.city, record.station, zoneFolder]
+                .filter((x) => String(x || '').trim())
+                .join('\\');
+            const photoStatus = record.photoExempt
+                ? '촬영불가'
+                : ((Number(record.photoCount) || 0) > 0
+                    ? ('폰보관 ' + (record.photoCount || 0) + '장')
+                    : '사진없음');
             return 'action=saveRow'
                 + '&mode=' + encodeURIComponent(editing ? 'update' : 'complete')
                 + '&date=' + encodeURIComponent(editing ? (record.originalDate || record.date || '') : (record.date || ''))
@@ -2932,15 +2942,19 @@
                 + '&region=' + encodeURIComponent(record.region || '')
                 + '&city=' + encodeURIComponent(record.city || '')
                 + '&station=' + encodeURIComponent(record.station || '')
-                + '&zone=' + encodeURIComponent(loc.zone || '')
-                + '&zoneFolder=' + encodeURIComponent(loc.zoneFolder || '')
-                + '&zoneLabel=' + encodeURIComponent(loc.zone || '')
+                + '&zone=' + encodeURIComponent(zoneFolder || loc.zone || '')
+                + '&zoneFolder=' + encodeURIComponent(zoneFolder)
+                + '&zoneLabel=' + encodeURIComponent(loc.zone || zoneLabel(record))
+                + '&zoneName=' + encodeURIComponent(zoneName)
                 + '&chargers=' + encodeURIComponent(record.chargers || '')
                 + '&maker=' + encodeURIComponent(record.maker || '')
                 + '&gps=' + encodeURIComponent(record.gps ? (record.gps.lat + ', ' + record.gps.lng) : '')
                 + '&memo=' + encodeURIComponent(memo)
                 + '&address=' + encodeURIComponent(record.address || '')
                 + '&photoCount=' + encodeURIComponent(record.photoCount || 0)
+                + '&photoFolder=' + encodeURIComponent(photoFolder)
+                + '&photoStatus=' + encodeURIComponent(photoStatus)
+                + '&photoExempt=' + encodeURIComponent(record.photoExempt ? '1' : '')
                 + '&v220=' + encodeURIComponent(record.v220 || '')
                 + '&v380=' + encodeURIComponent(record.v380 || '')
                 + '&ground=' + encodeURIComponent(record.ground || '')

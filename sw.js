@@ -1,5 +1,5 @@
-// v5.10: backfill phone history (incl. yesterday) to unified sheet
-const SW_VER = '5.10';
+// v5.11: unified sheet columns match PC 점검일지_통합.xlsx
+const SW_VER = '5.11';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',

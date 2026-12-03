@@ -1,5 +1,5 @@
 /**
- * 충전소 점검앱 v17 — Google Apps Script
+ * 충전소 점검앱 v18 — Google Apps Script
  *
  * 사용법:
  * 1. 구글 시트 → 확장 프로그램 → Apps Script
@@ -8,8 +8,8 @@
  * 4. 배포 → 배포 관리 → 연필(수정) → 버전: 새 버전 → 배포
  * 5. 권한: 시트만 쓰면 드라이브 폴더 권한은 사실상 불필요(사진은 폰 zip)
  *
- * v17: saveRow 시 「통합일지」탭에도 일지 양식 열로 upsert.
- *      드라이브 사진은 선택(skipDrive 기본). 현장 원본은 폰 zip.
+ * v18: 「통합일지」열 = PC 점검일지_통합.xlsx 와 동일
+ *      점검일,권역,시군구,국소명,거점,거점위치,충전기수,충전기번호,MCCB용량,접지저항,계량기번호,기온,비고,사진폴더,사진상태
  */
 
 var ROOT_FOLDER_NAME = '전기차충전소점검_대전팀';
@@ -24,7 +24,7 @@ function setupDrive() {
 function doGet(e) {
   var action = e && e.parameter && e.parameter.action;
   var p = e.parameter || {};
-  var payload = { ok: true, version: 'v17', message: '충전소 점검 서버 정상 · 시트/통합일지' };
+  var payload = { ok: true, version: 'v18', message: '충전소 점검 서버 정상 · 통합일지=점검일지_통합 형식' };
   if (action === 'progress') {
     payload.progress = loadProgress_();
     payload.locks = loadLocks_();
@@ -139,7 +139,7 @@ function doPost(e) {
     var action = data.action || 'complete';
 
     if (action === 'ping') {
-      return json_({ ok: true, version: 'v16' });
+      return json_({ ok: true, version: 'v18' });
     }
 
     if (action === 'photo') {
@@ -199,19 +199,24 @@ function doPost(e) {
   }
 }
 
+function unifiedLogHeader_() {
+  // PC 점검일지_통합.xlsx 점검일지 탭과 동일
+  return ['점검일', '권역', '시군구', '국소명', '거점', '거점위치', '충전기수', '충전기번호', 'MCCB용량', '접지저항', '계량기번호', '기온', '비고', '사진폴더', '사진상태'];
+}
+
 function unifiedLogSheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName('통합일지');
   if (!sh) {
     sh = ss.insertSheet('통합일지');
   }
-  var header = ['날짜', '국소명', '거점', '충전기수', '충전기번호', 'MCCB용량', '접지저항', '계량기번호', '비고', '시군', '점검자'];
+  var header = unifiedLogHeader_();
   if (sh.getLastRow() < 1) {
     sh.appendRow(header);
   } else {
     var first = sh.getRange(1, 1, 1, header.length).getDisplayValues()[0];
-    if (String(first[0] || '') !== '날짜') {
-      sh.insertRowBefore(1);
+    if (String(first[0] || '') !== '점검일') {
+      // 예전 짧은 헤더(날짜…)면 1행을 새 형식으로 교체
       sh.getRange(1, 1, 1, header.length).setValues([header]);
     }
   }
@@ -219,10 +224,33 @@ function unifiedLogSheet_() {
 }
 
 function formatLogZone_(data) {
+  // 거점 열: 1거점 / 추가 / 증설
   var z = String((data && (data.zoneFolder || data.zone || data.zoneLabel)) || '').trim();
   if (!z) return '';
   if (/^\d+$/.test(z)) return z + '거점';
+  // "1거점 · 장소" → "1거점"
+  var m = z.match(/^(\d+거점|추가|증설)/);
+  if (m) return m[1];
+  if (/거점/.test(z) || z === '추가' || z === '증설') {
+    return z.replace(/\s*·.*$/, '').trim();
+  }
   return z;
+}
+
+function formatLogPlace_(data) {
+  var place = String((data && (data.zoneName || data.place || '')) || '').trim();
+  if (place) return place;
+  var label = String((data && (data.zoneLabel || data.zone || '')) || '').trim();
+  var parts = label.split(/\s*·\s*/);
+  if (parts.length >= 2) return parts.slice(1).join(' · ').trim();
+  return '';
+}
+
+function unifiedTemp_(data) {
+  if (data && data.temp) return String(data.temp);
+  var memo = String((data && data.memo) || '');
+  var m = memo.match(/기온\s*=\s*([^\n]+)/);
+  return m ? String(m[1] || '').trim() : '';
 }
 
 function unifiedRemark_(data) {
@@ -239,7 +267,27 @@ function unifiedRemark_(data) {
   return keep.join(' ').substring(0, 500);
 }
 
+function unifiedPhotoFolder_(data) {
+  if (data && data.photoFolder) return String(data.photoFolder);
+  var parts = [
+    data && data.region,
+    data && data.city,
+    data && data.station,
+    formatLogZone_(data)
+  ].filter(function (x) { return String(x || '').trim(); });
+  return parts.join('\\');
+}
+
+function unifiedPhotoStatus_(data) {
+  if (data && data.photoStatus) return String(data.photoStatus);
+  var n = Number(data && data.photoCount) || 0;
+  if (data && data.photoExempt) return '촬영불가';
+  if (n > 0) return '폰보관 ' + n + '장';
+  return '사진없음';
+}
+
 function findUnifiedLogRow_(sheet, data) {
+  // 점검일(0) + 국소명(3) + 거점(4)
   var date = String((data && data.date) || '').substring(0, 10);
   var station = String((data && data.station) || '');
   var zone = formatLogZone_(data);
@@ -248,8 +296,8 @@ function findUnifiedLogRow_(sheet, data) {
   var wantZone = normalizeZoneKey_(zone);
   for (var i = 1; i < values.length; i++) {
     if (String(values[i][0] || '').substring(0, 10) !== date) continue;
-    if (String(values[i][1] || '') !== station) continue;
-    var cell = String(values[i][2] || '');
+    if (String(values[i][3] || '') !== station) continue;
+    var cell = String(values[i][4] || '');
     if (cell === zone || normalizeZoneKey_(cell) === wantZone) return i + 1;
   }
   return 0;
@@ -259,16 +307,20 @@ function writeUnifiedLogRow_(data) {
   var sheet = unifiedLogSheet_();
   var row = [
     String((data && data.date) || '').substring(0, 10),
+    data.region || '',
+    data.city || '',
     data.station || '',
     formatLogZone_(data),
+    formatLogPlace_(data),
     data.chargers || '',
     data.chargerNo || '',
     data.mccb || '',
     data.ground || '',
     data.meterNo || '',
+    unifiedTemp_(data),
     unifiedRemark_(data),
-    data.city || '',
-    data.inspector || ''
+    unifiedPhotoFolder_(data),
+    unifiedPhotoStatus_(data)
   ];
   var existing = findUnifiedLogRow_(sheet, data);
   if (existing) {
