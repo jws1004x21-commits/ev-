@@ -1,5 +1,5 @@
-// v5.07: fix stretched/blurry shots; keep aspect; single encode
-const SW_VER = '5.07';
+// v5.08: avoid double soft-zoom on video fallback capture
+const SW_VER = '5.08';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',

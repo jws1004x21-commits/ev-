@@ -1938,9 +1938,9 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="seed_prior_completed.js?v=5.07"></script>
+    <script src="seed_prior_completed.js?v=5.08"></script>
     <script>
-        const APP_VERSION = '5.07';
+        const APP_VERSION = '5.08';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -6856,23 +6856,24 @@
         }
 
         function captureCanvasFromVideo(video, square) {
+            // 원본 프레임만 따옴. 줌·1:1 크롭은 encodeShotBlob에서 한 번만 처리(중복 확대 방지)
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
-            const range = cameraZoomRange();
-            const scale = range.hardware ? 1 : Math.max(1, cameraZoom);
-            let sw = video.videoWidth / scale;
-            let sh = video.videoHeight / scale;
-            let sx = (video.videoWidth - sw) / 2;
-            let sy = (video.videoHeight - sh) / 2;
+            let sw = video.videoWidth;
+            let sh = video.videoHeight;
+            let sx = 0;
+            let sy = 0;
             if (square) {
                 const side = Math.min(sw, sh);
-                sx += (sw - side) / 2;
-                sy += (sh - side) / 2;
+                sx = (sw - side) / 2;
+                sy = (sh - side) / 2;
                 sw = side;
                 sh = side;
             }
             canvas.width = Math.max(1, Math.round(sw));
             canvas.height = Math.max(1, Math.round(sh));
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
             return canvas;
         }
