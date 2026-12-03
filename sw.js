@@ -1,5 +1,5 @@
-// v5.05: short folders, 1:1 photos, no report HTML, editable memo
-const SW_VER = '5.05';
+// v5.06: native-like square camera preview (no guide box)
+const SW_VER = '5.06';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',
