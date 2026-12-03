@@ -1,5 +1,5 @@
-// v5.06: native-like square camera preview (no guide box)
-const SW_VER = '5.06';
+// v5.07: fix stretched/blurry shots; keep aspect; single encode
+const SW_VER = '5.07';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',

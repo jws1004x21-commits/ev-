@@ -656,17 +656,15 @@
             touch-action: none;
             transform-origin: center center;
         }
-        /* 1:1 = 폰처럼 미리보기 자체가 정사각 (가이드 네모 X) */
+        /* 1:1: 영상은 늘리지 않고(cover), 바깥만 가려 정사각처럼 보이게 */
         .live-camera.show-square video {
             object-fit: cover;
-            inset: auto;
-            left: 50%;
-            top: 50%;
-            width: var(--sq-side, 100%);
-            height: var(--sq-side, 100%);
-            margin-left: calc(var(--sq-side, 100%) / -2);
-            margin-top: calc(var(--sq-side, 100%) / -2);
-            border-radius: 2px;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            left: 0;
+            top: 0;
+            margin: 0;
         }
         .live-camera-gesture {
             position: absolute;
@@ -1940,9 +1938,9 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="seed_prior_completed.js?v=5.06"></script>
+    <script src="seed_prior_completed.js?v=5.07"></script>
     <script>
-        const APP_VERSION = '5.06';
+        const APP_VERSION = '5.07';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -6394,31 +6392,17 @@
         function layoutSquareGuide() {
             const cam = document.getElementById('liveCamera');
             const square = document.getElementById('liveCameraSquare');
-            const video = document.getElementById('liveCameraVideo');
             if (!cam || !square) return;
             const on = wantSquarePhoto(currentPhotoId);
             cameraSquare = on;
             cam.classList.toggle('show-square', on);
-            if (!on) {
-                cam.style.removeProperty('--sq-side');
-                if (video) {
-                    video.style.left = '';
-                    video.style.top = '';
-                    video.style.width = '';
-                    video.style.height = '';
-                    video.style.marginLeft = '';
-                    video.style.marginTop = '';
-                }
-                return;
-            }
+            if (!on) return;
             const stage = document.getElementById('liveCameraGesture') || cam;
             const rect = stage.getBoundingClientRect();
-            // 화면을 거의 채우는 정사각 = 폰 카메라 1:1처럼 미리보기 자체가 정사각
+            // 영상은 전체 화면(cover, 비율 유지). 마스크만 정사각 → 가로 돌려도 안 늘어남
             const side = Math.max(120, Math.floor(Math.min(rect.width, rect.height)));
-            cam.style.setProperty('--sq-side', side + 'px');
             square.style.width = side + 'px';
             square.style.height = side + 'px';
-            applyViewScale();
         }
 
         function updateLiveCameraHud() {
@@ -6735,29 +6719,68 @@
 
         function stillEdgeLimit() {
             const id = currentPhotoId;
-            if (id === 'panel' || id === 'voltage' || id === 'resistance' || id === 'insulation') return 2560;
-            return 2048;
+            if (id === 'panel' || id === 'voltage' || id === 'resistance' || id === 'insulation') return 2048;
+            return 1800;
         }
 
         async function takePhotoBlob(track) {
+            // width/height를 같이 강제하면 일부 폰에서 가로로 늘어남 → 원본 해상도로 찍고 우리가 자름
             const shot = new ImageCapture(track);
-            let settings;
-            try {
-                const caps = await shot.getPhotoCapabilities();
-                const limit = stillEdgeLimit();
-                if (caps.imageWidth && caps.imageHeight && caps.imageWidth.max && caps.imageHeight.max) {
-                    const longEdge = Math.max(caps.imageWidth.max, caps.imageHeight.max);
-                    const scale = Math.min(1, limit / longEdge);
-                    settings = {
-                        imageWidth: snapPhotoRange(caps.imageWidth, caps.imageWidth.max * scale),
-                        imageHeight: snapPhotoRange(caps.imageHeight, caps.imageHeight.max * scale)
-                    };
-                }
-            } catch (err) {}
-            try {
-                if (settings) return await shot.takePhoto(settings);
-            } catch (err) {}
             return shot.takePhoto();
+        }
+
+        async function blobToBitmap(blob) {
+            if (typeof createImageBitmap === 'function') {
+                try {
+                    return await createImageBitmap(blob, { imageOrientation: 'from-image' });
+                } catch (err) {
+                    try { return await createImageBitmap(blob); } catch (err2) {}
+                }
+            }
+            const dataUrl = await readFile(blob instanceof Blob ? blob : new Blob([blob]));
+            const img = await new Promise((resolve, reject) => {
+                const el = new Image();
+                el.onload = () => resolve(el);
+                el.onerror = reject;
+                el.src = dataUrl;
+            });
+            return img;
+        }
+
+        async function encodeShotBlob(blob, opts) {
+            opts = opts || {};
+            const square = !!opts.square;
+            const maxEdge = Math.max(640, Number(opts.maxEdge) || stillEdgeLimit());
+            const quality = Math.min(0.95, Math.max(0.7, Number(opts.quality) || 0.88));
+            const softZoom = (!opts.hardwareZoom && opts.zoom > 1.05) ? opts.zoom : 1;
+            const bmp = await blobToBitmap(blob);
+            const bw = bmp.width || bmp.videoWidth || 0;
+            const bh = bmp.height || bmp.videoHeight || 0;
+            if (!bw || !bh) {
+                if (bmp.close) try { bmp.close(); } catch (err) {}
+                return readFile(blob instanceof File ? blob : new File([blob], 'shot.jpg', { type: 'image/jpeg' }));
+            }
+            let sw = bw / softZoom;
+            let sh = bh / softZoom;
+            let sx = (bw - sw) / 2;
+            let sy = (bh - sh) / 2;
+            if (square) {
+                const side = Math.min(sw, sh);
+                sx += (sw - side) / 2;
+                sy += (sh - side) / 2;
+                sw = side;
+                sh = side;
+            }
+            const scale = Math.min(1, maxEdge / Math.max(sw, sh));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(sw * scale));
+            canvas.height = Math.max(1, Math.round(sh * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+            if (bmp.close) try { bmp.close(); } catch (err) {}
+            return canvas.toDataURL('image/jpeg', quality);
         }
 
         function cropBlobCenter(blob, zoom) {
@@ -6795,24 +6818,16 @@
 
         async function captureStillBlob(video) {
             await focusBeforeShot();
+            // 셔터 직전 잠깐 기다려 흔들림·초점 안정
+            await waitMs(90);
             const track = cameraTrack();
-            const range = cameraZoomRange();
-            const square = wantSquarePhoto(currentPhotoId);
             if (track && typeof ImageCapture === 'function') {
                 try {
-                    let blob = await takePhotoBlob(track);
-                    if (blob && blob.size) {
-                        if (!range.hardware && cameraZoom > 1.05) blob = await cropBlobCenter(blob, cameraZoom);
-                        if (square) {
-                            const dataUrl = await readFile(new File([blob], 'shot.jpg', { type: blob.type || 'image/jpeg' }));
-                            const squared = await cropCenterSquare(dataUrl);
-                            blob = await (await fetch(squared)).blob();
-                        }
-                        return blob;
-                    }
+                    const blob = await takePhotoBlob(track);
+                    if (blob && blob.size) return blob;
                 } catch (err) {}
             }
-            const canvas = captureCanvasFromVideo(video, square);
+            const canvas = captureCanvasFromVideo(video, false);
             return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
         }
 
@@ -7009,11 +7024,16 @@
             return new Promise((resolve) => {
                 const img = new Image();
                 img.onload = () => {
-                    const scale = Math.min(1, maxW / img.width);
+                    // 긴 변 기준 (정사각이면 가로=세로 유지, 늘리지 않음)
+                    const longEdge = Math.max(img.width, img.height) || 1;
+                    const scale = Math.min(1, maxW / longEdge);
                     const canvas = document.createElement('canvas');
-                    canvas.width = Math.round(img.width * scale);
-                    canvas.height = Math.round(img.height * scale);
-                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    canvas.width = Math.max(1, Math.round(img.width * scale));
+                    canvas.height = Math.max(1, Math.round(img.height * scale));
+                    const ctx = canvas.getContext('2d');
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                     resolve(canvas.toDataURL('image/jpeg', quality));
                 };
                 img.onerror = () => resolve(dataUrl);
@@ -7111,17 +7131,21 @@
             if (square === undefined) square = wantSquarePhoto(photoId);
             const meter = ['voltage', 'resistance', 'insulation'].includes(photoId);
             const panel = photoId === 'panel';
+            const range = cameraZoomRange();
+            const maxEdge = panel || meter ? 2048 : (square ? 1800 : 1600);
+            const quality = panel || meter ? 0.9 : 0.88;
             let added = 0;
             for (const file of fileList) {
                 if (!file.type.startsWith('image/')) continue;
-                let dataUrl = await readFile(file);
-                if (square) dataUrl = await cropCenterSquare(dataUrl);
-                const full = await compressImage(
-                    dataUrl,
-                    panel || meter ? 1600 : 1400,
-                    panel || meter ? 0.82 : 0.78
-                );
-                const thumb = await compressImage(full, 720, 0.62);
+                // 한 번만 디코드·크롭·압축 (늘리기/중복 JPEG 방지)
+                const full = await encodeShotBlob(file, {
+                    square: square,
+                    maxEdge: maxEdge,
+                    quality: quality,
+                    zoom: cameraZoom,
+                    hardwareZoom: range.hardware
+                });
+                const thumb = await compressImage(full, 720, 0.7);
                 const blurry = meter && (await blurScore(full)) < 60;
                 const item = {
                     thumb,
@@ -7138,6 +7162,7 @@
                 added += 1;
                 renderChecklist();
                 if (blurry) showCameraWarn('숫자가 흐릴 수 있습니다. 다시 찍어 주세요.');
+                else if (!range.hardware && cameraZoom > 1.4) showCameraWarn('화면확대는 흐려질 수 있어요. 확대 낮추고 가까이 대세요.');
                 else if (panel) showCameraWarn('1:1 저장 · MCCB·계량기는 직접 입력');
                 else if (square) showCameraWarn('1:1 저장됨 · 거점 완료 시 zip');
                 else showCameraWarn('전경 저장됨 · 거점 완료 시 zip');
