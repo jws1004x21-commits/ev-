@@ -1,20 +1,15 @@
 /**
- * 충전소 점검앱 v16 — Google Apps Script
+ * 충전소 점검앱 v17 — Google Apps Script
  *
  * 사용법:
  * 1. 구글 시트 → 확장 프로그램 → Apps Script
  * 2. 기존 코드 전부 지우고 이 파일 내용을 붙여넣기
  * 3. 저장 (Ctrl+S)
  * 4. 배포 → 배포 관리 → 연필(수정) → 버전: 새 버전 → 배포
- * 5. 권한 요청이 나오면 고급 → (안전하지 않은 페이지로 이동) → 허용
- *    드라이브 저장 권한이 추가로 필요합니다.
+ * 5. 권한: 시트만 쓰면 드라이브 폴더 권한은 사실상 불필요(사진은 폰 zip)
  *
- * 저장 위치:
- * 내 드라이브 / 전기차충전소점검_대전팀 / 점검사진 / 지역 / 시군 / 충전소 / 거점1_장소이름
- * 추가 거점 폴더는 추가_장소이름, 증설 폴더는 증설_장소이름
- * 추가·증설 목록은 시트 탭 "추가거점"
- *
- * v16: 시트는 action=saveRow(JSONP/GET, 글자만)로 확인 가능. 사진은 폰 zip 권장, 드라이브는 선택.
+ * v17: saveRow 시 「통합일지」탭에도 일지 양식 열로 upsert.
+ *      드라이브 사진은 선택(skipDrive 기본). 현장 원본은 폰 zip.
  */
 
 var ROOT_FOLDER_NAME = '전기차충전소점검_대전팀';
@@ -29,7 +24,7 @@ function setupDrive() {
 function doGet(e) {
   var action = e && e.parameter && e.parameter.action;
   var p = e.parameter || {};
-  var payload = { ok: true, version: 'v16', message: '충전소 점검 서버 정상' };
+  var payload = { ok: true, version: 'v17', message: '충전소 점검 서버 정상 · 시트/통합일지' };
   if (action === 'progress') {
     payload.progress = loadProgress_();
     payload.locks = loadLocks_();
@@ -45,6 +40,11 @@ function doGet(e) {
         skipDrive: true,
         action: p.mode || p.actionRow || 'complete'
       });
+      try {
+        payload.log = writeUnifiedLogRow_(p);
+      } catch (logErr) {
+        payload.log = { ok: false, error: String(logErr) };
+      }
     } catch (err) {
       payload.saved = { ok: false, error: String(err) };
     }
@@ -197,6 +197,86 @@ function doPost(e) {
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   }
+}
+
+function unifiedLogSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName('통합일지');
+  if (!sh) {
+    sh = ss.insertSheet('통합일지');
+  }
+  var header = ['날짜', '국소명', '거점', '충전기수', '충전기번호', 'MCCB용량', '접지저항', '계량기번호', '비고', '시군', '점검자'];
+  if (sh.getLastRow() < 1) {
+    sh.appendRow(header);
+  } else {
+    var first = sh.getRange(1, 1, 1, header.length).getDisplayValues()[0];
+    if (String(first[0] || '') !== '날짜') {
+      sh.insertRowBefore(1);
+      sh.getRange(1, 1, 1, header.length).setValues([header]);
+    }
+  }
+  return sh;
+}
+
+function formatLogZone_(data) {
+  var z = String((data && (data.zoneFolder || data.zone || data.zoneLabel)) || '').trim();
+  if (!z) return '';
+  if (/^\d+$/.test(z)) return z + '거점';
+  return z;
+}
+
+function unifiedRemark_(data) {
+  var memo = String((data && data.memo) || '');
+  var lines = memo.split(/\n/);
+  var keep = [];
+  for (var i = 0; i < lines.length; i++) {
+    var t = String(lines[i] || '').trim();
+    if (!t) continue;
+    if (t.indexOf('측정:') === 0) continue;
+    if (/^기온\s*=/.test(t)) continue;
+    keep.push(t);
+  }
+  return keep.join(' ').substring(0, 500);
+}
+
+function findUnifiedLogRow_(sheet, data) {
+  var date = String((data && data.date) || '').substring(0, 10);
+  var station = String((data && data.station) || '');
+  var zone = formatLogZone_(data);
+  if (!date || !station || !zone) return 0;
+  var values = sheet.getDataRange().getDisplayValues();
+  var wantZone = normalizeZoneKey_(zone);
+  for (var i = 1; i < values.length; i++) {
+    if (String(values[i][0] || '').substring(0, 10) !== date) continue;
+    if (String(values[i][1] || '') !== station) continue;
+    var cell = String(values[i][2] || '');
+    if (cell === zone || normalizeZoneKey_(cell) === wantZone) return i + 1;
+  }
+  return 0;
+}
+
+function writeUnifiedLogRow_(data) {
+  var sheet = unifiedLogSheet_();
+  var row = [
+    String((data && data.date) || '').substring(0, 10),
+    data.station || '',
+    formatLogZone_(data),
+    data.chargers || '',
+    data.chargerNo || '',
+    data.mccb || '',
+    data.ground || '',
+    data.meterNo || '',
+    unifiedRemark_(data),
+    data.city || '',
+    data.inspector || ''
+  ];
+  var existing = findUnifiedLogRow_(sheet, data);
+  if (existing) {
+    sheet.getRange(existing, 1, 1, row.length).setValues([row]);
+    return { ok: true, updated: true, sheet: '통합일지' };
+  }
+  sheet.appendRow(row);
+  return { ok: true, sheet: '통합일지' };
 }
 
 function writeInspectionRow_(data, opts) {

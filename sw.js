@@ -1,5 +1,5 @@
-// v5.08: avoid double soft-zoom on video fallback capture
-const SW_VER = '5.08';
+// v5.09: sheet-only sync to unified log on today's send
+const SW_VER = '5.09';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',

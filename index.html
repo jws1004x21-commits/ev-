@@ -1730,21 +1730,23 @@
                 <div class="card-header">고급 (평소에 안 씀)</div>
                 <div class="card-body">
                     <details class="fold-box" style="margin-top:0;">
-                        <summary>구글 연동 · 지금은 보류</summary>
+                        <summary>구글 시트만 연동 (드라이브 X)</summary>
                         <div class="info-box" style="margin-bottom:10px;">
                             <div class="text">
-                                현장 원본은 <b>폰 zip·엑셀</b>입니다. 구글 시트/드라이브는 오류가 많아 <b>꺼 둔 상태</b>입니다.
+                                사진은 <b>폰 zip이 원본</b> · 드라이브는 안 씁니다.<br>
+                                켜면 <b>측정값 글자만</b> 구글시트 <b>통합일지</b> 탭으로 들어갑니다.<br>
+                                「오늘 점검 보내기」때도 오늘분을 통합일지에 반영합니다.
                             </div>
                         </div>
                         <div class="form-group" style="margin-bottom:12px;">
-                            <label class="form-label">구글 시트/드라이브 연동</label>
-                            <button type="button" class="btn btn-secondary" id="googleSyncToggleBtn" onclick="toggleGoogleSync()">연동 꺼짐 (보류 중)</button>
-                            <div style="font-size:12px;color:#aaa;margin-top:6px;" id="googleSyncHint">꺼진 동안에는 거점 완료 때 구글로 보내지 않습니다.</div>
+                            <label class="form-label">구글 시트만 연동</label>
+                            <button type="button" class="btn btn-secondary" id="googleSyncToggleBtn" onclick="toggleGoogleSync()">시트 연동 꺼짐</button>
+                            <div style="font-size:12px;color:#aaa;margin-top:6px;" id="googleSyncHint">꺼진 동안에는 시트로 보내지 않습니다. 드라이브는 사용하지 않습니다.</div>
                         </div>
                         <div class="text" style="font-size:12px;color:#fdba74;margin-bottom:10px;" id="pendingSyncStatus"></div>
-                        <button class="btn btn-secondary" onclick="testGoogleLink()">구글 연결 테스트</button>
+                        <button class="btn btn-secondary" onclick="testGoogleLink()">구글 시트 연결 테스트</button>
                         <button class="btn btn-secondary" onclick="retryPendingUploads()">대기 시트 재전송</button>
-                        <button class="btn btn-secondary" onclick="retryDriveZipUploads()">WiFi: 사진 zip 드라이브</button>
+                        <button class="btn btn-secondary" onclick="syncTodayToSheetNow()">오늘분 통합시트만 전송</button>
                         <button class="btn btn-secondary" style="margin-top:8px;" onclick="runHomeSelfCheck()">🧪 앱 자동 점검</button>
                         <div class="upload-status" id="googleTestStatus"></div>
                         <div id="autoTestResults" style="margin-top:12px;font-size:13px;"></div>
@@ -1938,9 +1940,9 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="seed_prior_completed.js?v=5.08"></script>
+    <script src="seed_prior_completed.js?v=5.09"></script>
     <script>
-        const APP_VERSION = '5.08';
+        const APP_VERSION = '5.09';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -2012,13 +2014,19 @@
         function toggleGoogleSync() {
             const next = !isGoogleSyncEnabled();
             if (next) {
-                if (!confirm('구글 시트/드라이브 연동을 켤까요?\n오류가 다시 나면 설정에서 끄면 됩니다.\n지금은 폰 zip·엑셀이 원본입니다.')) return;
+                if (!confirm(
+                    '구글 시트만 연동을 켤까요?\n\n'
+                    + '· 드라이브(사진)는 안 씀\n'
+                    + '· 측정값 글자만 「통합일지」시트에 저장\n'
+                    + '· 사진 원본은 폰 zip·엑셀\n\n'
+                    + '※ Apps Script를 최신(v17+)으로 배포해 두어야 합니다.'
+                )) return;
             } else {
-                if (!confirm('구글 연동을 끌까요?\n거점 완료 때 시트/드라이브로 보내지 않습니다.')) return;
+                if (!confirm('시트 연동을 끌까요?\n시트로 측정값을 보내지 않습니다.')) return;
             }
             setGoogleSyncEnabled(next);
             const el = document.getElementById('googleTestStatus');
-            if (el) el.textContent = next ? '구글 연동 ON' : '구글 연동 OFF (보류) · 폰 저장만 사용';
+            if (el) el.textContent = next ? '시트만 연동 ON · 드라이브 OFF' : '시트 연동 OFF · 폰 저장만';
         }
 
         function refreshGoogleSyncUi() {
@@ -2027,18 +2035,18 @@
             const hint = document.getElementById('googleSyncHint');
             const home = document.getElementById('homeSyncStatus');
             if (btn) {
-                btn.textContent = on ? '연동 켜짐 (누르면 끔)' : '연동 꺼짐 (보류 중)';
+                btn.textContent = on ? '시트만 켜짐 (누르면 끔)' : '시트 연동 꺼짐';
                 btn.style.borderColor = on ? '#4ade80' : '#b45309';
                 btn.style.color = on ? '#86efac' : '#fdba74';
             }
             if (hint) {
                 hint.textContent = on
-                    ? '켜짐: 거점 완료 때 시트 글자 전송 시도. 사진은 여전히 선택 업로드.'
-                    : '꺼짐: 거점 완료 = 폰 zip·엑셀만. 구글로는 보내지 않습니다.';
+                    ? '켜짐: 거점 완료·오늘 보내기 때 측정값만 통합일지 시트. 드라이브 안 씀.'
+                    : '꺼짐: 폰 zip·엑셀만. 시트/드라이브로 안 보냄.';
             }
             if (home) {
                 home.innerHTML = on
-                    ? '구글 연동 ON · 시트 동기화를 사용할 수 있습니다. 원본은 여전히 폰 zip·엑셀입니다.'
+                    ? '시트만 연동 ON · 「오늘 점검 보내기」때 통합일지 반영. 사진 원본은 폰 zip·엑셀.'
                     : '숫자는 <b>이 폰에서 완료한 것</b>만 봅니다. 다른 사람 건은 앱에 합쳐지지 않습니다. 원본은 거점 완료 때 받는 <b>사진 zip + 일지 엑셀</b>입니다.';
             }
         }
@@ -9785,6 +9793,65 @@
             return false;
         }
 
+        async function syncTodayRowsToSheet(quiet) {
+            const pack = await loadTodayPack();
+            if (!pack || !(pack.items || []).length) {
+                if (!quiet) alert('오늘 이 폰에서 완료한 거점이 없습니다.');
+                return { ok: 0, fail: 0, total: 0 };
+            }
+            let ok = 0;
+            let fail = 0;
+            const status = document.getElementById('googleTestStatus') || document.getElementById('uploadStatus');
+            for (let i = 0; i < pack.items.length; i++) {
+                const record = (pack.items[i] && pack.items[i].record) || {};
+                if (!record.station) {
+                    fail += 1;
+                    continue;
+                }
+                if (status) {
+                    status.textContent = '통합일지 전송 ' + (i + 1) + '/' + pack.items.length + ' · ' + (record.station || '');
+                }
+                const loc = {
+                    zone: zoneLabel(record),
+                    zoneFolder: folderForLabel(record),
+                    zoneLabel: zoneLabel(record)
+                };
+                let sheetOk = false;
+                try {
+                    sheetOk = await saveSheetViaJsonp(record, loc, false);
+                    if (!sheetOk) {
+                        try { await postSheetRecord(record, loc, false); } catch (err) {}
+                        sheetOk = await saveSheetViaJsonp(record, loc, false);
+                    }
+                } catch (err) {
+                    sheetOk = false;
+                }
+                if (sheetOk) ok += 1;
+                else fail += 1;
+            }
+            if (status) {
+                status.textContent = fail
+                    ? ('통합일지 ' + ok + '건 성공 · ' + fail + '건 실패(대기 재전송)')
+                    : ('통합일지 ' + ok + '건 반영 완료');
+            }
+            return { ok: ok, fail: fail, total: pack.items.length };
+        }
+
+        async function syncTodayToSheetNow() {
+            if (!isGoogleSyncEnabled()) {
+                if (!confirm('시트 연동이 꺼져 있습니다.\n지금 켜고 오늘분을 통합일지에 보낼까요?')) return;
+                setGoogleSyncEnabled(true);
+            }
+            const r = await syncTodayRowsToSheet(false);
+            if (!r.total) return;
+            alert(
+                '오늘분 통합일지 전송\n'
+                + '성공 ' + r.ok + ' / 전체 ' + r.total
+                + (r.fail ? ('\n실패 ' + r.fail + ' · 설정에서 대기 시트 재전송') : '')
+                + '\n\n구글시트 「통합일지」탭을 확인하세요.\n(Apps Script v17+ 배포 필요)'
+            );
+        }
+
         async function exportTodayReport() {
             const pack = await loadTodayPack();
             if (!pack) {
@@ -9793,10 +9860,21 @@
             }
             const bundle = await buildDailyBundle(pack);
             const list = bundle.items.map((it) => (it.record.city || '') + ' ' + it.record.station + ' ' + zoneLabel(it.record)).join('\n');
-            const text = bundle.stamp + ' 점검 ' + bundle.items.length + '곳\n' + list + '\n\n압축 안의 점검일지.jpg 가 일지 양식입니다. 사진 폴더는 시군/충전소/거점 입니다.';
+            const text = bundle.stamp + ' 점검 ' + bundle.items.length + '곳\n' + list + '\n\n사진 zip은 폰 원본입니다. 시트 연동이 켜져 있으면 측정값은 통합일지에도 반영됩니다.';
             const shared = await shareOrSaveFile(bundle.zipFile, text);
+            let sheetMsg = '';
+            if (isGoogleSyncEnabled()) {
+                const r = await syncTodayRowsToSheet(true);
+                sheetMsg = r.total
+                    ? ('\n\n통합일지: ' + r.ok + '/' + r.total + (r.fail ? (' (실패 ' + r.fail + ')') : ' 반영'))
+                    : '';
+            } else {
+                sheetMsg = '\n\n(시트 연동 OFF · 설정에서 「시트만」켜면 통합일지에 들어갑니다)';
+            }
             if (!shared) {
-                alert(bundle.zipName + ' 을 저장했습니다. 카톡에서 이 zip을 보내세요. 받는 사람은 압축을 풀면 폴더로 정리됩니다.');
+                alert(bundle.zipName + ' 을 저장했습니다. 카톡에서 이 zip을 보내세요.' + sheetMsg);
+            } else if (sheetMsg) {
+                alert('오늘 점검 보내기 완료.' + sheetMsg);
             }
         }
 
