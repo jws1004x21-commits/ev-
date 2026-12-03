@@ -1,5 +1,5 @@
-// v5.12: 진행 새로고침(시트 기준) 버튼 복구
-const SW_VER = '5.12';
+// v5.13: Apps Script 버전 안내를 v19로 맞춤
+const SW_VER = '5.13';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',
