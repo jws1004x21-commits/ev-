@@ -1,5 +1,5 @@
-// v5.11: unified sheet columns match PC 점검일지_통합.xlsx
-const SW_VER = '5.11';
+// v5.12: 진행 새로고침(시트 기준) 버튼 복구
+const SW_VER = '5.12';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',

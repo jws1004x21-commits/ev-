@@ -1416,6 +1416,8 @@
                 </button>
             </div>
             <div class="phone-only-hint" id="homeSyncStatus">숫자는 <b>이 폰에서 완료한 것</b>만 봅니다. 다른 사람 건은 앱에 합쳐지지 않습니다. 원본은 거점 완료 때 받는 <b>사진 zip + 일지 엑셀</b>입니다.</div>
+            <button type="button" class="btn btn-secondary btn-small" id="homeSyncBtn" onclick="syncTeamNow(false)" style="margin:8px 0 4px;">🔄 진행 새로고침 (시트 기준)</button>
+            <div style="font-size:11px;color:#888;margin-bottom:8px;">시트 연동 ON일 때만 통합일지 완료분으로 남은 거·진행을 맞춥니다.</div>
             <a id="openFreshLink" href="https://jws1004x21-commits.github.io/ev-/index.html?v=4.99&fresh=1" style="display:none;" aria-hidden="true"></a>
 
             <div id="selectScreen">
@@ -1640,6 +1642,7 @@
                         <div class="text" id="routeSummaryText"></div>
                     </div>
                     <div class="text" id="routeSyncStatus" style="font-size:12px;color:#aaa;margin:8px 0;">완료 표시는 이 폰 기록 기준입니다. 다른 사람 건은 저녁에 zip·엑셀로 모읍니다.</div>
+                    <button type="button" class="btn btn-secondary" id="routeSyncBtn" onclick="syncTeamNow(false)" style="margin-bottom:8px;">🔄 진행 새로고침 (시트 기준)</button>
                     <button class="btn btn-secondary" id="routeShareBtn" disabled>📤 목록 보내기</button>
                     <button class="btn btn-secondary" id="routeDownloadBtn" disabled>📥 엑셀로 내려받기</button>
                 </div>
@@ -1744,6 +1747,7 @@
                             <div style="font-size:12px;color:#aaa;margin-top:6px;" id="googleSyncHint">꺼진 동안에는 시트로 보내지 않습니다. 드라이브는 사용하지 않습니다.</div>
                         </div>
                         <div class="text" style="font-size:12px;color:#fdba74;margin-bottom:10px;" id="pendingSyncStatus"></div>
+                        <button class="btn btn-secondary" onclick="syncTeamNow(false)">🔄 진행 새로고침 (시트 기준)</button>
                         <button class="btn btn-secondary" onclick="testGoogleLink()">구글 시트 연결 테스트</button>
                         <button class="btn btn-secondary" onclick="retryPendingUploads()">대기 시트 재전송</button>
                         <button class="btn btn-secondary" onclick="syncTodayToSheetNow()">오늘분 통합시트만 전송</button>
@@ -1941,9 +1945,9 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="seed_prior_completed.js?v=5.11"></script>
+    <script src="seed_prior_completed.js?v=5.12"></script>
     <script>
-        const APP_VERSION = '5.11';
+        const APP_VERSION = '5.12';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -3647,29 +3651,38 @@
 
         async function syncTeamNow(quiet) {
             const el = document.getElementById('homeSyncStatus');
-            const btn = document.getElementById('homeSyncBtn');
+            const routeEl = document.getElementById('routeSyncStatus');
+            const btns = [
+                document.getElementById('homeSyncBtn'),
+                document.getElementById('routeSyncBtn')
+            ].filter(Boolean);
             if (!isGoogleSyncEnabled()) {
-                if (el) el.textContent = '구글 연동 보류 중 · 이 폰에 저장된 점검만 표시합니다.';
+                const msg = '시트 연동 OFF · 이 폰 기록만 표시합니다. 설정→구글 시트만 연동을 켜세요.';
+                if (el) el.textContent = msg;
+                if (routeEl) routeEl.textContent = msg;
+                if (!quiet) alert(msg);
                 updatePendingSyncStatus();
                 updateStats();
                 return;
             }
             if (el && !quiet) el.textContent = '구글 시트 공통 기록 맞추는 중...';
-            if (btn) btn.disabled = true;
+            if (routeEl && !quiet) routeEl.textContent = '시트 기준으로 진행 맞추는 중...';
+            btns.forEach((btn) => { btn.disabled = true; });
             try {
                 await flushPendingSync(quiet ? null : el);
             } catch (err) {}
             await fetchTeamProgress(true);
-            if (btn) btn.disabled = false;
+            btns.forEach((btn) => { btn.disabled = false; });
             const n = (state.teamProgress || []).length;
             const when = new Date().toLocaleTimeString();
-            if (el) {
-                el.textContent = n
-                    ? `동기화됨 · 팀 완료 ${n}건 · ${when} · 다른 사람도 동기화하면 같은 숫자로 맞춰집니다.`
-                    : `동기화 시도함 · ${when} · 시트에 완료가 없거나 인터넷을 확인하세요.`;
-            }
+            const msg = n
+                ? (`동기화됨 · 시트 완료 ${n}건 · ${when}`)
+                : (`동기화 시도함 · ${when} · 시트에 완료가 없거나 인터넷을 확인하세요.`);
+            if (el) el.textContent = msg;
+            if (routeEl) routeEl.textContent = msg;
             updatePendingSyncStatus();
             updateStats();
+            try { renderRoutePlan(); } catch (err) {}
         }
 
         async function openStatsPlaces(mode) {
