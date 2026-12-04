@@ -1947,9 +1947,9 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="seed_prior_completed.js?v=5.17"></script>
+    <script src="seed_prior_completed.js?v=5.18"></script>
     <script>
-        const APP_VERSION = '5.17';
+        const APP_VERSION = '5.18';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -6949,7 +6949,7 @@
             let sw;
             let sh;
             const video = document.getElementById('liveCameraVideo');
-            const preview = (opts.matchPreview !== false && video && video.videoWidth && liveCameraOpen())
+            const preview = (opts.matchPreview === true && video && video.videoWidth && liveCameraOpen())
                 ? visibleSourceRect(video, { square: square })
                 : null;
             if (preview) {
@@ -7204,7 +7204,7 @@
                 const blob = await captureStillBlob(video);
                 if (blob && blob.size) {
                     const file = new File([blob], 'shot.jpg', { type: blob.type || 'image/jpeg' });
-                    const added = await addFiles([file], wantSquarePhoto(currentPhotoId));
+                    const added = await addFiles([file], wantSquarePhoto(currentPhotoId), true);
                     if (added > 0) {
                         const thumb = document.getElementById('liveCameraThumb');
                         if (thumb.src && thumb.src.startsWith('blob:')) URL.revokeObjectURL(thumb.src);
@@ -7333,7 +7333,7 @@
             persistWorking();
         }
 
-        async function addFiles(fileList, square) {
+        async function addFiles(fileList, square, fromLive) {
             const photoId = currentPhotoId;
             const type = photoTypeById(photoId);
             if (!photoId || !type || !fileList || !fileList.length) return 0;
@@ -7352,7 +7352,9 @@
                     maxEdge: maxEdge,
                     quality: quality,
                     zoom: cameraZoom,
-                    hardwareZoom: range.hardware
+                    hardwareZoom: range.hardware,
+                    // 라이브 셔터만 미리보기 구도 일치. 앨범·기본카메라는 중앙 크롭
+                    matchPreview: !!fromLive
                 });
                 const thumb = await compressImage(full, 720, 0.7);
                 const blurry = meter && (await blurScore(full)) < 60;

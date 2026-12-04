@@ -1,5 +1,5 @@
-// v5.17: 카메라 저장 구도를 미리보기와 동일하게
-const SW_VER = '5.17';
+// v5.18: 미리보기 구도 일치는 라이브 셔터에만 적용
+const SW_VER = '5.18';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',
