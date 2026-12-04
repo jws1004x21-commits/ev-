@@ -1549,8 +1549,9 @@
                                     <input type="text" class="form-input" id="meterGround" inputmode="decimal" placeholder="접지 사진의 숫자">
                                 </div>
                                 <div class="form-group charger-no-field">
-                                    <label class="form-label">충전기</label>
-                                    <input type="text" class="form-input" id="logChargerNo" placeholder="1~4" inputmode="numeric">
+                                    <label class="form-label">충전기번호</label>
+                                    <input type="text" class="form-input" id="logChargerNo" placeholder="1~4 또는 5~8" inputmode="text" autocomplete="off" enterkeyhint="done">
+                                    <div style="font-size:11px;color:#888;margin-top:4px;">물결(~) 입력 가능 · 예) 1~4</div>
                                 </div>
                                 <div class="form-group meter-no-field">
                                     <label class="form-label">계량기 번호 (명판 숫자 전부)</label>
@@ -1946,9 +1947,9 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="seed_prior_completed.js?v=5.15"></script>
+    <script src="seed_prior_completed.js?v=5.16"></script>
     <script>
-        const APP_VERSION = '5.15';
+        const APP_VERSION = '5.16';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -4849,8 +4850,11 @@
             const buckets = extraBuckets(state.region, state.city, state.station, zone.id);
             if (state.expansionInspect) return buckets.separate ? ('증설 ' + buckets.separate + '대') : '';
             let start = 1;
-            for (let i = 0; i < (state.selectedZoneIdx || 0); i++) start += Number(zones[i].chargers) || 0;
-            const count = Number(zone.chargers) || 1;
+            for (let i = 0; i < (state.selectedZoneIdx || 0); i++) {
+                start += (Number(zones[i].chargers) || 0) + (Number(zones[i].extraChargers) || 0);
+            }
+            // 추가 거점 포함: 대수만큼 1~2, 3~5 처럼 물결(~)로 자동 기입
+            const count = (Number(zone.chargers) || 0) || 1;
             const end = start + count - 1;
             const main = start === end ? String(start) : (start + '~' + end);
             return buckets.withBase ? (main + ' +증설 ' + buckets.withBase + '대') : main;
@@ -6452,7 +6456,11 @@
                             + `<textarea class="form-input" data-meter="${id}" data-label="${label}" rows="3" placeholder="${htmlEscape(ph)}">${htmlEscape(raw)}</textarea></div>`;
                     }
                     const val = raw.replace(/"/g, '&quot;');
-                    return `<div${cls}><label class="form-label">${label}</label><input class="form-input" data-meter="${id}" data-label="${label}" value="${val}" placeholder="${ph}"></div>`;
+                    // 충전기번호는 ~ 입력을 위해 숫자키보드 금지
+                    const extra = (id === 'logChargerNo')
+                        ? ' inputmode="text" autocomplete="off"'
+                        : '';
+                    return `<div${cls}><label class="form-label">${label}</label><input class="form-input" data-meter="${id}" data-label="${label}" value="${val}" placeholder="${ph}"${extra}></div>`;
                 };
                 const thumbsOf = (id) => {
                     const shots = photosOf(id);
@@ -6490,7 +6498,7 @@
                     <div class="meter-grid" style="margin-top:8px;">
                         ${fieldInput('logMccb', '차단기(MCCB) 용량', '예: 50A / 75A / 125A', 'form-group meter-mccb-field')}
                         ${fieldInput('meterGround', '접지', '저항 사진의 숫자', 'form-group meter-ground-field')}
-                        ${fieldInput('logChargerNo', '충전기', '1~4', 'form-group charger-no-field')}
+                        ${fieldInput('logChargerNo', '충전기번호 (1~4)', '1~4', 'form-group charger-no-field')}
                         ${fieldInput('logMeterNo', '계량기 번호 (숫자만 OK)', '354502616602209', 'form-group meter-no-field')}
                         ${fieldInput('memoInput', '비고 (일지 비고란 · 수정·삭제 가능)', '사진촬영불가, 이상내용 등', 'form-group meter-mccb-field')}
                     </div>

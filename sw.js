@@ -1,5 +1,5 @@
-// v5.15: 추가거점(2·3거점) 통합 zip 폴더 분리
-const SW_VER = '5.15';
+// v5.16: 충전기번호 ~ 입력 가능(숫자키보드 해제)
+const SW_VER = '5.16';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',
