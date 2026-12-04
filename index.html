@@ -1947,9 +1947,9 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="seed_prior_completed.js?v=5.19"></script>
+    <script src="seed_prior_completed.js?v=5.20"></script>
     <script>
-        const APP_VERSION = '5.19';
+        const APP_VERSION = '5.20';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -7039,6 +7039,13 @@
             await focusBeforeShot();
             // 셔터 직전 잠깐 기다려 흔들림·초점 안정
             await waitMs(90);
+            // 미리보기 영상 프레임을 그대로 저장 = 보이는 구도와 100% 동일.
+            // (ImageCapture.takePhoto는 센서 전체/다른 화각으로 찍혀 '멀리서 찍은 것'처럼 저장되던 원인)
+            if (video && video.videoWidth) {
+                const canvas = captureCanvasFromVideo(video, false);
+                const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.95));
+                if (blob && blob.size) return blob;
+            }
             const track = cameraTrack();
             if (track && typeof ImageCapture === 'function') {
                 try {
@@ -7046,8 +7053,7 @@
                     if (blob && blob.size) return blob;
                 } catch (err) {}
             }
-            const canvas = captureCanvasFromVideo(video, false);
-            return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+            return null;
         }
 
         async function recoverLiveCamera() {

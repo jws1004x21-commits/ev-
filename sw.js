@@ -1,5 +1,5 @@
-// v5.19: 저장 구도를 센서/영상 비율 차이까지 반영해 미리보기와 일치
-const SW_VER = '5.19';
+// v5.20: 셔터 사진을 미리보기 영상 프레임 그대로 저장(멀어 보임 해결)
+const SW_VER = '5.20';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',
