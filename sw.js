@@ -1,5 +1,5 @@
-// v5.14: 로컬날짜·진행키·시트 v20 대응
-const SW_VER = '5.14';
+// v5.15: 추가거점(2·3거점) 통합 zip 폴더 분리
+const SW_VER = '5.15';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',

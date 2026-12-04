@@ -1946,9 +1946,9 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="seed_prior_completed.js?v=5.14"></script>
+    <script src="seed_prior_completed.js?v=5.15"></script>
     <script>
-        const APP_VERSION = '5.14';
+        const APP_VERSION = '5.15';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -2734,35 +2734,77 @@
             return done + '/' + zones.length;
         }
 
-        async function collectStationPackItems(region, city, station, date) {
-            date = date || todayStamp();
-            const daily = (await idbGet('daily-' + date)) || { items: [] };
-            const byZone = new Map();
-            (daily.items || []).forEach((it) => {
-                const r = it && it.record;
-                if (!r || r.station !== station || !cityMatches(r.city, city)) return;
-                const key = String(r.zoneId || r.zoneName || r.zoneIndex || '');
-                if (!key) return;
-                byZone.set(key, it);
+        function stationPackItemKey(r) {
+            if (!r) return '';
+            if (r.zoneId) return 'id:' + String(r.zoneId);
+            return [
+                r.added ? 'a' : (r.expansion ? 'e' : 'b'),
+                String(r.zoneIndex || ''),
+                String(r.zoneName || '')
+            ].join('|');
+        }
+
+        function stationPackPhotoScore(it) {
+            const photos = (it && it.photos) || {};
+            let n = 0;
+            Object.keys(photos).forEach((id) => {
+                (photos[id] || []).forEach((p) => {
+                    if (p && p.data && String(p.data).startsWith('data:')) n += 1;
+                });
             });
-            // 기록은 있는데 사진 팩이 없으면 행만이라도 엑셀에 넣기
+            return n;
+        }
+
+        function mergeStationPackItem(byZone, it) {
+            const r = it && it.record;
+            if (!r) return;
+            const key = stationPackItemKey(r);
+            if (!key) return;
+            const prev = byZone.get(key);
+            if (!prev || stationPackPhotoScore(it) >= stationPackPhotoScore(prev)) {
+                byZone.set(key, it);
+            }
+        }
+
+        async function collectStationPackItems(region, city, station, date, opts) {
+            opts = opts || {};
+            date = date || todayStamp();
+            const byZone = new Map();
+            const takeDaily = async (day) => {
+                const daily = (await idbGet('daily-' + day)) || { items: [] };
+                (daily.items || []).forEach((it) => {
+                    const r = it && it.record;
+                    if (!r || r.station !== station || !cityMatches(r.city, city)) return;
+                    mergeStationPackItem(byZone, it);
+                });
+            };
+            await takeDaily(date);
+            // 같은 날 다른 키로만 저장된 추가거점 보완
+            if (opts.allDates) {
+                const index = ((await idbGet('daily-index')) || []).slice().reverse();
+                for (let i = 0; i < Math.min(index.length, 14); i++) {
+                    if (index[i] === date) continue;
+                    await takeDaily(index[i]);
+                }
+            }
             const addRecordOnly = (r) => {
                 if (!r || r.station !== station || !cityMatches(r.city, city)) return;
-                if (String(r.date || '').substring(0, 10) !== date) return;
-                const key = String(r.zoneId || r.zoneName || r.zoneIndex || '');
+                if (!opts.allDates && String(r.date || '').substring(0, 10) !== date) return;
+                const key = stationPackItemKey(r);
                 if (!key || byZone.has(key)) return;
                 byZone.set(key, { record: r, photos: {} });
             };
             (state.completedZones || []).forEach(addRecordOnly);
             (state.allHistory || []).forEach(addRecordOnly);
             const items = Array.from(byZone.values());
-            items.sort((a, b) => (Number(a.record.zoneIndex) || 0) - (Number(b.record.zoneIndex) || 0));
+            items.sort((a, b) => (Number(a.record.zoneIndex) || 0) - (Number(b.record.zoneIndex) || 0)
+                || String(a.record.zoneName || '').localeCompare(String(b.record.zoneName || ''), 'ko'));
             return items;
         }
 
-        async function buildStationPackFile(region, city, station, date) {
+        async function buildStationPackFile(region, city, station, date, opts) {
             date = date || todayStamp();
-            const items = await collectStationPackItems(region, city, station, date);
+            const items = await collectStationPackItems(region, city, station, date, opts || { allDates: true });
             if (!items.length) return null;
             const xlsxRows = items.map((it) => recordToLogRow(it.record));
             const xlsxBytes = dailyLogXlsxBytes(date, xlsxRows);
@@ -2824,20 +2866,21 @@
             const region = opts.region || state.region;
             const city = opts.city || state.city;
             const station = opts.station || state.station;
-            const date = opts.date || todayStamp();
+            let date = opts.date || todayStamp();
             const status = document.getElementById('stationPackStatus');
             if (!station) {
                 alert('충전소를 먼저 고르세요.');
                 return null;
             }
             if (status) status.textContent = '충전소 묶음 만드는 중…';
-            let pack = await buildStationPackFile(region, city, station, date);
+            // allDates: 추가 거점(2·3거점)까지 같은 충전소 묶음에 합침
+            let pack = await buildStationPackFile(region, city, station, date, { allDates: true });
             // 수동 묶음: 오늘 기록이 없으면 최근 일일팩에서 같은 충전소 찾기
             if (!pack && !opts.date) {
                 const index = ((await idbGet('daily-index')) || []).slice().reverse();
                 for (let i = 0; i < index.length; i++) {
                     if (index[i] === date) continue;
-                    pack = await buildStationPackFile(region, city, station, index[i]);
+                    pack = await buildStationPackFile(region, city, station, index[i], { allDates: true });
                     if (pack) {
                         date = index[i];
                         break;
@@ -7671,15 +7714,34 @@
 
         function zoneLabel(record) {
             const place = String((record && record.zoneName) || '').trim();
-            if (record && record.expansion) return place ? `증설 · ${place}` : '증설';
-            if (record && record.added) return place ? `추가 · ${place}` : '추가';
+            if (record && record.expansion) {
+                const n = Number(record.zoneIndex) || 0;
+                if (n > 0) return place ? `${n}거점(증설) · ${place}` : `${n}거점(증설)`;
+                return place ? `증설 · ${place}` : '증설';
+            }
+            if (record && record.added) {
+                // 추가 거점도 2거점·3거점으로 구분해 통합 zip에서 안 덮이게
+                const n = Number(record.zoneIndex) || 0;
+                if (n > 0) return place ? `${n}거점 · ${place}` : `${n}거점`;
+                return place ? `추가 · ${place}` : '추가';
+            }
             const n = Number(record && record.zoneIndex) || 1;
             return place ? `${n}거점 · ${place}` : `${n}거점`;
         }
 
         function folderForLabel(record) {
-            if (record && record.expansion) return '증설';
-            if (record && record.added) return '추가';
+            if (record && record.expansion) {
+                const n = Number(record.zoneIndex) || 0;
+                if (n > 0) return n + '거점_증설';
+                const name = String(record.zoneName || '').trim();
+                return name ? ('증설_' + folderSafe(name)) : '증설';
+            }
+            if (record && record.added) {
+                const n = Number(record.zoneIndex) || 0;
+                if (n > 0) return n + '거점';
+                const name = String(record.zoneName || '').trim();
+                return name ? ('추가_' + folderSafe(name)) : '추가';
+            }
             return zoneFolderName(((Number(record && record.zoneIndex) || 1) - 1), (record && record.zoneName) || '');
         }
 
