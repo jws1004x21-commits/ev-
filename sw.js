@@ -1,5 +1,5 @@
-// v5.18: 미리보기 구도 일치는 라이브 셔터에만 적용
-const SW_VER = '5.18';
+// v5.19: 저장 구도를 센서/영상 비율 차이까지 반영해 미리보기와 일치
+const SW_VER = '5.19';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',

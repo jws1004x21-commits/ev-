@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
@@ -1947,9 +1947,9 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="seed_prior_completed.js?v=5.18"></script>
+    <script src="seed_prior_completed.js?v=5.19"></script>
     <script>
-        const APP_VERSION = '5.18';
+        const APP_VERSION = '5.19';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -6888,8 +6888,9 @@
             const H = rect.height;
             if (!W || !H) return { sx: 0, sy: 0, sw: vw, sh: vh, vw, vh };
 
-            // cover: 영상이 스테이지를 덮도록 확대
-            const cover = Math.max(W / vw, H / vh);
+            // 1:1 모드는 cover(영상이 스테이지를 덮음), 그 외는 contain(영상 전체가 보임)
+            const isCover = !!opts.square;
+            const cover = isCover ? Math.max(W / vw, H / vh) : Math.min(W / vw, H / vh);
             const offX = (W - vw * cover) / 2;
             const offY = (H - vh * cover) / 2;
 
@@ -6954,10 +6955,20 @@
                 : null;
             if (preview) {
                 // 미리보기에 보이던 구도 = 저장 구도 (멀어 보이는 문제 해소)
-                const rx = bw / preview.vw;
-                const ry = bh / preview.vh;
-                sx = preview.sx * rx;
-                sy = preview.sy * ry;
+                // takePhoto 원본(센서 전체, 예 3:4)과 미리보기 영상(예 9:16)은 비율이 달라서
+                // 영상 비율만큼 원본 중앙을 잘라낸 영역을 "미리보기 전체"로 보고 환산한다.
+                const va = preview.vw / preview.vh;
+                const ba = bw / bh;
+                let baseW = bw;
+                let baseH = bh;
+                if (ba > va) baseW = bh * va;
+                else baseH = bw / va;
+                const baseX = (bw - baseW) / 2;
+                const baseY = (bh - baseH) / 2;
+                const rx = baseW / preview.vw;
+                const ry = baseH / preview.vh;
+                sx = baseX + preview.sx * rx;
+                sy = baseY + preview.sy * ry;
                 sw = preview.sw * rx;
                 sh = preview.sh * ry;
             } else {
