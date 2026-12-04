@@ -1563,7 +1563,7 @@
                         </div>
                         <div class="form-group" style="margin-top:16px;">
                             <label class="form-label">📝 비고</label>
-                            <textarea class="form-textarea" id="memoInput" placeholder="보안상 촬영 불가, 이상 내용 등 → 일지 엑셀 비고란에 들어갑니다"></textarea>
+                            <textarea class="form-textarea" id="memoInput" placeholder="거점 위치(동) 기본 입력됨 · 실제와 다르면 지우고 고쳐 쓰세요 (예: 105동 앞 → 104동)"></textarea>
                         </div>
                     </div>
                 </div>
@@ -1947,9 +1947,9 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="seed_prior_completed.js?v=5.20"></script>
+    <script src="seed_prior_completed.js?v=5.21"></script>
     <script>
-        const APP_VERSION = '5.20';
+        const APP_VERSION = '5.21';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -4765,7 +4765,7 @@
                 state.photoData = {};
                 state.photoExempt = false;
                 photoTypes.forEach((p) => { state.photoData[p.id] = []; });
-                document.getElementById('memoInput').value = '';
+                document.getElementById('memoInput').value = defaultZoneMemo(zone);
                 clearMeterFields();
                 inspectZoneKey = currentZoneKey();
                 document.getElementById('uploadStatus').textContent = '';
@@ -4814,7 +4814,7 @@
                 state.photoData = {};
                 state.photoExempt = false;
                 photoTypes.forEach(p => { state.photoData[p.id] = []; });
-                document.getElementById('memoInput').value = '';
+                document.getElementById('memoInput').value = defaultZoneMemo(zone);
                 clearMeterFields();
                 inspectZoneKey = key;
             }
@@ -4955,7 +4955,7 @@
             selectZone(state.selectedZone, idx);
             state.photoData = {};
             photoTypes.forEach((p) => { state.photoData[p.id] = []; });
-            document.getElementById('memoInput').value = memoWithoutTemp(record.memo || '');
+            document.getElementById('memoInput').value = memoWithoutTemp(record.memo || '') || defaultZoneMemo(zones[idx]);
             fillMeterFields(record);
             state.originalDate = record.date || '';
             inspectZoneKey = currentZoneKey();
@@ -5358,6 +5358,14 @@
                 img.onerror = () => resolve(999);
                 img.src = dataUrl;
             });
+        }
+
+        // 새 점검 시작 시 비고 기본값 = 이 거점 위치(예: 105동 지하 2층). 실제와 다르면 지우고 고쳐 씀.
+        function defaultZoneMemo(zone) {
+            const name = String((zone && zone.name) || '').trim();
+            // 동·층 정보가 없는 막연한 이름은 비고에 넣지 않음
+            if (!name || name === '주차장') return '';
+            return name;
         }
 
         function memoWithoutTemp(memo) {
@@ -6481,7 +6489,7 @@
                     : '분전반 사진을 보고 MCCB·계량기·접지저항을 직접 적으세요. 사진 자동인식은 하지 않습니다.';
                 const autoCard = `<div class="review-block">
                     <h4>일지 엑셀에 들어가는 항목</h4>
-                    <div class="review-guide">국소명 · 거점 · 충전기 수 · 충전기 번호. 비고는 아래 입력칸만 들어가며, 지우거나 고쳐 쓸 수 있습니다.</div>
+                    <div class="review-guide">국소명 · 거점 · 충전기 수 · 충전기 번호. 비고는 거점 위치(동)가 기본 입력되며, 실제와 다르면 지우고 고쳐 쓸 수 있습니다.</div>
                     <div style="font-size:14px;line-height:1.7;">
                         국소명 ${htmlEscape(state.station || '')}<br>
                         거점 ${htmlEscape(place.zone || '')}<br>

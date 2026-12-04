@@ -1,5 +1,5 @@
-// v5.20: 셔터 사진을 미리보기 영상 프레임 그대로 저장(멀어 보임 해결)
-const SW_VER = '5.20';
+// v5.21: 비고 기본값=거점 위치(동), 수정·삭제 가능
+const SW_VER = '5.21';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',
