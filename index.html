@@ -1947,9 +1947,9 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="seed_prior_completed.js?v=5.16"></script>
+    <script src="seed_prior_completed.js?v=5.17"></script>
     <script>
-        const APP_VERSION = '5.16';
+        const APP_VERSION = '5.17';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -5305,14 +5305,14 @@
         }
 
         function cameraHintFor(photoId) {
-            if (photoId === 'overview') return '전경 · 화면에 보이는 그대로 저장';
-            if (photoId === 'charger') return '정사각 화면 그대로 저장 · 충전기가 잘 보이게';
-            if (photoId === 'panel') return '정사각 화면 그대로 · MCCB·계량기 확인용';
-            if (photoId === 'resistance') return '정사각 화면 그대로 · 접지 숫자 크게';
-            if (photoId === 'voltage') return '정사각 화면 그대로 · 전압 숫자 크게';
-            if (photoId === 'insulation') return '정사각 화면 그대로 · 절연 숫자 크게';
-            if (photoId === 'issue') return '정사각 화면 그대로 · 기타사진';
-            return '화면에 보이는 정사각 그대로 저장 (거리로 비율 맞출 필요 없음)';
+            if (photoId === 'overview') return '전경 · 지금 화면에 보이는 구도 그대로 저장';
+            if (photoId === 'charger') return '지금 보이는 1:1 그대로 저장 · 충전기가 잘 보이게';
+            if (photoId === 'panel') return '지금 보이는 1:1 그대로 · MCCB·계량기 확인용';
+            if (photoId === 'resistance') return '지금 보이는 1:1 그대로 · 접지 숫자 크게';
+            if (photoId === 'voltage') return '지금 보이는 1:1 그대로 · 전압 숫자 크게';
+            if (photoId === 'insulation') return '지금 보이는 1:1 그대로 · 절연 숫자 크게';
+            if (photoId === 'issue') return '지금 보이는 1:1 그대로 · 기타사진';
+            return '화면에 보이는 그대로 저장됩니다';
         }
 
         function showCameraWarn(msg) {
@@ -6875,6 +6875,61 @@
             return img;
         }
 
+        // 미리보기(object-fit:cover + 1:1 마스크 ± 화면확대)에 보이는 영역을 원본 좌표로 환산
+        function visibleSourceRect(video, opts) {
+            opts = opts || {};
+            const vw = Number(video && video.videoWidth) || 0;
+            const vh = Number(video && video.videoHeight) || 0;
+            if (!vw || !vh) return null;
+            const stage = document.getElementById('liveCameraGesture') || document.getElementById('liveCamera');
+            if (!stage) return { sx: 0, sy: 0, sw: vw, sh: vh, vw, vh };
+            const rect = stage.getBoundingClientRect();
+            const W = rect.width;
+            const H = rect.height;
+            if (!W || !H) return { sx: 0, sy: 0, sw: vw, sh: vh, vw, vh };
+
+            // cover: 영상이 스테이지를 덮도록 확대
+            const cover = Math.max(W / vw, H / vh);
+            const offX = (W - vw * cover) / 2;
+            const offY = (H - vh * cover) / 2;
+
+            let viewL = 0;
+            let viewT = 0;
+            let viewW = W;
+            let viewH = H;
+            if (opts.square) {
+                const square = document.getElementById('liveCameraSquare');
+                const sr = square ? square.getBoundingClientRect() : null;
+                const side = sr ? Math.min(sr.width, sr.height) : Math.min(W, H);
+                const cx = sr ? (sr.left + sr.width / 2) : (rect.left + W / 2);
+                const cy = sr ? (sr.top + sr.height / 2) : (rect.top + H / 2);
+                viewL = cx - rect.left - side / 2;
+                viewT = cy - rect.top - side / 2;
+                viewW = side;
+                viewH = side;
+            }
+
+            // CSS scale 화면확대(하드웨어 줌 아닐 때): 스테이지 중심 기준
+            const range = cameraZoomRange();
+            const soft = (!range.hardware && cameraZoom > 1.05) ? cameraZoom : 1;
+            if (soft > 1.05) {
+                viewL = W / 2 + (viewL - W / 2) / soft;
+                viewT = H / 2 + (viewT - H / 2) / soft;
+                viewW = viewW / soft;
+                viewH = viewH / soft;
+            }
+
+            let sx = (viewL - offX) / cover;
+            let sy = (viewT - offY) / cover;
+            let sw = viewW / cover;
+            let sh = viewH / cover;
+            sx = Math.max(0, Math.min(vw - 1, sx));
+            sy = Math.max(0, Math.min(vh - 1, sy));
+            sw = Math.max(1, Math.min(vw - sx, sw));
+            sh = Math.max(1, Math.min(vh - sy, sh));
+            return { sx, sy, sw, sh, vw, vh };
+        }
+
         async function encodeShotBlob(blob, opts) {
             opts = opts || {};
             const square = !!opts.square;
@@ -6888,17 +6943,42 @@
                 if (bmp.close) try { bmp.close(); } catch (err) {}
                 return readFile(blob instanceof File ? blob : new File([blob], 'shot.jpg', { type: 'image/jpeg' }));
             }
-            let sw = bw / softZoom;
-            let sh = bh / softZoom;
-            let sx = (bw - sw) / 2;
-            let sy = (bh - sh) / 2;
-            if (square) {
-                const side = Math.min(sw, sh);
-                sx += (sw - side) / 2;
-                sy += (sh - side) / 2;
-                sw = side;
-                sh = side;
+
+            let sx;
+            let sy;
+            let sw;
+            let sh;
+            const video = document.getElementById('liveCameraVideo');
+            const preview = (opts.matchPreview !== false && video && video.videoWidth && liveCameraOpen())
+                ? visibleSourceRect(video, { square: square })
+                : null;
+            if (preview) {
+                // 미리보기에 보이던 구도 = 저장 구도 (멀어 보이는 문제 해소)
+                const rx = bw / preview.vw;
+                const ry = bh / preview.vh;
+                sx = preview.sx * rx;
+                sy = preview.sy * ry;
+                sw = preview.sw * rx;
+                sh = preview.sh * ry;
+            } else {
+                // 앨범 선택 등: 기존 중앙 크롭
+                sw = bw / softZoom;
+                sh = bh / softZoom;
+                sx = (bw - sw) / 2;
+                sy = (bh - sh) / 2;
+                if (square) {
+                    const side = Math.min(sw, sh);
+                    sx += (sw - side) / 2;
+                    sy += (sh - side) / 2;
+                    sw = side;
+                    sh = side;
+                }
             }
+            sx = Math.max(0, Math.min(bw - 1, sx));
+            sy = Math.max(0, Math.min(bh - 1, sy));
+            sw = Math.max(1, Math.min(bw - sx, sw));
+            sh = Math.max(1, Math.min(bh - sy, sh));
+
             const scale = Math.min(1, maxEdge / Math.max(sw, sh));
             const canvas = document.createElement('canvas');
             canvas.width = Math.max(1, Math.round(sw * scale));

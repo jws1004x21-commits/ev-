@@ -1,5 +1,5 @@
-// v5.16: 충전기번호 ~ 입력 가능(숫자키보드 해제)
-const SW_VER = '5.16';
+// v5.17: 카메라 저장 구도를 미리보기와 동일하게
+const SW_VER = '5.17';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',
