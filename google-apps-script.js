@@ -1,5 +1,5 @@
 /**
- * 충전소 점검앱 v21 — Google Apps Script
+ * 충전소 점검앱 v22 — Google Apps Script
  *
  * 사용법:
  * 1. 구글 시트 → 확장 프로그램 → Apps Script
@@ -8,7 +8,8 @@
  * 4. 배포 → 배포 관리 → 연필(수정) → 버전: 새 버전 → 배포
  * 5. 권한: 시트만 쓰면 드라이브 폴더 권한은 사실상 불필요(사진은 폰 zip)
  *
- * 현재 배포 버전: v21
+ * 현재 배포 버전: v22
+ * - v22: 한 거점 = 한 줄(날짜가 달라도 같은 국소·거점은 같은 줄 덮어쓰기)
  * - v21: 비고란 = 앱 비고칸 그대로(거점명 자동 덧붙임 제거, 삭제·수정 반영)
  * - 일지 = 「통합일지」단일
  * - 열 = 종이양식 9열 + 권역·시군구·점검자
@@ -27,7 +28,7 @@ function setupDrive() {
 function doGet(e) {
   var action = e && e.parameter && e.parameter.action;
   var p = e.parameter || {};
-  var payload = { ok: true, version: 'v21', message: '충전소 점검 서버 정상 · 일지=통합일지 · 계량기텍스트' };
+  var payload = { ok: true, version: 'v22', message: '충전소 점검 서버 정상 · 일지=통합일지 · 계량기텍스트' };
   if (action === 'progress') {
     payload.progress = loadProgress_();
     payload.locks = loadLocks_();
@@ -124,7 +125,7 @@ function doPost(e) {
     var action = data.action || 'complete';
 
     if (action === 'ping') {
-      return json_({ ok: true, version: 'v21' });
+      return json_({ ok: true, version: 'v22' });
     }
 
     if (action === 'photo') {
@@ -300,13 +301,14 @@ function findUnifiedLogRow_(sheet, data) {
     if (!(cell === zone || normalizeZoneKey_(cell) === wantZone || normalizeZoneKey_(formatLogZone_({ zone: cell })) === wantZone)) {
       continue;
     }
-    if (date) {
-      if (String(values[i][0] || '').substring(0, 10) === date) return i + 1;
-    } else {
-      lastHit = i + 1;
-    }
+    if (date && String(values[i][0] || '').substring(0, 10) === date) return i + 1;
+    lastHit = i + 1;
   }
-  return lastHit;
+  // v22: 한 거점 = 한 줄. 날짜가 달라도 같은 국소·거점(번호 거점)이면 같은 줄을 덮어씀.
+  // '추가'/'증설'처럼 번호 없는 이름은 서로 다른 거점일 수 있어 날짜까지 같을 때만 덮어씀.
+  if (!date) return lastHit;
+  if (/\d/.test(zone)) return lastHit;
+  return 0;
 }
 
 function paperRemark_(data) {
