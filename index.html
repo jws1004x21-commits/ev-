@@ -1524,7 +1524,7 @@
                             <div class="text">충전기 <strong id="chargerCount"></strong>대 | 제조사: <span id="makerInfo"></span></div>
                         </div>
                         <div style="font-weight:600;font-size:14px;margin-bottom:4px;">사진 촬영 — 장수 제한 없음</div>
-                        <div style="font-size:12px;color:#aaa;margin-bottom:8px;">순서: <b>전경 → 충전기 → 분전반 → 접지 → 전압 → 절연 → 기타사진</b>. 전경만 가로·세로 자유, 나머지는 <b>1:1</b>. MCCB·계량기번호는 <b>직접 입력</b>.</div>
+                        <div style="font-size:12px;color:#aaa;margin-bottom:8px;">순서: <b>전경 → 충전기 → 분전반 → 접지 → 전압 → 절연 → 특이사항 → 점검결과보고서</b>. 전경·결과보고서는 비율 자유(결과보고서는 스캔), 나머지는 <b>1:1</b>. MCCB·계량기번호는 <b>직접 입력</b>.</div>
                         <div id="editBanner" class="edit-banner hidden">완료된 거점입니다. 수정 후 다시 완료하면 이 폰 기록이 바뀝니다.</div>
                         <div class="form-group" style="margin-bottom:10px;">
                             <label class="form-label">점검자 이름 (필수)</label>
@@ -1847,7 +1847,7 @@
                     <li>아래 <b>점검 메모</b> 복사 → 메모장·카톡</li>
                     <li>거점마다 메모 + 사진 세트</li>
                 </ol>
-                <div class="tip">필수: 전경·충전기·분전반·접지·전압·절연 · 기타사진은 선택</div>
+                <div class="tip">필수: 전경·충전기·분전반·접지·전압·절연 · 특이사항·점검결과보고서는 선택</div>
             </div>
             <div class="manual-sec">
                 <h3>빠른 실행</h3>
@@ -1883,7 +1883,7 @@
                 <ol>
                     <li>홈에서 <b>이름</b> 적기</li>
                     <li>지역 · 시군 · 충전소 · 거점 고르기 → <b>점검 시작</b></li>
-                    <li>사진: 전경 → 충전기 → 분전반 → 접지 → 전압 → 절연 → 기타사진</li>
+                    <li>사진: 전경 → 충전기 → 분전반 → 접지 → 전압 → 절연 → 특이사항 → 점검결과보고서(사인 받은 A4 · 찍거나 앨범에서 올리면 자동 스캔)</li>
                     <li>전경만 자유 비율, 나머지 사진은 <b>1:1</b></li>
                     <li>MCCB · 접지 · 계량기번호(<b>명판 전부</b>) · 충전기번호 · 비고는 직접 입력</li>
                 </ol>
@@ -1897,7 +1897,7 @@
                     <li>폴더: <b>국소명 / 1거점 / 접지1.jpg</b> 형식 (HTML 등 불필요 파일 없음)</li>
                     <li>사진 원본은 폰 zip입니다. 설정에서 <b>시트 연동 ON</b>이면 측정값만 통합일지에 올라갑니다.</li>
                 </ul>
-                <div class="tip">보안상 사진 불가 장소만 「사진 촬영 불가」를 쓰세요. 이상·추가 장면은 <b>기타사진</b>에 넣으세요.</div>
+                <div class="tip">보안상 사진 불가 장소만 「사진 촬영 불가」를 쓰세요. 이상·추가 장면은 <b>특이사항</b>, 사인 받은 A4는 <b>점검결과보고서</b>에 넣으세요.</div>
             </div>
 
             <div class="manual-sec">
@@ -1947,9 +1947,9 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="seed_prior_completed.js?v=5.24"></script>
+    <script src="seed_prior_completed.js?v=5.25"></script>
     <script>
-        const APP_VERSION = '5.24';
+        const APP_VERSION = '5.25';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -2065,7 +2065,8 @@
             { id: 'resistance', label: '4. 접지', short: '접지', required: true },
             { id: 'voltage', label: '5. 전압', short: '전압', required: true },
             { id: 'insulation', label: '6. 절연', short: '절연', required: true },
-            { id: 'issue', label: '7. 기타사진', short: '기타', required: false }
+            { id: 'issue', label: '7. 특이사항', short: '특이사항', required: false },
+            { id: 'report', label: '8. 점검결과보고서', short: '결과보고서', required: false }
         ];
         const STATION_REPORT_TYPE = { id: 'stationReport', label: '기타사진(구결과서)', short: '기타', required: false };
         const PHOTO_SHORT = {
@@ -2075,7 +2076,8 @@
             resistance: '접지',
             voltage: '전압',
             insulation: '절연',
-            issue: '기타',
+            issue: '특이사항',
+            report: '결과보고서',
             stationReport: '기타'
         };
 
@@ -3197,7 +3199,7 @@
                 return shortPhotoFileName(item.typeId, n);
             }
             const fromFile = String((item && item.filename) || '');
-            if (/^(전경|충전기|분전반|접지|전압|절연|기타|결과서)\d+\.jpe?g$/i.test(fromFile)) return fromFile;
+            if (/^(전경|충전기|분전반|접지|전압|절연|기타|특이사항|결과보고서|결과서)\d+\.jpe?g$/i.test(fromFile)) return fromFile;
             const label = String((item && item.label) || '사진')
                 .replace(/^\d+\.\s*/, '')
                 .replace(/[\\/:*?"<>|]/g, '')
@@ -5180,8 +5182,8 @@
 
         function takeStationReportPhoto(source) {
             // 구 결과서 버튼 호환: 기타사진으로 안내
-            alert('점검결과서 촬영은 없앴습니다.\n거점 점검의 「기타사진」에 넣어 주세요.');
-            if (source) takePhoto('issue', source);
+            alert('점검결과보고서는 거점 점검의 「8. 점검결과보고서」에서 찍거나 올려 주세요.');
+            if (source) takePhoto('report', source);
         }
 
         function allPhotos() {
@@ -5300,8 +5302,8 @@
         }
 
         function wantSquarePhoto(photoId) {
-            // 전경만 자유 비율, 나머지(충전기·분전반·접지·전압·절연·기타)는 1:1
-            return !!(photoId && photoId !== 'overview' && !isStationReportId(photoId));
+            // 전경·점검결과보고서는 자유 비율, 나머지(충전기·분전반·접지·전압·절연·특이사항)는 1:1
+            return !!(photoId && photoId !== 'overview' && photoId !== 'report' && !isStationReportId(photoId));
         }
 
         function cameraHintFor(photoId) {
@@ -5311,7 +5313,8 @@
             if (photoId === 'resistance') return '지금 보이는 1:1 그대로 · 접지 숫자 크게';
             if (photoId === 'voltage') return '지금 보이는 1:1 그대로 · 전압 숫자 크게';
             if (photoId === 'insulation') return '지금 보이는 1:1 그대로 · 절연 숫자 크게';
-            if (photoId === 'issue') return '지금 보이는 1:1 그대로 · 기타사진';
+            if (photoId === 'issue') return '지금 보이는 1:1 그대로 · 특이사항';
+            if (photoId === 'report') return 'A4 용지 전체가 보이게 · 찍으면 스캔(반듯하게·또렷하게)';
             return '화면에 보이는 그대로 저장됩니다';
         }
 
@@ -6512,7 +6515,7 @@
                     </div>
                     ${state.photoExempt ? '' : '<button type="button" class="btn btn-secondary btn-small" data-shot="panel" style="margin-top:8px;">분전반 다시 찍기</button>'}
                 </div>`;
-                const extraCards = ['overview', 'charger', 'resistance', 'voltage', 'insulation', 'issue']
+                const extraCards = ['overview', 'charger', 'resistance', 'voltage', 'insulation', 'issue', 'report']
                     .filter((id) => photosOf(id).length)
                     .map((id) => {
                         const type = photoTypes.find((p) => p.id === id);
@@ -7366,8 +7369,10 @@
             const meter = ['voltage', 'resistance', 'insulation'].includes(photoId);
             const panel = photoId === 'panel';
             const range = cameraZoomRange();
-            const maxEdge = panel || meter ? 2048 : (square ? 1800 : 1600);
-            const quality = panel || meter ? 0.9 : 0.88;
+            const isReport = photoId === SCAN_PHOTO_ID;
+            const maxEdge = isReport ? 2600 : (panel || meter ? 2048 : (square ? 1800 : 1600));
+            const quality = panel || meter || isReport ? 0.9 : 0.88;
+            const scanQueue = [];
             let added = 0;
             for (const file of fileList) {
                 if (!file.type.startsWith('image/')) continue;
@@ -7396,8 +7401,10 @@
                 };
                 photosOf(photoId).push(item);
                 added += 1;
+                if (isReport) scanQueue.push(item);
                 renderChecklist();
-                if (blurry) showCameraWarn('숫자가 흐릴 수 있습니다. 다시 찍어 주세요.');
+                if (isReport) showCameraWarn('결과보고서 저장됨 · 스캔 화면에서 모서리 확인');
+                else if (blurry) showCameraWarn('숫자가 흐릴 수 있습니다. 다시 찍어 주세요.');
                 else if (!range.hardware && cameraZoom > 1.4) showCameraWarn('화면확대는 흐려질 수 있어요. 확대 낮추고 가까이 대세요.');
                 else if (panel) showCameraWarn('1:1 저장 · MCCB·계량기는 직접 입력');
                 else if (square) showCameraWarn('1:1 저장됨 · 거점 완료 시 zip');
@@ -7405,8 +7412,365 @@
                 await persistWorkingNow();
             }
             if (navigator.vibrate) navigator.vibrate(50);
+            for (const item of scanQueue) {
+                try { await openDocScanner(item); } catch (err) { console.warn('스캔 실패', err); }
+            }
             await persistWorkingNow();
             return added;
+        }
+
+        // ── 점검결과보고서 문서 스캔: 종이 모서리 찾기 → A4로 반듯하게 → 그림자 제거·또렷하게
+        const SCAN_PHOTO_ID = 'report';
+
+        function loadImageEl(src) {
+            return new Promise((resolve, reject) => {
+                const im = new Image();
+                im.onload = () => resolve(im);
+                im.onerror = reject;
+                im.src = src;
+            });
+        }
+
+        function defaultDocCorners(w, h) {
+            const mx = w * 0.06;
+            const my = h * 0.06;
+            return [
+                { x: mx, y: my }, { x: w - mx, y: my },
+                { x: w - mx, y: h - my }, { x: mx, y: h - my }
+            ];
+        }
+
+        // 밝은 종이(가장 큰 밝은 덩어리)의 네 모서리. 못 찾으면 null
+        function detectDocCorners(img) {
+            const S = 360;
+            const sc = Math.min(1, S / Math.max(img.width, img.height));
+            const w = Math.max(8, Math.round(img.width * sc));
+            const h = Math.max(8, Math.round(img.height * sc));
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const d = ctx.getImageData(0, 0, w, h).data;
+            const total = w * h;
+            const g = new Uint8Array(total);
+            const hist = new Array(256).fill(0);
+            for (let i = 0, j = 0; i < d.length; i += 4, j++) {
+                const v = (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114) | 0;
+                g[j] = v;
+                hist[v] += 1;
+            }
+            let sum = 0;
+            for (let t = 0; t < 256; t++) sum += t * hist[t];
+            let sumB = 0;
+            let wB = 0;
+            let best = 0;
+            let thr = 128;
+            for (let t = 0; t < 256; t++) {
+                wB += hist[t];
+                if (!wB) continue;
+                const wF = total - wB;
+                if (!wF) break;
+                sumB += t * hist[t];
+                const mB = sumB / wB;
+                const mF = (sum - sumB) / wF;
+                const between = wB * wF * (mB - mF) * (mB - mF);
+                if (between > best) { best = between; thr = t; }
+            }
+            const label = new Int32Array(total);
+            const stack = [];
+            let id = 0;
+            let bestId = 0;
+            let bestSize = 0;
+            for (let s = 0; s < total; s++) {
+                if (g[s] <= thr || label[s]) continue;
+                id += 1;
+                let size = 0;
+                label[s] = id;
+                stack.push(s);
+                while (stack.length) {
+                    const p = stack.pop();
+                    size += 1;
+                    const x = p % w;
+                    const y = (p / w) | 0;
+                    if (x > 0 && g[p - 1] > thr && !label[p - 1]) { label[p - 1] = id; stack.push(p - 1); }
+                    if (x < w - 1 && g[p + 1] > thr && !label[p + 1]) { label[p + 1] = id; stack.push(p + 1); }
+                    if (y > 0 && g[p - w] > thr && !label[p - w]) { label[p - w] = id; stack.push(p - w); }
+                    if (y < h - 1 && g[p + w] > thr && !label[p + w]) { label[p + w] = id; stack.push(p + w); }
+                }
+                if (size > bestSize) { bestSize = size; bestId = id; }
+            }
+            if (bestSize < total * 0.12 || bestSize > total * 0.97) return null;
+            let tl = null; let tr = null; let br = null; let bl = null;
+            let mTL = Infinity; let mBR = -Infinity; let mTR = -Infinity; let mBL = Infinity;
+            for (let p = 0; p < total; p++) {
+                if (label[p] !== bestId) continue;
+                const x = p % w;
+                const y = (p / w) | 0;
+                const s1 = x + y;
+                const s2 = x - y;
+                if (s1 < mTL) { mTL = s1; tl = [x, y]; }
+                if (s1 > mBR) { mBR = s1; br = [x, y]; }
+                if (s2 > mTR) { mTR = s2; tr = [x, y]; }
+                if (s2 < mBL) { mBL = s2; bl = [x, y]; }
+            }
+            if (!tl || !tr || !br || !bl) return null;
+            const inv = 1 / sc;
+            return [tl, tr, br, bl].map(([x, y]) => ({ x: x * inv, y: y * inv }));
+        }
+
+        // src 4점 → dst 4점 투영변환 계수 (h33 = 1)
+        function solveHomography(src, dst) {
+            const A = [];
+            const b = [];
+            for (let i = 0; i < 4; i++) {
+                const x = src[i].x; const y = src[i].y;
+                const u = dst[i].x; const v = dst[i].y;
+                A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+                A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+            }
+            for (let c = 0; c < 8; c++) {
+                let piv = c;
+                for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[piv][c])) piv = r;
+                [A[c], A[piv]] = [A[piv], A[c]];
+                [b[c], b[piv]] = [b[piv], b[c]];
+                const div = A[c][c] || 1e-12;
+                for (let r = 0; r < 8; r++) {
+                    if (r === c) continue;
+                    const f = A[r][c] / div;
+                    if (!f) continue;
+                    for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k];
+                    b[r] -= f * b[c];
+                }
+            }
+            return b.map((v, i) => v / (A[i][i] || 1e-12)).concat([1]);
+        }
+
+        // 네 모서리 안쪽을 A4 비율로 펴고, 배경을 하얗게(그림자 제거) 만든 JPEG dataURL
+        async function warpDocToA4(dataUrl, corners) {
+            const img = await loadImageEl(dataUrl);
+            const sw = img.width;
+            const sh = img.height;
+            const sc = document.createElement('canvas');
+            sc.width = sw;
+            sc.height = sh;
+            const sctx = sc.getContext('2d');
+            sctx.drawImage(img, 0, 0);
+            const src = sctx.getImageData(0, 0, sw, sh).data;
+
+            const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+            const [tl, tr, br, bl] = corners;
+            const wAvg = (dist(tl, tr) + dist(bl, br)) / 2;
+            const hAvg = (dist(tl, bl) + dist(tr, br)) / 2;
+            const landscape = wAvg > hAvg;
+            const LONG = 2000;
+            const SHORT = Math.round(LONG / Math.SQRT2);
+            const W = landscape ? LONG : SHORT;
+            const H = landscape ? SHORT : LONG;
+            const dstPts = [{ x: 0, y: 0 }, { x: W, y: 0 }, { x: W, y: H }, { x: 0, y: H }];
+            const m = solveHomography(dstPts, corners);
+
+            const out = document.createElement('canvas');
+            out.width = W;
+            out.height = H;
+            const octx = out.getContext('2d');
+            const od = octx.createImageData(W, H);
+            const o = od.data;
+            for (let y = 0; y < H; y++) {
+                for (let x = 0; x < W; x++) {
+                    const den = m[6] * x + m[7] * y + 1;
+                    let fx = (m[0] * x + m[1] * y + m[2]) / den;
+                    let fy = (m[3] * x + m[4] * y + m[5]) / den;
+                    if (fx < 0) fx = 0; else if (fx > sw - 1.001) fx = sw - 1.001;
+                    if (fy < 0) fy = 0; else if (fy > sh - 1.001) fy = sh - 1.001;
+                    const x0 = fx | 0; const y0 = fy | 0;
+                    const ax = fx - x0; const ay = fy - y0;
+                    const i00 = (y0 * sw + x0) * 4;
+                    const i10 = i00 + 4;
+                    const i01 = i00 + sw * 4;
+                    const i11 = i01 + 4;
+                    const oi = (y * W + x) * 4;
+                    for (let k = 0; k < 3; k++) {
+                        const top = src[i00 + k] + (src[i10 + k] - src[i00 + k]) * ax;
+                        const bot = src[i01 + k] + (src[i11 + k] - src[i01 + k]) * ax;
+                        o[oi + k] = top + (bot - top) * ay;
+                    }
+                    o[oi + 3] = 255;
+                }
+            }
+            octx.putImageData(od, 0, 0);
+
+            // 배경(종이 밝기) 추정: 크게 줄였다 키운 흐린 이미지로 나눠 그림자·조명 얼룩 제거
+            const bw = Math.max(8, Math.round(W / 24));
+            const bh = Math.max(8, Math.round(H / 24));
+            const small = document.createElement('canvas');
+            small.width = bw;
+            small.height = bh;
+            const smctx = small.getContext('2d');
+            smctx.imageSmoothingQuality = 'high';
+            smctx.drawImage(out, 0, 0, bw, bh);
+            const bg = document.createElement('canvas');
+            bg.width = W;
+            bg.height = H;
+            const bgctx = bg.getContext('2d');
+            bgctx.imageSmoothingEnabled = true;
+            bgctx.imageSmoothingQuality = 'high';
+            bgctx.drawImage(small, 0, 0, W, H);
+            const bd = bgctx.getImageData(0, 0, W, H).data;
+            for (let i = 0; i < o.length; i += 4) {
+                for (let k = 0; k < 3; k++) {
+                    const base = Math.max(40, bd[i + k]);
+                    let v = (o[i + k] / base) * 255;
+                    v = (v - 35) * 1.18;
+                    o[i + k] = v < 0 ? 0 : (v > 255 ? 255 : v);
+                }
+            }
+            octx.putImageData(od, 0, 0);
+            return out.toDataURL('image/jpeg', 0.9);
+        }
+
+        function ensureDocScanUi() {
+            let root = document.getElementById('docScan');
+            if (root) return root;
+            const style = document.createElement('style');
+            style.textContent = `
+                .doc-scan { position: fixed; inset: 0; z-index: 900; background: #000; display: flex; flex-direction: column; color: #fff; }
+                .doc-scan.hidden { display: none; }
+                .doc-scan-top { padding: 10px 12px; font-size: 14px; text-align: center; line-height: 1.4; }
+                .doc-scan-stage { position: relative; flex: 1; min-height: 0; touch-action: none; }
+                .doc-scan-stage canvas { position: absolute; left: 0; top: 0; }
+                .doc-scan-h { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
+                    border: 3px solid #22c55e; background: rgba(34,197,94,0.25); touch-action: none; z-index: 2; }
+                .doc-scan-bottom { display: flex; gap: 8px; padding: 10px 12px 16px; }
+                .doc-scan-bottom button { flex: 1; padding: 12px 6px; border-radius: 10px; border: 0; font-size: 14px; font-weight: 700;
+                    background: #374151; color: #fff; }
+                .doc-scan-bottom button.primary { background: #22c55e; color: #052e16; }
+                .doc-scan-bottom button:disabled { opacity: 0.5; }
+            `;
+            document.head.appendChild(style);
+            root = document.createElement('div');
+            root.id = 'docScan';
+            root.className = 'doc-scan hidden';
+            root.innerHTML = `
+                <div class="doc-scan-top" id="docScanTitle">점검결과보고서 스캔 · 초록 점 4개를 종이 모서리에 맞추세요</div>
+                <div class="doc-scan-stage" id="docScanStage">
+                    <canvas id="docScanCanvas"></canvas>
+                    <div class="doc-scan-h" data-i="0"></div><div class="doc-scan-h" data-i="1"></div>
+                    <div class="doc-scan-h" data-i="2"></div><div class="doc-scan-h" data-i="3"></div>
+                </div>
+                <div class="doc-scan-bottom">
+                    <button type="button" id="docScanSkip">원본 그대로</button>
+                    <button type="button" id="docScanAuto">자동 다시찾기</button>
+                    <button type="button" id="docScanApply" class="primary">스캔 적용</button>
+                </div>`;
+            document.body.appendChild(root);
+            return root;
+        }
+
+        function openDocScanner(item) {
+            return new Promise(async (resolve) => {
+                if (!item || !item.data) { resolve(false); return; }
+                const root = ensureDocScanUi();
+                const stage = root.querySelector('#docScanStage');
+                const canvas = root.querySelector('#docScanCanvas');
+                const handles = [...root.querySelectorAll('.doc-scan-h')];
+                const title = root.querySelector('#docScanTitle');
+                const btnSkip = root.querySelector('#docScanSkip');
+                const btnAuto = root.querySelector('#docScanAuto');
+                const btnApply = root.querySelector('#docScanApply');
+                let img;
+                try { img = await loadImageEl(item.data); } catch (err) { resolve(false); return; }
+                root.classList.remove('hidden');
+                let corners = detectDocCorners(img) || defaultDocCorners(img.width, img.height);
+                let view = { s: 1, ox: 0, oy: 0 };
+
+                const layout = () => {
+                    const r = stage.getBoundingClientRect();
+                    const s = Math.min(r.width / img.width, r.height / img.height) || 1;
+                    view = { s, ox: (r.width - img.width * s) / 2, oy: (r.height - img.height * s) / 2 };
+                    canvas.width = Math.round(r.width);
+                    canvas.height = Math.round(r.height);
+                    draw();
+                };
+                const draw = () => {
+                    const ctx = canvas.getContext('2d');
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, view.ox, view.oy, img.width * view.s, img.height * view.s);
+                    const pts = corners.map((p) => ({ x: view.ox + p.x * view.s, y: view.oy + p.y * view.s }));
+                    ctx.beginPath();
+                    pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+                    ctx.closePath();
+                    ctx.fillStyle = 'rgba(34,197,94,0.12)';
+                    ctx.fill();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = '#22c55e';
+                    ctx.stroke();
+                    handles.forEach((h, i) => {
+                        h.style.left = pts[i].x + 'px';
+                        h.style.top = pts[i].y + 'px';
+                    });
+                };
+                const onDown = (e) => {
+                    const h = e.currentTarget;
+                    const i = Number(h.dataset.i);
+                    h.setPointerCapture(e.pointerId);
+                    const move = (ev) => {
+                        const r = stage.getBoundingClientRect();
+                        const x = (ev.clientX - r.left - view.ox) / view.s;
+                        const y = (ev.clientY - r.top - view.oy) / view.s;
+                        corners[i] = {
+                            x: Math.max(0, Math.min(img.width, x)),
+                            y: Math.max(0, Math.min(img.height, y))
+                        };
+                        draw();
+                    };
+                    const up = () => {
+                        h.removeEventListener('pointermove', move);
+                        h.removeEventListener('pointerup', up);
+                        h.removeEventListener('pointercancel', up);
+                    };
+                    h.addEventListener('pointermove', move);
+                    h.addEventListener('pointerup', up);
+                    h.addEventListener('pointercancel', up);
+                    e.preventDefault();
+                };
+                handles.forEach((h) => { h.onpointerdown = onDown; });
+                window.addEventListener('resize', layout);
+
+                const finish = (changed) => {
+                    window.removeEventListener('resize', layout);
+                    handles.forEach((h) => { h.onpointerdown = null; });
+                    btnSkip.onclick = btnAuto.onclick = btnApply.onclick = null;
+                    btnApply.disabled = false;
+                    title.textContent = '점검결과보고서 스캔 · 초록 점 4개를 종이 모서리에 맞추세요';
+                    root.classList.add('hidden');
+                    resolve(changed);
+                };
+                btnSkip.onclick = () => finish(false);
+                btnAuto.onclick = () => {
+                    corners = detectDocCorners(img) || defaultDocCorners(img.width, img.height);
+                    draw();
+                };
+                btnApply.onclick = async () => {
+                    btnApply.disabled = true;
+                    title.textContent = '스캔 중… 잠시만요';
+                    await new Promise((r) => setTimeout(r, 30));
+                    try {
+                        const scanned = await warpDocToA4(item.data, corners.map((p) => ({ x: p.x, y: p.y })));
+                        item.data = scanned;
+                        item.thumb = await compressImage(scanned, 720, 0.7);
+                        item.scanned = true;
+                        renderChecklist();
+                        await persistWorkingNow();
+                        finish(true);
+                    } catch (err) {
+                        console.warn('스캔 실패', err);
+                        alert('스캔에 실패했습니다. 원본 그대로 저장합니다.');
+                        finish(false);
+                    }
+                };
+                requestAnimationFrame(layout);
+            });
         }
 
         function readFile(file) {
