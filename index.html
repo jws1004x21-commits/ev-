@@ -1947,9 +1947,9 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="seed_prior_completed.js?v=5.25"></script>
+    <script src="seed_prior_completed.js?v=5.26"></script>
     <script>
-        const APP_VERSION = '5.25';
+        const APP_VERSION = '5.26';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -4972,21 +4972,28 @@
             }
             showInspectScreen();
             persistWorking();
+            // 측정값·비고는 시트, 사진은 이 폰 일일팩(완료 때 저장분). 드라이브에는 사진이 없음.
+            document.getElementById('uploadStatus').textContent = '기존 기록·사진 불러오는 중...';
             if (isGoogleSyncEnabled()) {
-                document.getElementById('uploadStatus').textContent = '기존 사진 불러오는 중...';
-                await loadDriveRecord();
-            } else {
-                document.getElementById('uploadStatus').textContent = '수정 모드 · 바꿀 사진만 다시 찍으면 됩니다. (이 폰)';
-                await loadLocalEditPhotos();
+                await loadDriveRecord({ photos: false });
             }
+            await loadLocalEditPhotos();
+            const n = totalPhotoCount();
+            if (!n) {
+                document.getElementById('uploadStatus').textContent = isGoogleSyncEnabled()
+                    ? '시트 기록은 불러옴 · 이 폰에 이전 사진이 없으면 필요한 장만 다시 찍으세요'
+                    : '이 폰에 이전 사진이 없습니다. 필요한 장만 찍으세요.';
+            }
+            checkCanComplete();
         }
 
         async function loadLocalEditPhotos() {
             try {
                 const dates = [state.originalDate, todayStamp()].filter(Boolean);
-                for (let i = 1; i <= 7; i++) dates.push(stampDaysAgo(i));
+                for (let i = 1; i <= 14; i++) dates.push(stampDaysAgo(i));
                 const wantId = String((state.selectedZone && state.selectedZone.id) || '');
                 const wantName = String((state.selectedZone && state.selectedZone.name) || '');
+                const wantIdx = Number(state.selectedZoneIdx) + 1;
                 let hit = null;
                 const seen = new Set();
                 for (const date of dates) {
@@ -5000,8 +5007,10 @@
                         if (!cityMatches(r.city, state.city)) return false;
                         const zid = String(r.zoneId || '');
                         const zname = String(r.zoneName || '');
+                        const zidx = Number(r.zoneIndex) || 0;
                         if (wantId && zid && zid === wantId) return true;
                         if (wantName && zname && zname === wantName) return true;
+                        if (wantIdx > 0 && zidx === wantIdx) return true;
                         return false;
                     }) || null;
                     if (hit) break;
@@ -5016,12 +5025,15 @@
                     document.getElementById('uploadStatus').textContent = n
                         ? ('이 폰에 저장된 사진 ' + n + '장 · 바꿀 것만 다시 찍으세요')
                         : '이 폰에 이전 사진이 없습니다. 필요한 장만 찍으세요.';
+                    return n;
                 }
             } catch (err) {}
-            checkCanComplete();
+            return 0;
         }
 
-        async function loadDriveRecord() {
+        async function loadDriveRecord(opts) {
+            opts = opts || {};
+            const wantPhotos = opts.photos !== false;
             const loc = currentLocationFields();
             const q = 'action=record'
                 + '&station=' + encodeURIComponent(state.station)
@@ -5032,9 +5044,10 @@
             const res = await googleJsonp(q, 15000);
             const rec = res.ok && res.data && res.data.record;
             if (!rec) {
-                document.getElementById('uploadStatus').textContent = '기존 기록을 못 불러왔습니다. 바꿀 사진만 다시 찍으면 됩니다.';
-                checkCanComplete();
-                return;
+                if (!totalPhotoCount()) {
+                    document.getElementById('uploadStatus').textContent = '시트 기록을 못 불러왔습니다. 바꿀 항목·사진만 다시 넣으면 됩니다.';
+                }
+                return false;
             }
             if (rec.memo) document.getElementById('memoInput').value = memoWithoutTemp(rec.memo);
             if (rec.date) state.originalDate = rec.date;
@@ -5051,21 +5064,24 @@
                     chargerNo: rec.chargerNo || kept.chargerNo
                 });
             }
-            (rec.photos || []).forEach((file) => {
-                const type = matchPhotoTypeByName(file.name);
-                photosOf(type.id).push({
-                    filename: file.name,
-                    label: type.label,
-                    remote: true,
-                    uploaded: true,
-                    driveId: file.id,
-                    thumb: file.id ? ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(file.id) + '&sz=w400') : ''
+            // 사진은 드라이브에 안 올림(폰 zip). 옛 드라이브 잔여분이 있을 때만 선택적으로 표시
+            if (wantPhotos && Array.isArray(rec.photos) && rec.photos.length && totalPhotoCount() === 0) {
+                (rec.photos || []).forEach((file) => {
+                    const type = matchPhotoTypeByName(file.name);
+                    photosOf(type.id).push({
+                        filename: file.name,
+                        label: type.label,
+                        remote: true,
+                        uploaded: true,
+                        driveId: file.id,
+                        thumb: file.id ? ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(file.id) + '&sz=w400') : ''
+                    });
                 });
-            });
-            document.getElementById('uploadStatus').textContent = (rec.photos && rec.photos.length)
-                ? `기존 사진 ${rec.photos.length}장. 바꿀 것만 지우거나 다시 찍으세요.`
-                : '기존 사진이 없습니다. 필요한 장만 다시 찍으면 됩니다.';
-            renderChecklist();
+                document.getElementById('uploadStatus').textContent =
+                    `기존 사진 ${rec.photos.length}장(드라이브). 바꿀 것만 지우거나 다시 찍으세요.`;
+                renderChecklist();
+            }
+            return true;
         }
 
         function startEditHistory(revIndex) {
@@ -10191,7 +10207,8 @@
             for (let i = 0; i < index.length; i++) {
                 const d = index[i];
                 const age = (Date.now() - Date.parse(d + 'T00:00:00')) / 86400000;
-                if (age <= 7) keep.push(d);
+                // 수정 때 사진 다시 불러오려면 최근 14일분 유지
+                if (age <= 14) keep.push(d);
                 else await idbDel('daily-' + d);
             }
             await idbSet('daily-index', keep);
