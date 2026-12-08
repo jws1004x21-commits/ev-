@@ -1,5 +1,5 @@
-// v5.26: 수정 시 폰 사진 불러오기 / 7.특이사항 / 8.점검결과보고서(스캔) / 시트 v22(한 거점 한 줄) / 완료목록 4곳 추가(여수3·군산1) / 비고 기본값=거점 위치(동), 수정·삭제 가능 / 시트 v21
-const SW_VER = '5.26';
+// v5.27: 동선 우천(지하)/급속·혼합 필터 / 수정 시 폰 사진 불러오기 / 7.특이사항 / 8.점검결과보고서(스캔) / 시트 v22(한 거점 한 줄) / 완료목록 4곳 추가(여수3·군산1) / 비고 기본값=거점 위치(동), 수정·삭제 가능 / 시트 v21
+const SW_VER = '5.27';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',
@@ -8,6 +8,8 @@ const PRECACHE = [
     '/ev-/station_data.js',
     '/ev-/seed_prior_completed.js?v=' + SW_VER,
     '/ev-/seed_prior_completed.js',
+    '/ev-/station_flags.js?v=' + SW_VER,
+    '/ev-/station_flags.js',
     '/ev-/manifest.json?v=' + SW_VER,
     '/ev-/manifest.json',
     '/ev-/version.json',
