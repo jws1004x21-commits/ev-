@@ -1633,8 +1633,8 @@
                         <label class="form-label">장소 (우천)</label>
                         <select class="form-select" id="routePlaceFilter">
                             <option value="all">전체</option>
-                            <option value="under">우천 · 지하만</option>
-                            <option value="ground">지상만</option>
+                            <option value="under">우천 · 지하 거점만</option>
+                            <option value="ground">지상 거점만</option>
                             <option value="check">확인필요(애매)</option>
                         </select>
                     </div>
@@ -1642,11 +1642,11 @@
                         <label class="form-label">충전속도</label>
                         <select class="form-select" id="routeSpeedFilter">
                             <option value="all">전체</option>
-                            <option value="car">급속·혼합 (차 필요)</option>
+                            <option value="car">급속·급완혼합 (차 필요)</option>
                             <option value="slow">완속만</option>
                         </select>
                     </div>
-                    <div class="text" style="font-size:11px;color:#888;margin:-4px 0 10px;">우천은 거점 이름(지하/지상) 기준. 급속·혼합은 원본 충전속도kW 기준.</div>
+                    <div class="text" style="font-size:11px;color:#888;margin:-4px 0 10px;">한 국소에 지상+지하·급속+완속이 섞여 있어도 됩니다. 우천이면 그 국소의 <b>지하 거점만</b>, 급속 필터면 <b>급속 있는 국소</b>가 남습니다.</div>
                     <div class="form-group">
                         <label class="form-label">정렬</label>
                         <select class="form-select" id="routeSort">
@@ -1965,10 +1965,10 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="station_flags.js?v=5.27"></script>
-    <script src="seed_prior_completed.js?v=5.27"></script>
+    <script src="station_flags.js?v=5.28"></script>
+    <script src="seed_prior_completed.js?v=5.28"></script>
     <script>
-        const APP_VERSION = '5.27';
+        const APP_VERSION = '5.28';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -4352,7 +4352,7 @@
                 const km = (it.km != null && Number.isFinite(it.km)) ? (` · ${it.km < 10 ? it.km.toFixed(1) : Math.round(it.km)}km`) : '';
                 return `<div class="route-item ${cls}">
                     <div><span class="route-num">${i + 1}</span><span class="route-name">${it.name}</span>${speedBadgeHtml(it)}</div>
-                    <div class="route-meta">${it.city ? it.city + ' · ' : ''}${it.address || '주소 없음'}${km}<br>${it.hood || ''} · 거점 ${it.done}/${it.total} 완료 · ${it.chargers}대</div>
+                    <div class="route-meta">${it.city ? it.city + ' · ' : ''}${it.address || '주소 없음'}${km}<br>${it.hood || ''} · 거점 ${it.done}/${it.total} 완료 · ${it.chargers}대${(it.filteredPlace === 'under' && it.placeMix === 'mixed') ? (' · 지하만 표시(전체 ' + (it.allZoneCount || '') + '거점 중)') : ''}${(it.filteredPlace === 'ground' && it.placeMix === 'mixed') ? (' · 지상만 표시(전체 ' + (it.allZoneCount || '') + '거점 중)') : ''}</div>
                     ${zonePills(it)}
                     <div class="route-btns">
                         <button type="button" class="btn btn-primary" onclick='jumpToStation(${JSON.stringify(it.region)}, ${JSON.stringify(it.city)}, ${JSON.stringify(it.name)})'>이 충전소 점검</button>
@@ -8781,11 +8781,20 @@
             };
         }
 
+        function routeBadge(text, bg, fg) {
+            return '<span style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:'
+                + bg + ';color:' + fg + ';font-size:11px;font-weight:700;">' + text + '</span>';
+        }
+
         function speedBadgeHtml(it) {
             if (!it) return '';
-            if (it.speed === 'fast') return '<span style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:11px;font-weight:700;">⚡급속</span>';
-            if (it.speed === 'mixed') return '<span style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:#ffedd5;color:#9a3412;font-size:11px;font-weight:700;">⚡혼합</span>';
-            return '';
+            let html = '';
+            if (it.speed === 'fast') html += routeBadge('⚡급속만', '#fef3c7', '#92400e');
+            else if (it.speed === 'mixed') html += routeBadge('⚡급·완 혼합', '#ffedd5', '#9a3412');
+            if (it.placeMix === 'mixed') html += routeBadge('지하·지상', '#dbeafe', '#1e40af');
+            else if (it.placeMix === 'under') html += routeBadge('지하', '#e0e7ff', '#3730a3');
+            else if (it.placeMix === 'ground') html += routeBadge('지상', '#ecfccb', '#3f6212');
+            return html;
         }
 
         function collectRouteStations(region, city) {
@@ -8814,6 +8823,12 @@
                     };
                 });
                 const done = zoneRows.filter((z) => z.done).length;
+                const hasUnder = zoneRows.some((z) => z.place === 'under');
+                const hasGround = zoneRows.some((z) => z.place === 'ground');
+                let placeMix = 'unknown';
+                if (hasUnder && hasGround) placeMix = 'mixed';
+                else if (hasUnder) placeMix = 'under';
+                else if (hasGround) placeMix = 'ground';
                 return {
                     region,
                     city,
@@ -8826,7 +8841,12 @@
                     done,
                     total: zoneRows.length,
                     speed: speedInfo.speed,
-                    fastZones: speedInfo.fastZones
+                    fastZones: speedInfo.fastZones,
+                    placeMix: placeMix,
+                    // 필터 전 전체 거점 수(우천 필터로 줄어도 혼합 여부 표시용)
+                    allZoneCount: zoneRows.length,
+                    underCount: zoneRows.filter((z) => z.place === 'under').length,
+                    groundCount: zoneRows.filter((z) => z.place === 'ground').length
                 };
             }).sort((a, b) => a.hood.localeCompare(b.hood, 'ko') || a.address.localeCompare(b.address, 'ko') || a.name.localeCompare(b.name, 'ko'));
         }
@@ -9340,12 +9360,14 @@
                 else if (place === 'check') rows = rows.filter((z) => z.place === 'unknown');
                 if (rows.length === (it.zoneRows || []).length) return it;
                 const done = rows.filter((z) => z.done).length;
+                // 우천/지상 필터: 국소는 남기고 해당 거점만 보여 줌(혼합 국소의 지하만 등)
                 return Object.assign({}, it, {
                     zoneRows: rows,
                     zones: rows.length,
                     done: done,
                     total: rows.length,
-                    chargers: rows.reduce((s, z) => s + (Number(z.chargers) || 0), 0)
+                    chargers: rows.reduce((s, z) => s + (Number(z.chargers) || 0), 0),
+                    filteredPlace: place
                 });
             }).filter((it) => {
                 if (!it.total) return false;
