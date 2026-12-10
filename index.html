@@ -501,6 +501,23 @@
 
         .thumb-status.fail { color: #fb923c; }
 
+        .thumb-cap {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            font-size: 8px;
+            line-height: 1.2;
+            text-align: center;
+            background: rgba(15, 23, 42, 0.82);
+            color: #e2e8f0;
+            border-radius: 8px 8px 0 0;
+            padding: 2px 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
         .thumb-del {
             position: absolute;
             top: -6px;
@@ -629,12 +646,13 @@
             touch-action: none;
             display: grid;
             grid-template-columns: 1fr;
-            grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+            grid-template-rows: auto auto minmax(0, 1fr) auto auto auto auto;
             grid-template-areas:
                 "title"
                 "warn"
                 "stage"
                 "sheet"
+                "targets"
                 "tools"
                 "bottom";
         }
@@ -824,7 +842,22 @@
             -webkit-overflow-scrolling: touch;
             touch-action: pan-x;
         }
-        .live-camera-types button {
+        .live-camera-targets {
+            grid-area: targets;
+            position: relative;
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 6px 8px;
+            background: #0b0b0b;
+            border-top: 1px solid #222;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-x;
+            z-index: 3;
+        }
+        .live-camera-targets:empty { display: none; padding: 0; border: 0; }
+        .live-camera-types button,
+        .live-camera-targets button {
             flex: 0 0 auto;
             padding: 7px 11px;
             border-radius: 999px;
@@ -833,11 +866,50 @@
             color: #eee;
             font-size: 12px;
         }
-        .live-camera-types button.on {
+        .live-camera-types button.on,
+        .live-camera-targets button.on {
             background: #3b82f6;
             border-color: #60a5fa;
             font-weight: 700;
         }
+        .live-camera-targets button.kind-fast.on { background: #c2410c; border-color: #fb923c; }
+        .live-camera-targets button.kind-main.on { background: #047857; border-color: #34d399; }
+        .unit-plan-box {
+            margin: 10px 0 14px;
+            padding: 12px;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            background: #111827;
+        }
+        .unit-plan-box .unit-plan-title { font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+        .unit-plan-box .unit-plan-hint { font-size: 11px; color: #94a3b8; margin: 6px 0 8px; line-height: 1.45; }
+        .unit-plan-box .unit-plan-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 8px;
+            align-items: end;
+        }
+        .unit-plan-box .unit-plan-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .unit-plan-box .unit-plan-chips span {
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #cbd5e1;
+        }
+        .unit-plan-box .unit-plan-warn {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #fdba74;
+            line-height: 1.4;
+        }
+        .unit-plan-box.legacy-hide { display: none; }
         .live-camera-bottom {
             grid-area: bottom;
             position: relative;
@@ -915,11 +987,12 @@
         @media (orientation: landscape) {
             .live-camera {
                 grid-template-columns: 96px minmax(0, 1fr) 104px;
-                grid-template-rows: auto auto auto minmax(0, 1fr);
+                grid-template-rows: auto auto auto auto minmax(0, 1fr);
                 grid-template-areas:
                     "title title title"
                     "warn warn warn"
                     "sheet sheet sheet"
+                    "targets targets targets"
                     "tools stage rail";
             }
             .live-camera-bottom { grid-area: rail; }
@@ -1523,8 +1596,25 @@
                         <div class="info-box warning">
                             <div class="text">충전기 <strong id="chargerCount"></strong>대 | 제조사: <span id="makerInfo"></span></div>
                         </div>
+                        <div id="unitPlanBox" class="unit-plan-box">
+                            <div class="unit-plan-title">현장 확정 · 완속/급속 대수</div>
+                            <div class="unit-plan-hint">엑셀 명단은 초안입니다. 확정한 호기로 폴더가 나뉩니다. 파일명은 짧게(<b>380_1</b>·<b>충전기2</b>·<b>절연1</b>). 장수 강제 없음.</div>
+                            <div class="unit-plan-row">
+                                <div class="form-group" style="margin:0;">
+                                    <label class="form-label">완속</label>
+                                    <input type="number" class="form-input" id="unitPlanSlow" min="0" max="40" inputmode="numeric" placeholder="0">
+                                </div>
+                                <div class="form-group" style="margin:0;">
+                                    <label class="form-label">급속</label>
+                                    <input type="number" class="form-input" id="unitPlanFast" min="0" max="40" inputmode="numeric" placeholder="0">
+                                </div>
+                                <button type="button" class="btn btn-secondary btn-small" id="unitPlanApply" style="height:42px;">반영</button>
+                            </div>
+                            <div class="unit-plan-chips" id="unitPlanChips"></div>
+                            <div class="unit-plan-warn" id="unitPlanWarn"></div>
+                        </div>
                         <div style="font-weight:600;font-size:14px;margin-bottom:4px;">사진 촬영 — 장수 제한 없음</div>
-                        <div style="font-size:12px;color:#aaa;margin-bottom:8px;">순서: <b>전경 → 충전기 → 분전반 → 접지 → 전압 → 절연 → 특이사항 → 점검결과보고서</b>. 전경·결과보고서는 비율 자유(결과보고서는 스캔), 나머지는 <b>1:1</b>. MCCB·계량기번호는 <b>직접 입력</b>.</div>
+                        <div style="font-size:12px;color:#aaa;margin-bottom:8px;">순서: <b>전경 → 충전기 → 분전반 → 접지 → 전압 → 절연 → 특이사항 → 점검결과보고서</b>. 구조화 ON이면 카메라에 <b>공용·메인·호기</b> 칩이 생깁니다. 전경·결과보고서는 비율 자유(결과보고서는 스캔), 나머지는 <b>1:1</b>.</div>
                         <div id="editBanner" class="edit-banner hidden">완료된 거점입니다. 수정 후 다시 완료하면 이 폰 기록이 바뀝니다.</div>
                         <div class="form-group" style="margin-bottom:10px;">
                             <label class="form-label">점검자 이름 (필수)</label>
@@ -1833,6 +1923,7 @@
             <div class="live-camera-types" id="liveCameraTypes"></div>
             <div class="live-camera-film" id="liveCameraFilm"></div>
         </div>
+        <div class="live-camera-targets" id="liveCameraTargets" aria-label="촬영 대상"></div>
         <div class="live-camera-bottom">
             <button type="button" class="cam-side" id="liveCameraClose">닫기</button>
             <button type="button" class="cam-shutter" id="liveCameraShutter" aria-label="촬영"></button>
@@ -1915,7 +2006,7 @@
                 <ul>
                     <li><b>이 거점 완료 · 폰에 저장</b>을 누르면 끝입니다.</li>
                     <li>그때 <b>사진 zip + 일지 엑셀</b>이 이 폰에 생깁니다. <b>그게 원본</b>입니다.</li>
-                    <li>폴더: <b>국소명 / 1거점 / 접지1.jpg</b> 형식 (HTML 등 불필요 파일 없음)</li>
+                    <li>폴더: <b>국소명 / 1거점 /</b> 공용 사진 + <b>메인/</b> + <b>N호기_완속|급속/</b> · 파일명은 짧게(380_1·충전기2)</li>
                     <li>사진 원본은 폰 zip입니다. 설정에서 <b>시트 연동 ON</b>이면 측정값만 통합일지에 올라갑니다.</li>
                 </ul>
                 <div class="tip">보안상 사진 불가 장소만 「사진 촬영 불가」를 쓰세요. 이상·추가 장면은 <b>특이사항</b>, 사인 받은 A4는 <b>점검결과보고서</b>에 넣으세요.</div>
@@ -1968,10 +2059,10 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="station_flags.js?v=5.30"></script>
-    <script src="seed_prior_completed.js?v=5.30"></script>
+    <script src="station_flags.js?v=5.35"></script>
+    <script src="seed_prior_completed.js?v=5.35"></script>
     <script>
-        const APP_VERSION = '5.30';
+        const APP_VERSION = '5.35';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -2102,6 +2193,9 @@
             report: '결과보고서',
             stationReport: '기타'
         };
+        const SHARED_PHOTO_IDS = { overview: 1, panel: 1, resistance: 1, issue: 1, report: 1, stationReport: 1 };
+        const UNIT_ONLY_PHOTO_IDS = { charger: 1 };
+        const MAIN_OR_UNIT_PHOTO_IDS = { voltage: 1, insulation: 1 };
 
         let state = {
             region: '',
@@ -2123,8 +2217,326 @@
             extraZones: [],
             expansionInspect: false,
             editing: false,
-            originalDate: ''
+            originalDate: '',
+            unitPlan: null,
+            photoTargetId: 'shared',
+            voltBand: '220'
         };
+
+        function isStructuredPhotoMode() {
+            // 지금은 전원 동일 규칙(호기별 폴더). 예전 평평 저장 토글은 헷갈려서 UI에서 뺌.
+            return true;
+        }
+
+        function refreshPhotoFolderModeUi() {
+            const box = document.getElementById('unitPlanBox');
+            if (box) box.classList.remove('legacy-hide');
+        }
+
+        function stationSpeedFlag(station) {
+            try {
+                return (typeof STATION_FLAGS !== 'undefined' && STATION_FLAGS[station]) || null;
+            } catch (err) {
+                return null;
+            }
+        }
+
+        function buildUnitsFromCounts(slowN, fastN) {
+            const units = [];
+            let n = 0;
+            for (let i = 0; i < slowN; i++) {
+                n += 1;
+                units.push({
+                    id: 'u' + n,
+                    kind: 'slow',
+                    no: n,
+                    label: n + '호기_완속',
+                    folder: n + '호기_완속',
+                    chip: n + '완'
+                });
+            }
+            for (let i = 0; i < fastN; i++) {
+                n += 1;
+                units.push({
+                    id: 'u' + n,
+                    kind: 'fast',
+                    no: n,
+                    label: n + '호기_급속',
+                    folder: n + '호기_급속',
+                    chip: n + '급'
+                });
+            }
+            return units;
+        }
+
+        function defaultUnitPlanForZone(zone) {
+            const total = Math.max(0, Number(inspectChargerCount(zone) || (zone && zone.chargers) || 0) || 0);
+            const flag = stationSpeedFlag(state.station);
+            const speed = flag && flag.speed;
+            let slow = total;
+            let fast = 0;
+            let needsConfirm = false;
+            if (speed === 'fast') {
+                slow = 0;
+                fast = total || 1;
+            } else if (speed === 'mixed') {
+                needsConfirm = true;
+                slow = total;
+                fast = 0;
+            } else if (!total) {
+                slow = 1;
+            }
+            return {
+                slow: slow,
+                fast: fast,
+                units: buildUnitsFromCounts(slow, fast),
+                needsConfirm: needsConfirm
+            };
+        }
+
+        function ensureUnitPlan(force) {
+            if (!force && state.unitPlan && Array.isArray(state.unitPlan.units)) return state.unitPlan;
+            state.unitPlan = defaultUnitPlanForZone(state.selectedZone);
+            if (!state.photoTargetId) state.photoTargetId = 'shared';
+            return state.unitPlan;
+        }
+
+        function applyUnitPlanCounts(slowN, fastN) {
+            slowN = Math.max(0, Math.min(40, Number(slowN) || 0));
+            fastN = Math.max(0, Math.min(40, Number(fastN) || 0));
+            if (slowN + fastN < 1) slowN = 1;
+            state.unitPlan = {
+                slow: slowN,
+                fast: fastN,
+                units: buildUnitsFromCounts(slowN, fastN),
+                needsConfirm: false
+            };
+            const ids = { shared: 1, main: 1 };
+            state.unitPlan.units.forEach((u) => { ids[u.id] = 1; });
+            if (!ids[state.photoTargetId]) state.photoTargetId = 'shared';
+            renderUnitPlanBox();
+            try { updateLiveCameraHud(); } catch (err) {}
+            persistWorking();
+        }
+
+        function zoneRosterWarnings(zone) {
+            const msgs = [];
+            if (!zone) return msgs;
+            const c = Number(zone.chargers) || 0;
+            const s = (zone.serials && zone.serials.length) || 0;
+            if (c && s && c !== s) {
+                msgs.push('명단 대수(' + c + ')와 시리얼(' + s + ')이 다릅니다. 아래에서 실제 완/급 대수를 확정하세요.');
+            }
+            const flag = stationSpeedFlag(state.station);
+            if (flag && flag.speed === 'mixed') {
+                msgs.push('급·완 혼합 국소입니다. 이 거점의 완속/급속 대수를 직접 확인하세요.');
+            }
+            return msgs;
+        }
+
+        function renderUnitPlanBox() {
+            const box = document.getElementById('unitPlanBox');
+            if (!box) return;
+            box.classList.remove('legacy-hide');
+            const plan = ensureUnitPlan(false);
+            const slowEl = document.getElementById('unitPlanSlow');
+            const fastEl = document.getElementById('unitPlanFast');
+            if (slowEl && document.activeElement !== slowEl) slowEl.value = String(plan.slow || 0);
+            if (fastEl && document.activeElement !== fastEl) fastEl.value = String(plan.fast || 0);
+            const countEl = document.getElementById('chargerCount');
+            if (countEl && state.selectedZone) {
+                countEl.textContent = resolvedInspectChargerCount(state.selectedZone);
+            }
+            const chips = document.getElementById('unitPlanChips');
+            if (chips) {
+                const bits = ['공용', '메인'].concat((plan.units || []).map((u) => u.label));
+                chips.innerHTML = bits.map((t) => '<span>' + t + '</span>').join('');
+            }
+            const warn = document.getElementById('unitPlanWarn');
+            if (warn) {
+                const msgs = zoneRosterWarnings(state.selectedZone);
+                if (plan.needsConfirm) msgs.unshift('혼합 가능성이 있어 완/급 대수를 확인한 뒤 「반영」을 누르세요.');
+                const sum = (plan.slow || 0) + (plan.fast || 0);
+                const listed = Number(inspectChargerCount(state.selectedZone) || 0);
+                if (listed && sum && listed !== sum) {
+                    msgs.push('명단/화면 대수(' + listed + ')와 확정 합(' + sum + ')이 다릅니다. 현장 기준이 맞으면 그대로 두세요.');
+                }
+                warn.textContent = msgs.join(' ');
+            }
+        }
+
+        function photoTargetList() {
+            const plan = ensureUnitPlan(false);
+            const list = [
+                { id: 'shared', kind: 'shared', label: '공용', folder: '', chip: '공용' },
+                { id: 'main', kind: 'main', label: '메인', folder: '메인', chip: '메인' }
+            ];
+            (plan.units || []).forEach((u) => list.push(u));
+            return list;
+        }
+
+        function currentPhotoTarget() {
+            const list = photoTargetList();
+            return list.find((t) => t.id === state.photoTargetId) || list[0];
+        }
+
+        function syncVoltBandForTarget(target, prevKind) {
+            if (!target) return;
+            if (target.kind === 'slow') {
+                state.voltBand = '220';
+                return;
+            }
+            if (target.kind === 'main' || target.kind === 'fast') {
+                // 완속/공용에서 넘어올 때 메인·급속은 380부터. 이미 메인에서 220 찍는 중이면 유지.
+                if (prevKind === 'slow' || prevKind === 'shared' || !prevKind) state.voltBand = '380';
+                else if (state.voltBand !== '380' && state.voltBand !== '220') state.voltBand = '380';
+            }
+        }
+
+        function setPhotoTarget(id) {
+            const list = photoTargetList();
+            if (!list.some((t) => t.id === id)) return;
+            const prev = targetMetaById(state.photoTargetId);
+            state.photoTargetId = id;
+            const type = photoTypeById(currentPhotoId);
+            if (type && SHARED_PHOTO_IDS[type.id] && id !== 'shared') {
+                // 공용 종류면 대상도 공용으로 맞춤
+                state.photoTargetId = 'shared';
+            } else if (type && UNIT_ONLY_PHOTO_IDS[type.id] && (id === 'shared' || id === 'main')) {
+                const firstUnit = list.find((t) => t.id.indexOf('u') === 0);
+                if (firstUnit) state.photoTargetId = firstUnit.id;
+            }
+            const target = targetMetaById(state.photoTargetId);
+            if (type && type.id === 'voltage') syncVoltBandForTarget(target, prev && prev.kind);
+            updateLiveCameraHud();
+            persistWorking();
+        }
+
+        function resolvedInspectChargerCount(zone) {
+            const plan = state.unitPlan;
+            if (plan && Array.isArray(plan.units) && plan.units.length) return plan.units.length;
+            const sum = (Number(plan && plan.slow) || 0) + (Number(plan && plan.fast) || 0);
+            if (sum > 0) return sum;
+            return inspectChargerCount(zone);
+        }
+
+        function normalizeTargetForType(typeId, targetId) {
+            if (!isStructuredPhotoMode()) return 'shared';
+            if (SHARED_PHOTO_IDS[typeId]) return 'shared';
+            if (UNIT_ONLY_PHOTO_IDS[typeId]) {
+                if (targetId && targetId.indexOf('u') === 0) return targetId;
+                const u = (ensureUnitPlan(false).units || [])[0];
+                return u ? u.id : 'u1';
+            }
+            if (MAIN_OR_UNIT_PHOTO_IDS[typeId]) {
+                if (targetId === 'main' || (targetId && targetId.indexOf('u') === 0)) return targetId;
+                return 'main';
+            }
+            return targetId || 'shared';
+        }
+
+        function targetMetaById(targetId) {
+            return photoTargetList().find((t) => t.id === targetId) || photoTargetList()[0];
+        }
+
+        function photosForTarget(typeId, targetId, voltBand) {
+            const tid = targetId || 'shared';
+            return photosOf(typeId).filter((p) => {
+                const pt = p.targetId || 'shared';
+                if (pt !== tid) return false;
+                if (typeId === 'voltage' && isStructuredPhotoMode()) {
+                    const band = p.voltBand || '220';
+                    if (voltBand && band !== voltBand) return false;
+                }
+                return true;
+            });
+        }
+
+        function structuredShotName(type, shotNo, voltBand) {
+            // 폴더가 위치(메인/호기)를 담당 → 파일명은 짧게 읽히게
+            // 전압: 380_1.jpg / 220_2.jpg · 그 외: 충전기1.jpg, 절연1.jpg
+            const n = String(shotNo || 1);
+            if (type && type.id === 'voltage') {
+                const band = String(voltBand || '220').replace(/[^\d]/g, '') || '220';
+                return band + '_' + n + '.jpg';
+            }
+            return photoShortLabel(type) + n + '.jpg';
+        }
+
+        function parseShotNoFromFilename(filename) {
+            const name = String(filename || '').split('/').pop();
+            const band = name.match(/^(?:380|220)_(\d+)\.jpe?g$/i);
+            if (band) return Number(band[1]) || 0;
+            const tail = name.match(/(\d+)\.jpe?g$/i);
+            return tail ? (Number(tail[1]) || 0) : 0;
+        }
+
+        function enrichPhotoItemMeta(item, typeId) {
+            if (!item) return item;
+            item.typeId = item.typeId || typeId || '';
+            if (!item.shotNo) {
+                const n = parseShotNoFromFilename(item.filename);
+                if (n) item.shotNo = n;
+            }
+            if (typeId === 'voltage' && !item.voltBand) {
+                const m = String(item.filename || '').match(/^(380|220)_/i)
+                    || String(item.filename || '').match(/_(380|220)_/i);
+                if (m) item.voltBand = m[1];
+            }
+            if (!item.targetId && item.targetFolder) {
+                if (item.targetFolder === '메인') {
+                    item.targetId = 'main';
+                    item.targetLabel = item.targetLabel || '메인';
+                } else {
+                    const um = String(item.targetFolder).match(/^(\d+)호기_(완속|급속)$/);
+                    if (um) {
+                        const plan = ensureUnitPlan(false);
+                        const hit = (plan.units || []).find((u) => u.folder === item.targetFolder);
+                        item.targetId = hit ? hit.id : ('u' + um[1]);
+                        item.targetLabel = item.targetLabel || item.targetFolder;
+                    }
+                }
+            }
+            if (!item.targetLabel && item.targetId) {
+                const t = targetMetaById(item.targetId);
+                if (t) item.targetLabel = t.label;
+            }
+            return item;
+        }
+
+        function enrichAllPhotoMeta() {
+            photoTypes.forEach((p) => {
+                photosOf(p.id).forEach((item) => enrichPhotoItemMeta(item, p.id));
+            });
+        }
+
+        function photoThumbCaption(item) {
+            if (!item) return '';
+            const bits = [];
+            if (item.targetLabel) bits.push(item.targetLabel);
+            else if (item.targetId === 'main') bits.push('메인');
+            else if (item.targetId === 'shared') bits.push('공용');
+            if (item.voltBand) bits.push(String(item.voltBand));
+            if (item.filename) bits.push(String(item.filename).replace(/\.jpe?g$/i, ''));
+            return bits.filter(Boolean).join(' · ');
+        }
+
+        function recommendedShotHint(typeId, target) {
+            if (!isStructuredPhotoMode() || !typeId) return '';
+            const kind = target && target.kind;
+            if (typeId === 'charger') return '권장 3장(명판·전체+바닥·스토퍼)';
+            if (typeId === 'voltage') {
+                if (kind === 'main') return '권장 메인380×3 · 메인220×3 · 지금밴드 ' + (state.voltBand || '220');
+                if (kind === 'fast') return '권장 호기380×3 · 호기220×3 · 지금밴드 ' + (state.voltBand || '220');
+                if (kind === 'slow') return '권장 호기220×1';
+            }
+            if (typeId === 'insulation') {
+                if (kind === 'main') return '메인 절연 · 연속 촬영';
+                if (kind === 'slow' || kind === 'fast') return '해당 호기 절연';
+            }
+            if (typeId === 'resistance') return '거점 공용 접지';
+            return '';
+        }
 
         function currentInspectorName() {
             const ids = ['homeInspector', 'inspectInspector', 'inspectorName'];
@@ -2382,7 +2794,13 @@
                     blurry: !!item.blurry,
                     label: item.label,
                     filename: item.filename,
-                    location: item.location || null
+                    location: item.location || null,
+                    typeId: item.typeId || p.id,
+                    targetId: item.targetId || '',
+                    targetFolder: item.targetFolder || '',
+                    targetLabel: item.targetLabel || '',
+                    voltBand: item.voltBand || '',
+                    shotNo: item.shotNo || null
                 }));
             });
             return out;
@@ -2401,6 +2819,9 @@
                 meters: readMeterFields(),
                 inspector: state.inspector,
                 photoData: snapshotPhotos(),
+                unitPlan: state.unitPlan || null,
+                photoTargetId: state.photoTargetId || 'shared',
+                voltBand: state.voltBand || '220',
                 inspecting: !document.getElementById('inspectScreen').classList.contains('hidden'),
                 savedAt: Date.now()
             };
@@ -2467,6 +2888,10 @@
             state.expansionInspect = !!w.expansionInspect;
             state.photoData = migrateLegacyPhotoData(w.photoData || {});
             state.photoExempt = !!w.photoExempt;
+            state.unitPlan = w.unitPlan || null;
+            state.photoTargetId = w.photoTargetId || 'shared';
+            state.voltBand = w.voltBand || '220';
+            enrichAllPhotoMeta();
             if (w.inspector && !state.inspector) state.inspector = w.inspector;
             syncInspectorFields(state.inspector || '');
             fillLocationSelects();
@@ -2667,8 +3092,11 @@
             const packItem = { record, photos: photos || {} };
             const entries = [];
             zonePhotoFiles(packItem).forEach((p) => {
-                const name = String(p.path || '').split('/').pop() || exportPhotoName({ filename: '', label: p.label }, entries.length);
-                entries.push({ name: folder + '/' + name, bytes: dataUrlToBytes(p.data) });
+                const full = String(p.path || '');
+                let rel = full;
+                if (full.indexOf(folder + '/') === 0) rel = full.slice(folder.length + 1);
+                else rel = full.split('/').pop() || exportPhotoName({ filename: '', label: p.label }, entries.length);
+                entries.push({ name: folder + '/' + rel, bytes: dataUrlToBytes(p.data) });
             });
             const xlsx = dailyLogXlsxBytes(record.date || todayStamp(), [recordToLogRow(record)]);
             // 사진만 거점 폴더, 일지 엑셀은 국소명 폴더에 1개
@@ -3236,14 +3664,25 @@
                 alert('이 폰에 저장된 사진만 내보낼 수 있습니다. 사진을 먼저 찍으세요.');
                 return;
             }
-            const files = items.map((item, i) => dataUrlToFile(item.data, exportPhotoName(item, i)));
             const place = currentLocationFields();
             const zipName = `${state.station || '충전소'}_${place.zoneFolder || '거점'}_점검사진.zip`;
             const stationFolder = folderSafe(state.station || '충전소');
             const zoneFolder = folderSafe(place.zoneFolder || '거점');
-            const zipBytes = buildZip(items.map((item, i) => ({
-                name: stationFolder + '/' + zoneFolder + '/' + exportPhotoName(item, i),
-                bytes: dataUrlToBytes(item.data)
+            const packItem = {
+                record: {
+                    station: state.station,
+                    zoneName: state.selectedZone && state.selectedZone.name,
+                    zoneIndex: (state.selectedZoneIdx || 0) + 1,
+                    added: !!(state.selectedZone && state.selectedZone.added),
+                    expansion: !!state.expansionInspect
+                },
+                photos: snapshotPhotos()
+            };
+            const mapped = zonePhotoFiles(packItem);
+            const files = mapped.map((p) => dataUrlToFile(p.data, p.filename));
+            const zipBytes = buildZip(mapped.map((p) => ({
+                name: p.path,
+                bytes: dataUrlToBytes(p.data)
             })));
             downloadFileToPhone(new File([zipBytes], zipName, { type: 'application/zip' }));
             if (isIosPhone()) {
@@ -3314,6 +3753,7 @@
             updateLocalBackupStatus();
             updatePendingSyncStatus();
             refreshGoogleSyncUi();
+            refreshPhotoFolderModeUi();
             refreshPriorDoneStatus();
             if (isGoogleSyncEnabled()) {
                 syncTeamNow(true).catch(() => fetchTeamProgress(false));
@@ -4749,18 +5189,25 @@
             return shortPhotoFileName(type, shotNo);
         }
 
-        function nextShotIndex(type) {
+        function nextShotIndex(type, targetId, voltBand) {
             let max = 0;
-            photosOf(type.id).forEach((p, i) => {
-                max = Math.max(max, i + 1);
-                const m = String(p.filename || '').match(/_(\d+)\.jpe?g$/i);
-                if (m) max = Math.max(max, Number(m[1]));
+            const useTarget = isStructuredPhotoMode();
+            const tid = useTarget ? normalizeTargetForType(type.id, targetId || state.photoTargetId) : null;
+            const band = (useTarget && type.id === 'voltage') ? (voltBand || state.voltBand || '220') : null;
+            const list = useTarget ? photosForTarget(type.id, tid, band) : photosOf(type.id);
+            list.forEach((p, i) => {
+                const fromMeta = p.shotNo != null ? Number(p.shotNo) : 0;
+                const fromName = parseShotNoFromFilename(p.filename);
+                max = Math.max(max, fromMeta || 0, fromName || 0, i + 1);
             });
             return max + 1;
         }
 
         function nextPhotoFilename(type) {
-            return photoFilename(type, nextShotIndex(type));
+            const shotNo = nextShotIndex(type);
+            if (!isStructuredPhotoMode()) return photoFilename(type, shotNo);
+            const band = type.id === 'voltage' ? (state.voltBand || '220') : '';
+            return structuredShotName(type, shotNo, band);
         }
 
         function currentZoneKey() {
@@ -4788,6 +5235,9 @@
                 state.expansionInspect = true;
                 state.photoData = {};
                 state.photoExempt = false;
+                state.unitPlan = null;
+                state.photoTargetId = 'shared';
+                state.voltBand = '220';
                 photoTypes.forEach((p) => { state.photoData[p.id] = []; });
                 document.getElementById('memoInput').value = defaultZoneMemo(zone);
                 clearMeterFields();
@@ -4837,6 +5287,9 @@
             if (key !== inspectZoneKey || (totalPhotoCount() === 0 && !state.photoExempt)) {
                 state.photoData = {};
                 state.photoExempt = false;
+                state.unitPlan = null;
+                state.photoTargetId = 'shared';
+                state.voltBand = '220';
                 photoTypes.forEach(p => { state.photoData[p.id] = []; });
                 document.getElementById('memoInput').value = defaultZoneMemo(zone);
                 clearMeterFields();
@@ -4902,6 +5355,9 @@
             if (chargerNo && !chargerNo.value) chargerNo.value = chargerNoDefault();
             syncInspectorFields(state.inspector || '');
             setPhotoExempt(!!state.photoExempt);
+            if (!state.unitPlan) ensureUnitPlan(true);
+            refreshPhotoFolderModeUi();
+            renderUnitPlanBox();
             renderChecklist();
             updateGPSDisplay();
             startLockHeartbeat();
@@ -4978,6 +5434,9 @@
             renderZones(zones);
             selectZone(state.selectedZone, idx);
             state.photoData = {};
+            state.unitPlan = record.unitPlan || null;
+            state.photoTargetId = 'shared';
+            state.voltBand = '220';
             photoTypes.forEach((p) => { state.photoData[p.id] = []; });
             document.getElementById('memoInput').value = memoWithoutTemp(record.memo || '') || defaultZoneMemo(zones[idx]);
             fillMeterFields(record);
@@ -5037,11 +5496,16 @@
                     }) || null;
                     if (hit) break;
                 }
+                if (hit && hit.record && hit.record.unitPlan && !state.unitPlan) {
+                    state.unitPlan = hit.record.unitPlan;
+                }
                 if (hit && hit.photos) {
                     photoTypes.forEach((p) => {
                         const arr = hit.photos[p.id];
                         if (Array.isArray(arr) && arr.length) state.photoData[p.id] = arr.slice();
                     });
+                    enrichAllPhotoMeta();
+                    renderUnitPlanBox();
                     renderChecklist();
                     const n = totalPhotoCount();
                     document.getElementById('uploadStatus').textContent = n
@@ -5289,7 +5753,9 @@
                 const block = document.createElement('div');
                 block.className = 'photo-block';
                 const thumbs = shots.map((item, i) => {
+                    enrichPhotoItemMeta(item, photo.id);
                     const src = item.thumb || item.data;
+                    const cap = photoThumbCaption(item);
                     const preview = src
                         ? `<img src="${src}" alt="${photo.label} ${i + 1}" onclick="openLightbox('${photo.id}', ${i})">`
                         : `<div class="remote-ph" onclick="openLightbox('${photo.id}', ${i})">${item.filename || '기존 사진'}</div>`;
@@ -5298,6 +5764,7 @@
                         ${preview}
                         <button type="button" class="thumb-del" onclick="deletePhoto('${photo.id}', ${i})">×</button>
                         ${thumbStatus(item)}
+                        ${cap ? `<div class="thumb-cap">${cap}</div>` : ''}
                     </div>`;
                 }).join('');
                 block.innerHTML = `
@@ -6586,11 +7053,44 @@
             const type = photoTypeById(currentPhotoId);
             const short = type ? String(type.label).replace(/^\d+\.\s*/, '') : '촬영';
             const idx = Math.max(0, photoTypes.findIndex((p) => p.id === currentPhotoId));
+            if (type) {
+                state.photoTargetId = normalizeTargetForType(type.id, state.photoTargetId);
+            }
+            const target = currentPhotoTarget();
+            const scopedCount = (type && isStructuredPhotoMode())
+                ? photosForTarget(type.id, state.photoTargetId, type.id === 'voltage' ? state.voltBand : null).length
+                : (type ? photosOf(type.id).length : 0);
             document.getElementById('liveCameraTitle').textContent = short;
             document.getElementById('liveCameraCount').textContent =
-                ((type ? photosOf(type.id).length : 0) + '장 · ' + (idx + 1) + '/' + photoTypes.length
-                    + (wantSquarePhoto(currentPhotoId) ? ' · 1:1' : ' · 전경'));
-            document.getElementById('liveCameraHint').textContent = cameraHintFor(currentPhotoId);
+                (scopedCount + '장 · ' + (idx + 1) + '/' + photoTypes.length
+                    + (wantSquarePhoto(currentPhotoId) ? ' · 1:1' : ' · 전경')
+                    + (isStructuredPhotoMode() && target ? (' · ' + (target.chip || target.label)) : '')
+                    + (isStructuredPhotoMode() && type && type.id === 'voltage' ? (' · ' + (state.voltBand || '220')) : ''));
+            const baseHint = cameraHintFor(currentPhotoId);
+            const rec = recommendedShotHint(currentPhotoId, target);
+            document.getElementById('liveCameraHint').textContent = rec ? (baseHint + ' · ' + rec) : baseHint;
+            const targetsBox = document.getElementById('liveCameraTargets');
+            if (targetsBox) {
+                const list = photoTargetList().filter((t) => {
+                    if (!type) return true;
+                    if (SHARED_PHOTO_IDS[type.id]) return t.id === 'shared';
+                    if (UNIT_ONLY_PHOTO_IDS[type.id]) return t.id.indexOf('u') === 0;
+                    if (MAIN_OR_UNIT_PHOTO_IDS[type.id]) return t.id === 'main' || t.id.indexOf('u') === 0;
+                    return true;
+                });
+                let html = list.map((t) => {
+                    const on = t.id === state.photoTargetId ? 'on' : '';
+                    const kind = t.kind === 'fast' ? 'kind-fast' : (t.kind === 'main' ? 'kind-main' : '');
+                    return `<button type="button" class="${on} ${kind}" data-target="${t.id}">${t.chip || t.label}</button>`;
+                }).join('');
+                if (type && type.id === 'voltage') {
+                    html += ['380', '220'].map((b) => {
+                        const on = (state.voltBand || '220') === b ? 'on' : '';
+                        return `<button type="button" class="${on}" data-volt="${b}">${b}</button>`;
+                    }).join('');
+                }
+                targetsBox.innerHTML = html;
+            }
             const box = document.getElementById('liveCameraTypes');
             box.innerHTML = photoTypes.map((p) => {
                 const n = photosOf(p.id).length;
@@ -6609,8 +7109,13 @@
             const i = photoTypes.findIndex((p) => p.id === currentPhotoId);
             const next = photoTypes[i + dir];
             if (!next) return;
+            const prevTarget = targetMetaById(state.photoTargetId);
             currentPhotoId = next.id;
             cameraSquare = wantSquarePhoto(currentPhotoId);
+            state.photoTargetId = normalizeTargetForType(currentPhotoId, state.photoTargetId);
+            if (currentPhotoId === 'voltage') {
+                syncVoltBandForTarget(targetMetaById(state.photoTargetId), prevTarget && prevTarget.kind);
+            }
             const sheet = document.getElementById('liveCameraSheet');
             if (sheet) sheet.classList.add('hidden');
             updateLiveCameraHud();
@@ -6619,11 +7124,28 @@
         function renderLiveCameraFilm() {
             const el = document.getElementById('liveCameraFilm');
             if (!el) return;
-            const shots = currentPhotoId ? photosOf(currentPhotoId) : [];
+            let shots = [];
+            let indexMap = [];
+            if (currentPhotoId) {
+                const all = photosOf(currentPhotoId);
+                if (isStructuredPhotoMode()) {
+                    const tid = normalizeTargetForType(currentPhotoId, state.photoTargetId);
+                    const band = currentPhotoId === 'voltage' ? (state.voltBand || '220') : null;
+                    all.forEach((item, i) => {
+                        if ((item.targetId || 'shared') !== tid) return;
+                        if (band && (item.voltBand || '220') !== band) return;
+                        shots.push(item);
+                        indexMap.push(i);
+                    });
+                } else {
+                    shots = all;
+                    indexMap = all.map((_, i) => i);
+                }
+            }
             el.innerHTML = shots.map((item, i) => {
                 const src = item.thumb || item.data;
                 if (!src) return '';
-                return `<img src="${src}" data-idx="${i}" alt="확인">`;
+                return `<img src="${src}" data-idx="${indexMap[i]}" alt="확인">`;
             }).join('');
         }
 
@@ -7426,7 +7948,14 @@
                 });
                 const thumb = await compressImage(full, 720, 0.7);
                 const blurry = meter && (await blurScore(full)) < 60;
-                const item = {
+                const targetId = normalizeTargetForType(photoId, state.photoTargetId);
+                const target = targetMetaById(targetId);
+                const voltBand = (photoId === 'voltage' && isStructuredPhotoMode()) ? (state.voltBand || '220') : '';
+                const shotNo = nextShotIndex(type, targetId, voltBand);
+                const filename = isStructuredPhotoMode()
+                    ? structuredShotName(type, shotNo, voltBand)
+                    : photoFilename(type, shotNo);
+                const item = enrichPhotoItemMeta({
                     thumb,
                     data: full,
                     uploading: false,
@@ -7434,10 +7963,17 @@
                     failed: false,
                     blurry,
                     label: type.label,
-                    filename: nextPhotoFilename(type),
-                    location: currentLocationFields()
-                };
+                    filename: filename,
+                    location: currentLocationFields(),
+                    typeId: photoId,
+                    targetId: isStructuredPhotoMode() ? targetId : '',
+                    targetFolder: isStructuredPhotoMode() ? (target && target.folder) || '' : '',
+                    targetLabel: isStructuredPhotoMode() ? (target && (target.label || target.chip)) || '' : '',
+                    voltBand: voltBand,
+                    shotNo: shotNo
+                }, photoId);
                 photosOf(photoId).push(item);
+                if (isStructuredPhotoMode()) state.photoTargetId = targetId;
                 added += 1;
                 if (isReport) scanQueue.push(item);
                 renderChecklist();
@@ -7917,9 +8453,37 @@
             if (!btn) return;
             currentPhotoId = btn.getAttribute('data-id');
             cameraSquare = wantSquarePhoto(currentPhotoId);
+            state.photoTargetId = normalizeTargetForType(currentPhotoId, state.photoTargetId);
+            if (currentPhotoId === 'voltage') {
+                syncVoltBandForTarget(targetMetaById(state.photoTargetId), null);
+            }
             document.getElementById('liveCameraSheet').classList.add('hidden');
             updateLiveCameraHud();
         });
+        const liveCameraTargetsEl = document.getElementById('liveCameraTargets');
+        if (liveCameraTargetsEl) {
+            liveCameraTargetsEl.addEventListener('click', (e) => {
+                const voltBtn = e.target.closest('button[data-volt]');
+                if (voltBtn) {
+                    state.voltBand = voltBtn.getAttribute('data-volt') || '220';
+                    updateLiveCameraHud();
+                    persistWorking();
+                    return;
+                }
+                const btn = e.target.closest('button[data-target]');
+                if (!btn) return;
+                setPhotoTarget(btn.getAttribute('data-target'));
+            });
+        }
+        const unitPlanApplyBtn = document.getElementById('unitPlanApply');
+        if (unitPlanApplyBtn) {
+            unitPlanApplyBtn.addEventListener('click', () => {
+                applyUnitPlanCounts(
+                    (document.getElementById('unitPlanSlow') || {}).value,
+                    (document.getElementById('unitPlanFast') || {}).value
+                );
+            });
+        }
         window.addEventListener('resize', () => {
             if (!document.getElementById('liveCamera').classList.contains('hidden')) layoutSquareGuide();
         });
@@ -8386,7 +8950,7 @@
             btn.disabled = true;
 
             const photoCount = totalPhotoCount();
-            const inspectedCount = inspectChargerCount(zone);
+            const inspectedCount = resolvedInspectChargerCount(zone);
             const editingNow = !!state.editing;
             const stationInfo = STATION_DATA[state.region]
                 && STATION_DATA[state.region][state.city]
@@ -8418,7 +8982,9 @@
                 mccb: meters.mccb,
                 meterNo: meters.meterNo,
                 chargerNo: meters.chargerNo || chargerNoDefault(),
-                photoExempt: !!state.photoExempt
+                photoExempt: !!state.photoExempt,
+                photoFolderMode: 'structured',
+                unitPlan: state.unitPlan || null
             };
 
             const loc = currentLocationFields();
@@ -9970,6 +10536,7 @@
                 };
                 const photoPaths = zonePhotoFiles(packItem).map((p) => p.path).join('|');
                 add(photoPaths.indexOf('거점') >= 0 && photoPaths.indexOf('/') >= 0, '보고 사진 경로(국소명/거점)');
+                runStructuredPhotoScenarioCheck(add, note);
                 const bundle = await buildDailyBundle({ date: date, items: [packItem] });
                 const names = (bundle.entries || []).map((e) => e.name);
                 add(names.some((n) => n === '점검일지.xlsx'), '오늘 묶음에 점검일지.xlsx');
@@ -10177,6 +10744,145 @@
                 : '✅ 이상 없음\n전체 자동 점검 통과했습니다.');
         }
 
+        function runStructuredPhotoScenarioCheck(add, note) {
+            note('—— 호기·전압·zip 시나리오 검증 ——');
+            const prev = {
+                station: state.station,
+                selectedZone: state.selectedZone,
+                selectedZoneIdx: state.selectedZoneIdx,
+                unitPlan: state.unitPlan,
+                photoTargetId: state.photoTargetId,
+                voltBand: state.voltBand,
+                photoData: state.photoData,
+                expansionInspect: state.expansionInspect
+            };
+            const tiny = () => makeTestPhoto('t');
+            try {
+                add(isStructuredPhotoMode() === true, '호기별 정리 고정(ON)');
+                add(typeof structuredShotName === 'function'
+                    && structuredShotName({ id: 'voltage', short: '전압' }, 1, '380') === '380_1.jpg'
+                    && structuredShotName({ id: 'voltage', short: '전압' }, 2, '220') === '220_2.jpg'
+                    && structuredShotName({ id: 'charger', short: '충전기' }, 3, '') === '충전기3.jpg'
+                    && structuredShotName({ id: 'insulation', short: '절연' }, 1, '') === '절연1.jpg',
+                '짧은 파일명 규칙 (380_1·220_2·충전기3·절연1)');
+
+                state.station = '시나리오테스트국소';
+                state.selectedZone = { id: 'z-slow', name: '102동 지상', chargers: 3, serials: ['a', 'b'], maker: '테스트' };
+                state.selectedZoneIdx = 0;
+                state.expansionInspect = false;
+                state.unitPlan = null;
+                applyUnitPlanCounts(3, 0);
+                add(state.unitPlan.units.length === 3
+                    && state.unitPlan.units.every((u) => u.kind === 'slow')
+                    && state.unitPlan.units[0].folder === '1호기_완속',
+                '완속만 3대 → 1~3호기_완속');
+
+                applyUnitPlanCounts(2, 1);
+                add(state.unitPlan.units.length === 3
+                    && state.unitPlan.units[0].kind === 'slow'
+                    && state.unitPlan.units[2].kind === 'fast'
+                    && state.unitPlan.units[2].folder === '3호기_급속',
+                '혼합 2완+1급 → 3호기_급속');
+                add(resolvedInspectChargerCount(state.selectedZone) === 3, '현장확정 대수 3대');
+
+                add(normalizeTargetForType('overview', 'u1') === 'shared', '전경은 공용 강제');
+                add(normalizeTargetForType('resistance', 'main') === 'shared', '접지는 공용 강제');
+                add(normalizeTargetForType('panel', 'u2') === 'shared', '분전반은 공용 강제');
+                add(normalizeTargetForType('charger', 'shared') === 'u1', '충전기는 호기 강제');
+                add(normalizeTargetForType('voltage', 'shared') === 'main', '전압 기본 메인');
+                add(normalizeTargetForType('insulation', 'u2') === 'u2', '절연은 호기 유지');
+
+                const prevBand = state.voltBand;
+                state.voltBand = '220';
+                syncVoltBandForTarget({ kind: 'main' }, 'slow');
+                add(state.voltBand === '380', '완속→메인 시 전압밴드 380');
+                syncVoltBandForTarget({ kind: 'slow' }, 'main');
+                add(state.voltBand === '220', '메인→완속 시 전압밴드 220');
+                state.voltBand = '220';
+                syncVoltBandForTarget({ kind: 'main' }, 'main');
+                add(state.voltBand === '220', '메인 유지 중 220 촬영 유지');
+                state.voltBand = prevBand;
+
+                // zip 경로: 공용 + 메인380/220 + 완속호기 + 급속호기
+                const pack = {
+                    record: {
+                        station: '시나리오테스트국소',
+                        zoneIndex: 1,
+                        zoneName: '102동 지상',
+                        zoneId: 'z-mix'
+                    },
+                    photos: {
+                        overview: [{ data: tiny(), filename: '전경1.jpg', targetId: 'shared', targetFolder: '', shotNo: 1, typeId: 'overview' }],
+                        resistance: [{ data: tiny(), filename: '접지1.jpg', targetId: 'shared', targetFolder: '', shotNo: 1, typeId: 'resistance' }],
+                        panel: [{ data: tiny(), filename: '분전반1.jpg', targetId: 'shared', targetFolder: '', shotNo: 1, typeId: 'panel' }],
+                        voltage: [
+                            { data: tiny(), filename: '380_1.jpg', targetId: 'main', targetFolder: '메인', targetLabel: '메인', voltBand: '380', shotNo: 1, typeId: 'voltage' },
+                            { data: tiny(), filename: '380_2.jpg', targetId: 'main', targetFolder: '메인', targetLabel: '메인', voltBand: '380', shotNo: 2, typeId: 'voltage' },
+                            { data: tiny(), filename: '380_3.jpg', targetId: 'main', targetFolder: '메인', targetLabel: '메인', voltBand: '380', shotNo: 3, typeId: 'voltage' },
+                            { data: tiny(), filename: '220_1.jpg', targetId: 'main', targetFolder: '메인', targetLabel: '메인', voltBand: '220', shotNo: 1, typeId: 'voltage' },
+                            { data: tiny(), filename: '220_1.jpg', targetId: 'u1', targetFolder: '1호기_완속', targetLabel: '1호기_완속', voltBand: '220', shotNo: 1, typeId: 'voltage' },
+                            { data: tiny(), filename: '380_1.jpg', targetId: 'u3', targetFolder: '3호기_급속', targetLabel: '3호기_급속', voltBand: '380', shotNo: 1, typeId: 'voltage' },
+                            { data: tiny(), filename: '220_1.jpg', targetId: 'u3', targetFolder: '3호기_급속', targetLabel: '3호기_급속', voltBand: '220', shotNo: 1, typeId: 'voltage' }
+                        ],
+                        insulation: [
+                            { data: tiny(), filename: '절연1.jpg', targetId: 'main', targetFolder: '메인', targetLabel: '메인', shotNo: 1, typeId: 'insulation' },
+                            { data: tiny(), filename: '절연1.jpg', targetId: 'u1', targetFolder: '1호기_완속', targetLabel: '1호기_완속', shotNo: 1, typeId: 'insulation' }
+                        ],
+                        charger: [
+                            { data: tiny(), filename: '충전기1.jpg', targetId: 'u1', targetFolder: '1호기_완속', targetLabel: '1호기_완속', shotNo: 1, typeId: 'charger' },
+                            { data: tiny(), filename: '충전기2.jpg', targetId: 'u1', targetFolder: '1호기_완속', targetLabel: '1호기_완속', shotNo: 2, typeId: 'charger' },
+                            { data: tiny(), filename: '충전기3.jpg', targetId: 'u1', targetFolder: '1호기_완속', targetLabel: '1호기_완속', shotNo: 3, typeId: 'charger' },
+                            { data: tiny(), filename: '충전기1.jpg', targetId: 'u3', targetFolder: '3호기_급속', targetLabel: '3호기_급속', shotNo: 1, typeId: 'charger' }
+                        ]
+                    }
+                };
+                const paths = zonePhotoFiles(pack).map((p) => p.path.replace(/\\/g, '/'));
+                const has = (s) => paths.some((p) => p.indexOf(s) >= 0);
+                add(has('/전경1.jpg') && !has('/메인/전경'), '공용 전경은 거점 루트');
+                add(has('/접지1.jpg') && has('/분전반1.jpg'), '공용 접지·분전반 루트');
+                add(has('/메인/380_1.jpg') && has('/메인/220_1.jpg') && has('/메인/절연1.jpg'), '메인 전압·절연 폴더');
+                add(has('/1호기_완속/충전기1.jpg') && has('/1호기_완속/충전기3.jpg') && has('/1호기_완속/220_1.jpg'), '완속 호기 충전기·220');
+                add(has('/3호기_급속/380_1.jpg') && has('/3호기_급속/220_1.jpg') && has('/3호기_급속/충전기1.jpg'), '급속 호기 380·220·충전기');
+
+                const built = buildZonePackEntries(pack.record, pack.photos);
+                const entryNames = (built.entries || []).map((e) => String(e.name).replace(/\\/g, '/'));
+                add(entryNames.some((n) => n.indexOf('/메인/380_1.jpg') >= 0), 'zip 엔트리에 메인 하위경로 유지');
+                add(entryNames.some((n) => n.indexOf('/1호기_완속/충전기2.jpg') >= 0), 'zip 엔트리에 호기 하위경로 유지');
+                add(entryNames.some((n) => /점검일지\.xlsx$/.test(n)), 'zip에 일지 엑셀 포함');
+                const zipBytes = buildZip(built.entries.filter((e) => !/\.xlsx$/i.test(e.name)));
+                add(!!zipBytes && zipBytes.length > 200 && zipBytes[0] === 0x50 && zipBytes[1] === 0x4b, '시나리오 zip 바이너리 생성');
+
+                // 시리얼≠대수 경고
+                const warns = zoneRosterWarnings({ chargers: 8, serials: ['1', '2'] });
+                add(warns.some((w) => w.indexOf('시리얼') >= 0), '대수·시리얼 불일치 경고');
+
+                // 메타 복구
+                const meta = enrichPhotoItemMeta({
+                    filename: '380_2.jpg',
+                    targetFolder: '메인'
+                }, 'voltage');
+                add(meta.voltBand === '380' && meta.shotNo === 2 && meta.targetId === 'main', '파일명·폴더로 메타 복구');
+
+                add(parseShotNoFromFilename('충전기12.jpg') === 12
+                    && parseShotNoFromFilename('220_3.jpg') === 3
+                    && parseShotNoFromFilename('380_1.jpg') === 1,
+                '파일명 장수 파싱');
+
+                note('시나리오 경로 샘플: ' + paths.filter((p) => /메인|호기/.test(p)).slice(0, 3).join(' · '));
+            } catch (err) {
+                add(false, '시나리오 검증 예외 · ' + (err && err.message ? err.message : err));
+            } finally {
+                state.station = prev.station;
+                state.selectedZone = prev.selectedZone;
+                state.selectedZoneIdx = prev.selectedZoneIdx;
+                state.unitPlan = prev.unitPlan;
+                state.photoTargetId = prev.photoTargetId;
+                state.voltBand = prev.voltBand;
+                state.photoData = prev.photoData;
+                state.expansionInspect = prev.expansionInspect;
+            }
+        }
+
         function makeTestPhoto(label) {
             const canvas = document.createElement('canvas');
             canvas.width = 960;
@@ -10379,11 +11085,30 @@
         function zonePhotoFiles(it) {
             const dir = zoneDir(it.record);
             const files = [];
+            const counters = {};
             photoTypes.forEach((type) => {
                 (it.photos[type.id] || []).forEach((p, i) => {
                     if (!p.data || !String(p.data).startsWith('data:')) return;
-                    const name = shortPhotoFileName(type, i + 1);
-                    files.push({ path: dir + '/' + name, label: type.label, data: p.data, filename: name });
+                    const structured = !!(p.targetId || p.targetFolder);
+                    let name;
+                    let sub = '';
+                    if (structured) {
+                        enrichPhotoItemMeta(p, type.id);
+                        const band = (type.id === 'voltage') ? (p.voltBand || '220') : '';
+                        const key = [p.targetId || 'shared', type.id, band].join('|');
+                        counters[key] = (counters[key] || 0) + 1;
+                        const shotNo = p.shotNo != null ? p.shotNo : counters[key];
+                        name = structuredShotName(type, shotNo, band);
+                        sub = p.targetFolder ? (folderSafe(p.targetFolder) + '/') : '';
+                    } else {
+                        name = shortPhotoFileName(type, i + 1);
+                    }
+                    files.push({
+                        path: dir + '/' + sub + name,
+                        label: (p.targetLabel ? (p.targetLabel + ' · ') : '') + type.label,
+                        data: p.data,
+                        filename: name
+                    });
                 });
             });
             return files;
