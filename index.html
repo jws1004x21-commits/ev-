@@ -903,6 +903,57 @@
             border: 1px solid #334155;
             color: #cbd5e1;
         }
+        .unit-plan-box .unit-inuse-block {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #334155;
+        }
+        .unit-plan-box .unit-inuse-title {
+            font-weight: 700;
+            font-size: 13px;
+            color: #fdba74;
+            margin-bottom: 4px;
+        }
+        .unit-plan-box .unit-inuse-hint {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        .unit-plan-box .unit-inuse-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .unit-plan-box .unit-inuse-chips button {
+            font-size: 13px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #e2e8f0;
+            cursor: pointer;
+            line-height: 1.25;
+            text-align: left;
+        }
+        .unit-plan-box .unit-inuse-chips button.on {
+            background: #9a3412;
+            border-color: #fb923c;
+            color: #fff7ed;
+            font-weight: 700;
+        }
+        .unit-plan-box .unit-inuse-chips button:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+        .live-camera-targets button.in-use {
+            border-style: dashed;
+            opacity: 0.78;
+        }
+        .live-camera-targets button.in-use.on {
+            background: #9a3412;
+            border-color: #fb923c;
+        }
         .unit-plan-box .unit-plan-warn {
             margin-top: 8px;
             font-size: 12px;
@@ -1611,6 +1662,11 @@
                                 <button type="button" class="btn btn-secondary btn-small" id="unitPlanApply" style="height:42px;">반영</button>
                             </div>
                             <div class="unit-plan-chips" id="unitPlanChips"></div>
+                            <div class="unit-inuse-block" id="unitInUseBlock">
+                                <div class="unit-inuse-title">사용중</div>
+                                <div class="unit-inuse-hint">해당 충전기만 누르세요. 비고에 자동으로 남고, 그 충전기 사진은 안 찍어도 됩니다.</div>
+                                <div class="unit-inuse-chips" id="unitInUseChips"></div>
+                            </div>
                             <div class="unit-plan-warn" id="unitPlanWarn"></div>
                         </div>
                         <div style="font-weight:600;font-size:14px;margin-bottom:4px;">사진 촬영 — 장수 제한 없음</div>
@@ -2059,10 +2115,10 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="station_flags.js?v=5.35"></script>
-    <script src="seed_prior_completed.js?v=5.35"></script>
+    <script src="station_flags.js?v=5.36"></script>
+    <script src="seed_prior_completed.js?v=5.36"></script>
     <script>
-        const APP_VERSION = '5.35';
+        const APP_VERSION = '5.36';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -2219,6 +2275,7 @@
             editing: false,
             originalDate: '',
             unitPlan: null,
+            inUseUnitIds: [],
             photoTargetId: 'shared',
             voltBand: '220'
         };
@@ -2252,7 +2309,9 @@
                     no: n,
                     label: n + '호기_완속',
                     folder: n + '호기_완속',
-                    chip: n + '완'
+                    chip: n + '완',
+                    friendly: n + '번 충전기(완속)',
+                    friendlyShort: n + '번(완)'
                 });
             }
             for (let i = 0; i < fastN; i++) {
@@ -2263,10 +2322,138 @@
                     no: n,
                     label: n + '호기_급속',
                     folder: n + '호기_급속',
-                    chip: n + '급'
+                    chip: n + '급',
+                    friendly: n + '번 충전기(급속)',
+                    friendlyShort: n + '번(급)'
                 });
             }
             return units;
+        }
+
+        function unitFriendlyName(u) {
+            if (!u) return '';
+            if (u.friendly) return u.friendly;
+            const kind = u.kind === 'fast' ? '급속' : '완속';
+            return (u.no || '') + '번 충전기(' + kind + ')';
+        }
+
+        function unitFriendlyShort(u) {
+            if (!u) return '';
+            if (u.friendlyShort) return u.friendlyShort;
+            const kind = u.kind === 'fast' ? '급' : '완';
+            return (u.no || '') + '번(' + kind + ')';
+        }
+
+        function normalizeInUseUnitIds(ids) {
+            const plan = ensureUnitPlan(false);
+            const valid = {};
+            (plan.units || []).forEach((u) => { valid[u.id] = 1; });
+            const seen = {};
+            const out = [];
+            (Array.isArray(ids) ? ids : []).forEach((id) => {
+                const key = String(id || '');
+                if (!key || !valid[key] || seen[key]) return;
+                seen[key] = 1;
+                out.push(key);
+            });
+            return out;
+        }
+
+        function isUnitInUse(unitId) {
+            return (state.inUseUnitIds || []).indexOf(unitId) >= 0;
+        }
+
+        function allUnitsInUse() {
+            const units = (ensureUnitPlan(false).units || []);
+            return !!units.length && units.every((u) => isUnitInUse(u.id));
+        }
+
+        function memoWithoutInUseLine(memo) {
+            return String(memo || '').split('\n')
+                .map((line) => String(line || '').trim())
+                .filter((line) => line && !/^\s*사용중\s*:/.test(line))
+                .join('\n').trim();
+        }
+
+        function buildInUseMemoLine() {
+            const plan = ensureUnitPlan(false);
+            const byId = {};
+            (plan.units || []).forEach((u) => { byId[u.id] = u; });
+            const names = (state.inUseUnitIds || [])
+                .map((id) => unitFriendlyName(byId[id]))
+                .filter(Boolean);
+            if (!names.length) return '';
+            return '사용중: ' + names.join(', ');
+        }
+
+        function syncInUseMemo() {
+            const el = document.getElementById('memoInput');
+            if (!el) return;
+            const rest = memoWithoutInUseLine(el.value);
+            const line = buildInUseMemoLine();
+            el.value = [rest, line].filter(Boolean).join('\n');
+        }
+
+        function parseInUseUnitIdsFromMemo(memo) {
+            const m = String(memo || '').match(/^\s*사용중\s*:\s*(.+)$/m);
+            if (!m) return [];
+            const plan = ensureUnitPlan(false);
+            const units = plan.units || [];
+            const ids = [];
+            String(m[1] || '').split(/[,，]/).forEach((part) => {
+                const t = String(part || '').trim();
+                if (!t) return;
+                const num = Number((t.match(/(\d+)\s*번/) || t.match(/(\d+)\s*호기/) || [])[1]);
+                if (!num) return;
+                const wantFast = /급속|급\b/.test(t);
+                const wantSlow = /완속|완\b/.test(t);
+                let hit = units.find((u) => u.no === num
+                    && ((wantFast && u.kind === 'fast') || (wantSlow && u.kind === 'slow') || (!wantFast && !wantSlow)));
+                if (!hit) hit = units.find((u) => u.no === num);
+                if (hit && ids.indexOf(hit.id) < 0) ids.push(hit.id);
+            });
+            return ids;
+        }
+
+        function setInUseUnitIds(ids, opts) {
+            opts = opts || {};
+            state.inUseUnitIds = normalizeInUseUnitIds(ids);
+            if (!opts.skipMemo) syncInUseMemo();
+            if (!opts.skipRender) {
+                renderInUseChips();
+                try { updateLiveCameraHud(); } catch (err) {}
+            }
+            checkCanComplete();
+            if (!opts.skipPersist) persistWorking();
+        }
+
+        function toggleUnitInUse(unitId) {
+            const id = String(unitId || '');
+            if (!id) return;
+            const cur = (state.inUseUnitIds || []).slice();
+            const i = cur.indexOf(id);
+            if (i >= 0) cur.splice(i, 1);
+            else cur.push(id);
+            setInUseUnitIds(cur);
+        }
+
+        function renderInUseChips() {
+            const box = document.getElementById('unitInUseChips');
+            const block = document.getElementById('unitInUseBlock');
+            if (!box) return;
+            const plan = ensureUnitPlan(false);
+            const units = plan.units || [];
+            if (block) block.style.display = units.length ? '' : 'none';
+            if (!units.length) {
+                box.innerHTML = '';
+                return;
+            }
+            box.innerHTML = units.map((u) => {
+                const on = isUnitInUse(u.id) ? 'on' : '';
+                const mark = on ? ' · 사용중' : '';
+                return '<button type="button" class="' + on + '" data-inuse="' + u.id + '">'
+                    + unitFriendlyName(u) + mark + '</button>';
+            }).join('');
         }
 
         function defaultUnitPlanForZone(zone) {
@@ -2314,7 +2501,9 @@
             const ids = { shared: 1, main: 1 };
             state.unitPlan.units.forEach((u) => { ids[u.id] = 1; });
             if (!ids[state.photoTargetId]) state.photoTargetId = 'shared';
+            state.inUseUnitIds = normalizeInUseUnitIds(state.inUseUnitIds);
             renderUnitPlanBox();
+            syncInUseMemo();
             try { updateLiveCameraHud(); } catch (err) {}
             persistWorking();
         }
@@ -2352,6 +2541,8 @@
                 const bits = ['공용', '메인'].concat((plan.units || []).map((u) => u.label));
                 chips.innerHTML = bits.map((t) => '<span>' + t + '</span>').join('');
             }
+            state.inUseUnitIds = normalizeInUseUnitIds(state.inUseUnitIds);
+            renderInUseChips();
             const warn = document.getElementById('unitPlanWarn');
             if (warn) {
                 const msgs = zoneRosterWarnings(state.selectedZone);
@@ -2360,6 +2551,9 @@
                 const listed = Number(inspectChargerCount(state.selectedZone) || 0);
                 if (listed && sum && listed !== sum) {
                     msgs.push('명단/화면 대수(' + listed + ')와 확정 합(' + sum + ')이 다릅니다. 현장 기준이 맞으면 그대로 두세요.');
+                }
+                if ((state.inUseUnitIds || []).length) {
+                    msgs.push('사용중 ' + (state.inUseUnitIds || []).length + '대 · 해당 충전기 사진은 생략 가능');
                 }
                 warn.textContent = msgs.join(' ');
             }
@@ -2524,6 +2718,9 @@
         function recommendedShotHint(typeId, target) {
             if (!isStructuredPhotoMode() || !typeId) return '';
             const kind = target && target.kind;
+            if (target && target.id && isUnitInUse(target.id) && (kind === 'slow' || kind === 'fast')) {
+                return '사용중 · 사진 생략 가능';
+            }
             if (typeId === 'charger') return '권장 3장(명판·전체+바닥·스토퍼)';
             if (typeId === 'voltage') {
                 if (kind === 'main') return '권장 메인380×3 · 메인220×3 · 지금밴드 ' + (state.voltBand || '220');
@@ -2820,6 +3017,7 @@
                 inspector: state.inspector,
                 photoData: snapshotPhotos(),
                 unitPlan: state.unitPlan || null,
+                inUseUnitIds: (state.inUseUnitIds || []).slice(),
                 photoTargetId: state.photoTargetId || 'shared',
                 voltBand: state.voltBand || '220',
                 inspecting: !document.getElementById('inspectScreen').classList.contains('hidden'),
@@ -2897,8 +3095,13 @@
             fillLocationSelects();
             document.getElementById('memoInput').value = w.memo || '';
             fillMeterFields(w.meters);
+            if (Array.isArray(w.inUseUnitIds) && w.inUseUnitIds.length) {
+                state.inUseUnitIds = normalizeInUseUnitIds(w.inUseUnitIds);
+            } else {
+                state.inUseUnitIds = parseInUseUnitIdsFromMemo(w.memo || '');
+            }
             inspectZoneKey = currentZoneKey();
-            if (w.inspecting || totalPhotoCount() > 0 || state.photoExempt) {
+            if (w.inspecting || totalPhotoCount() > 0 || state.photoExempt || (state.inUseUnitIds || []).length) {
                 showInspectScreen();
                 setPhotoExempt(state.photoExempt);
             }
@@ -5236,6 +5439,7 @@
                 state.photoData = {};
                 state.photoExempt = false;
                 state.unitPlan = null;
+                state.inUseUnitIds = [];
                 state.photoTargetId = 'shared';
                 state.voltBand = '220';
                 photoTypes.forEach((p) => { state.photoData[p.id] = []; });
@@ -5288,6 +5492,7 @@
                 state.photoData = {};
                 state.photoExempt = false;
                 state.unitPlan = null;
+                state.inUseUnitIds = [];
                 state.photoTargetId = 'shared';
                 state.voltBand = '220';
                 photoTypes.forEach(p => { state.photoData[p.id] = []; });
@@ -5439,6 +5644,12 @@
             state.voltBand = '220';
             photoTypes.forEach((p) => { state.photoData[p.id] = []; });
             document.getElementById('memoInput').value = memoWithoutTemp(record.memo || '') || defaultZoneMemo(zones[idx]);
+            if (Array.isArray(record.inUseUnitIds) && record.inUseUnitIds.length) {
+                state.inUseUnitIds = normalizeInUseUnitIds(record.inUseUnitIds);
+            } else {
+                state.inUseUnitIds = parseInUseUnitIdsFromMemo(record.memo || '');
+            }
+            if ((state.inUseUnitIds || []).length) syncInUseMemo();
             fillMeterFields(record);
             state.originalDate = record.date || '';
             inspectZoneKey = currentZoneKey();
@@ -5957,7 +6168,13 @@
 
         function missingRequired() {
             if (state.photoExempt) return [];
-            return photoTypes.filter((p) => p.required && photosOf(p.id).length === 0);
+            return photoTypes.filter((p) => {
+                if (!p.required) return false;
+                if (photosOf(p.id).length > 0) return false;
+                // 전 충전기 사용중이면 충전기 사진은 생략 가능(비고에 사용중 남김)
+                if (p.id === 'charger' && allUnitsInUse()) return false;
+                return true;
+            });
         }
 
         const NO_PHOTO_NOTE = '사진촬영불가(보안)';
@@ -7081,7 +7298,11 @@
                 let html = list.map((t) => {
                     const on = t.id === state.photoTargetId ? 'on' : '';
                     const kind = t.kind === 'fast' ? 'kind-fast' : (t.kind === 'main' ? 'kind-main' : '');
-                    return `<button type="button" class="${on} ${kind}" data-target="${t.id}">${t.chip || t.label}</button>`;
+                    const inUse = (t.kind === 'slow' || t.kind === 'fast') && isUnitInUse(t.id);
+                    const label = inUse
+                        ? ((t.friendlyShort || unitFriendlyShort(t) || t.chip || t.label) + '·사용')
+                        : (t.chip || t.label);
+                    return `<button type="button" class="${on} ${kind}${inUse ? ' in-use' : ''}" data-target="${t.id}">${label}</button>`;
                 }).join('');
                 if (type && type.id === 'voltage') {
                     html += ['380', '220'].map((b) => {
@@ -8484,6 +8705,14 @@
                 );
             });
         }
+        const unitInUseChipsEl = document.getElementById('unitInUseChips');
+        if (unitInUseChipsEl) {
+            unitInUseChipsEl.addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-inuse]');
+                if (!btn) return;
+                toggleUnitInUse(btn.getAttribute('data-inuse'));
+            });
+        }
         window.addEventListener('resize', () => {
             if (!document.getElementById('liveCamera').classList.contains('hidden')) layoutSquareGuide();
         });
@@ -8942,6 +9171,7 @@
             const meters = readMeterFields();
             const measured = meterLineForMemo();
             if (state.photoExempt) ensureNoPhotoRemark();
+            syncInUseMemo();
             const userMemo = memoWithoutTemp(document.getElementById('memoInput').value.trim());
             const memo = [userMemo, measured].filter(Boolean).join('\n');
             const btn = document.getElementById('completeZoneBtn');
@@ -8984,7 +9214,8 @@
                 chargerNo: meters.chargerNo || chargerNoDefault(),
                 photoExempt: !!state.photoExempt,
                 photoFolderMode: 'structured',
-                unitPlan: state.unitPlan || null
+                unitPlan: state.unitPlan || null,
+                inUseUnitIds: (state.inUseUnitIds || []).slice()
             };
 
             const loc = currentLocationFields();
@@ -10751,11 +10982,13 @@
                 selectedZone: state.selectedZone,
                 selectedZoneIdx: state.selectedZoneIdx,
                 unitPlan: state.unitPlan,
+                inUseUnitIds: (state.inUseUnitIds || []).slice(),
                 photoTargetId: state.photoTargetId,
                 voltBand: state.voltBand,
                 photoData: state.photoData,
                 expansionInspect: state.expansionInspect
             };
+            const prevMemo = (document.getElementById('memoInput') || {}).value || '';
             const tiny = () => makeTestPhoto('t');
             try {
                 add(isStructuredPhotoMode() === true, '호기별 정리 고정(ON)');
@@ -10868,6 +11101,26 @@
                     && parseShotNoFromFilename('380_1.jpg') === 1,
                 '파일명 장수 파싱');
 
+                // 사용중 칩 → 비고 자동문구
+                const memoEl = document.getElementById('memoInput');
+                if (memoEl) memoEl.value = '105동 앞';
+                applyUnitPlanCounts(2, 1);
+                setInUseUnitIds(['u2'], { skipPersist: true });
+                add(isUnitInUse('u2') && !isUnitInUse('u1'), '사용중 토글 u2');
+                add(unitFriendlyName(state.unitPlan.units[0]) === '1번 충전기(완속)'
+                    && unitFriendlyName(state.unitPlan.units[2]) === '3번 충전기(급속)',
+                '표시명 N번 충전기(완/급)');
+                const memoNow = String((memoEl && memoEl.value) || '');
+                add(/사용중:\s*2번 충전기\(완속\)/.test(memoNow) && memoNow.indexOf('105동 앞') >= 0,
+                    '사용중 비고 자동·기존 비고 유지');
+                setInUseUnitIds(['u1', 'u2', 'u3'], { skipPersist: true });
+                add(allUnitsInUse() === true, '전 충전기 사용중 판정');
+                add(!missingRequired().some((p) => p.id === 'charger'),
+                '전대 사용중이면 충전기 사진 소프트면제');
+                const parsed = parseInUseUnitIdsFromMemo('사용중: 1번 충전기(완속), 3번 충전기(급속)');
+                add(parsed.indexOf('u1') >= 0 && parsed.indexOf('u3') >= 0, '비고에서 사용중 호기 복구');
+                setInUseUnitIds([], { skipPersist: true, skipMemo: false });
+
                 note('시나리오 경로 샘플: ' + paths.filter((p) => /메인|호기/.test(p)).slice(0, 3).join(' · '));
             } catch (err) {
                 add(false, '시나리오 검증 예외 · ' + (err && err.message ? err.message : err));
@@ -10876,10 +11129,13 @@
                 state.selectedZone = prev.selectedZone;
                 state.selectedZoneIdx = prev.selectedZoneIdx;
                 state.unitPlan = prev.unitPlan;
+                state.inUseUnitIds = prev.inUseUnitIds || [];
                 state.photoTargetId = prev.photoTargetId;
                 state.voltBand = prev.voltBand;
                 state.photoData = prev.photoData;
                 state.expansionInspect = prev.expansionInspect;
+                const memoRestore = document.getElementById('memoInput');
+                if (memoRestore) memoRestore.value = prevMemo;
             }
         }
 

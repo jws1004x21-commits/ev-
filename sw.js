@@ -1,5 +1,5 @@
-// v5.35: 호기·전압·zip 시나리오 자동검증(앱자동점검) / v5.34 대상칩·380자동
-const SW_VER = '5.35';
+// v5.36: 사용중 전용칩(N번 충전기)→비고 자동 / v5.35 시나리오 자동검증
+const SW_VER = '5.36';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',
