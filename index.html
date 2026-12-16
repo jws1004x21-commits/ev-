@@ -1670,7 +1670,7 @@
                             <div class="unit-plan-warn" id="unitPlanWarn"></div>
                         </div>
                         <div style="font-weight:600;font-size:14px;margin-bottom:4px;">사진 촬영 — 장수 제한 없음</div>
-                        <div style="font-size:12px;color:#aaa;margin-bottom:8px;">순서: <b>전경 → 충전기 → 분전반 → 접지 → 전압 → 절연 → 특이사항 → 점검결과보고서</b>. 구조화 ON이면 카메라에 <b>공용·메인·호기</b> 칩이 생깁니다. 전경·결과보고서는 비율 자유(결과보고서는 스캔), 나머지는 <b>1:1</b>.</div>
+                        <div style="font-size:12px;color:#aaa;margin-bottom:8px;">순서: <b>전경 → 충전기 → 분전반 → 접지 → 전압 → 절연 → 특이사항 → 점검결과보고서</b>. 사진은 <b>거점 폴더</b>에 모입니다. 전경·결과보고서는 비율 자유(결과보고서는 스캔), 나머지는 <b>1:1</b>.</div>
                         <div id="editBanner" class="edit-banner hidden">완료된 거점입니다. 수정 후 다시 완료하면 이 폰 기록이 바뀝니다.</div>
                         <div class="form-group" style="margin-bottom:10px;">
                             <label class="form-label">점검자 이름 (필수)</label>
@@ -2062,7 +2062,7 @@
                 <ul>
                     <li><b>이 거점 완료 · 폰에 저장</b>을 누르면 끝입니다.</li>
                     <li>그때 <b>사진 zip + 일지 엑셀</b>이 이 폰에 생깁니다. <b>그게 원본</b>입니다.</li>
-                    <li>폴더: <b>국소명 / 1거점 /</b> 공용 사진 + <b>메인/</b> + <b>N호기_완속|급속/</b> · 파일명은 짧게(380_1·충전기2)</li>
+                    <li>폴더: <b>국소명 / 1거점 /</b> 아래에 사진이 모입니다 (전경1·충전기1·분전반1 …)</li>
                     <li>사진 원본은 폰 zip입니다. 설정에서 <b>시트 연동 ON</b>이면 측정값만 통합일지에 올라갑니다.</li>
                 </ul>
                 <div class="tip">보안상 사진 불가 장소만 「사진 촬영 불가」를 쓰세요. 이상·추가 장면은 <b>특이사항</b>, 사인 받은 A4는 <b>점검결과보고서</b>에 넣으세요.</div>
@@ -2115,10 +2115,10 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="station_flags.js?v=5.36"></script>
-    <script src="seed_prior_completed.js?v=5.36"></script>
+    <script src="station_flags.js?v=5.37"></script>
+    <script src="seed_prior_completed.js?v=5.37"></script>
     <script>
-        const APP_VERSION = '5.36';
+        const APP_VERSION = '5.37';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -2281,13 +2281,13 @@
         };
 
         function isStructuredPhotoMode() {
-            // 지금은 전원 동일 규칙(호기별 폴더). 예전 평평 저장 토글은 헷갈려서 UI에서 뺌.
-            return true;
+            // 현장 요청: 호기/메인 하위폴더는 헷갈림 → 거점 폴더에만 평평 저장 (예전 방식)
+            return false;
         }
 
         function refreshPhotoFolderModeUi() {
             const box = document.getElementById('unitPlanBox');
-            if (box) box.classList.remove('legacy-hide');
+            if (box) box.classList.toggle('legacy-hide', !isStructuredPhotoMode());
         }
 
         function stationSpeedFlag(station) {
@@ -2526,6 +2526,10 @@
         function renderUnitPlanBox() {
             const box = document.getElementById('unitPlanBox');
             if (!box) return;
+            if (!isStructuredPhotoMode()) {
+                box.classList.add('legacy-hide');
+                return;
+            }
             box.classList.remove('legacy-hide');
             const plan = ensureUnitPlan(false);
             const slowEl = document.getElementById('unitPlanSlow');
@@ -7288,29 +7292,33 @@
             document.getElementById('liveCameraHint').textContent = rec ? (baseHint + ' · ' + rec) : baseHint;
             const targetsBox = document.getElementById('liveCameraTargets');
             if (targetsBox) {
-                const list = photoTargetList().filter((t) => {
-                    if (!type) return true;
-                    if (SHARED_PHOTO_IDS[type.id]) return t.id === 'shared';
-                    if (UNIT_ONLY_PHOTO_IDS[type.id]) return t.id.indexOf('u') === 0;
-                    if (MAIN_OR_UNIT_PHOTO_IDS[type.id]) return t.id === 'main' || t.id.indexOf('u') === 0;
-                    return true;
-                });
-                let html = list.map((t) => {
-                    const on = t.id === state.photoTargetId ? 'on' : '';
-                    const kind = t.kind === 'fast' ? 'kind-fast' : (t.kind === 'main' ? 'kind-main' : '');
-                    const inUse = (t.kind === 'slow' || t.kind === 'fast') && isUnitInUse(t.id);
-                    const label = inUse
-                        ? ((t.friendlyShort || unitFriendlyShort(t) || t.chip || t.label) + '·사용')
-                        : (t.chip || t.label);
-                    return `<button type="button" class="${on} ${kind}${inUse ? ' in-use' : ''}" data-target="${t.id}">${label}</button>`;
-                }).join('');
-                if (type && type.id === 'voltage') {
-                    html += ['380', '220'].map((b) => {
-                        const on = (state.voltBand || '220') === b ? 'on' : '';
-                        return `<button type="button" class="${on}" data-volt="${b}">${b}</button>`;
+                if (!isStructuredPhotoMode()) {
+                    targetsBox.innerHTML = '';
+                } else {
+                    const list = photoTargetList().filter((t) => {
+                        if (!type) return true;
+                        if (SHARED_PHOTO_IDS[type.id]) return t.id === 'shared';
+                        if (UNIT_ONLY_PHOTO_IDS[type.id]) return t.id.indexOf('u') === 0;
+                        if (MAIN_OR_UNIT_PHOTO_IDS[type.id]) return t.id === 'main' || t.id.indexOf('u') === 0;
+                        return true;
+                    });
+                    let html = list.map((t) => {
+                        const on = t.id === state.photoTargetId ? 'on' : '';
+                        const kind = t.kind === 'fast' ? 'kind-fast' : (t.kind === 'main' ? 'kind-main' : '');
+                        const inUse = (t.kind === 'slow' || t.kind === 'fast') && isUnitInUse(t.id);
+                        const label = inUse
+                            ? ((t.friendlyShort || unitFriendlyShort(t) || t.chip || t.label) + '·사용')
+                            : (t.chip || t.label);
+                        return `<button type="button" class="${on} ${kind}${inUse ? ' in-use' : ''}" data-target="${t.id}">${label}</button>`;
                     }).join('');
+                    if (type && type.id === 'voltage') {
+                        html += ['380', '220'].map((b) => {
+                            const on = (state.voltBand || '220') === b ? 'on' : '';
+                            return `<button type="button" class="${on}" data-volt="${b}">${b}</button>`;
+                        }).join('');
+                    }
+                    targetsBox.innerHTML = html;
                 }
-                targetsBox.innerHTML = html;
             }
             const box = document.getElementById('liveCameraTypes');
             box.innerHTML = photoTypes.map((p) => {
@@ -9213,7 +9221,7 @@
                 meterNo: meters.meterNo,
                 chargerNo: meters.chargerNo || chargerNoDefault(),
                 photoExempt: !!state.photoExempt,
-                photoFolderMode: 'structured',
+                photoFolderMode: isStructuredPhotoMode() ? 'structured' : 'flat',
                 unitPlan: state.unitPlan || null,
                 inUseUnitIds: (state.inUseUnitIds || []).slice()
             };
@@ -10976,7 +10984,7 @@
         }
 
         function runStructuredPhotoScenarioCheck(add, note) {
-            note('—— 호기·전압·zip 시나리오 검증 ——');
+            note('—— 거점 평평 저장 시나리오 검증 ——');
             const prev = {
                 station: state.station,
                 selectedZone: state.selectedZone,
@@ -10988,140 +10996,88 @@
                 photoData: state.photoData,
                 expansionInspect: state.expansionInspect
             };
-            const prevMemo = (document.getElementById('memoInput') || {}).value || '';
             const tiny = () => makeTestPhoto('t');
             try {
-                add(isStructuredPhotoMode() === true, '호기별 정리 고정(ON)');
-                add(typeof structuredShotName === 'function'
-                    && structuredShotName({ id: 'voltage', short: '전압' }, 1, '380') === '380_1.jpg'
-                    && structuredShotName({ id: 'voltage', short: '전압' }, 2, '220') === '220_2.jpg'
-                    && structuredShotName({ id: 'charger', short: '충전기' }, 3, '') === '충전기3.jpg'
-                    && structuredShotName({ id: 'insulation', short: '절연' }, 1, '') === '절연1.jpg',
-                '짧은 파일명 규칙 (380_1·220_2·충전기3·절연1)');
+                add(isStructuredPhotoMode() === false, '거점별 평평 저장(호기 폴더 OFF)');
+                add(typeof shortPhotoFileName === 'function'
+                    && shortPhotoFileName({ id: 'overview', short: '전경' }, 1) === '전경1.jpg'
+                    && shortPhotoFileName({ id: 'charger', short: '충전기' }, 2) === '충전기2.jpg'
+                    && shortPhotoFileName({ id: 'voltage', short: '전압' }, 3) === '전압3.jpg',
+                '거점 파일명 규칙 (전경1·충전기2·전압3)');
 
-                state.station = '시나리오테스트국소';
-                state.selectedZone = { id: 'z-slow', name: '102동 지상', chargers: 3, serials: ['a', 'b'], maker: '테스트' };
-                state.selectedZoneIdx = 0;
-                state.expansionInspect = false;
-                state.unitPlan = null;
-                applyUnitPlanCounts(3, 0);
-                add(state.unitPlan.units.length === 3
-                    && state.unitPlan.units.every((u) => u.kind === 'slow')
-                    && state.unitPlan.units[0].folder === '1호기_완속',
-                '완속만 3대 → 1~3호기_완속');
-
-                applyUnitPlanCounts(2, 1);
-                add(state.unitPlan.units.length === 3
-                    && state.unitPlan.units[0].kind === 'slow'
-                    && state.unitPlan.units[2].kind === 'fast'
-                    && state.unitPlan.units[2].folder === '3호기_급속',
-                '혼합 2완+1급 → 3호기_급속');
-                add(resolvedInspectChargerCount(state.selectedZone) === 3, '현장확정 대수 3대');
-
-                add(normalizeTargetForType('overview', 'u1') === 'shared', '전경은 공용 강제');
-                add(normalizeTargetForType('resistance', 'main') === 'shared', '접지는 공용 강제');
-                add(normalizeTargetForType('panel', 'u2') === 'shared', '분전반은 공용 강제');
-                add(normalizeTargetForType('charger', 'shared') === 'u1', '충전기는 호기 강제');
-                add(normalizeTargetForType('voltage', 'shared') === 'main', '전압 기본 메인');
-                add(normalizeTargetForType('insulation', 'u2') === 'u2', '절연은 호기 유지');
-
-                const prevBand = state.voltBand;
-                state.voltBand = '220';
-                syncVoltBandForTarget({ kind: 'main' }, 'slow');
-                add(state.voltBand === '380', '완속→메인 시 전압밴드 380');
-                syncVoltBandForTarget({ kind: 'slow' }, 'main');
-                add(state.voltBand === '220', '메인→완속 시 전압밴드 220');
-                state.voltBand = '220';
-                syncVoltBandForTarget({ kind: 'main' }, 'main');
-                add(state.voltBand === '220', '메인 유지 중 220 촬영 유지');
-                state.voltBand = prevBand;
-
-                // zip 경로: 공용 + 메인380/220 + 완속호기 + 급속호기
                 const pack = {
                     record: {
                         station: '시나리오테스트국소',
                         zoneIndex: 1,
                         zoneName: '102동 지상',
-                        zoneId: 'z-mix'
+                        zoneId: 'z-flat'
                     },
                     photos: {
-                        overview: [{ data: tiny(), filename: '전경1.jpg', targetId: 'shared', targetFolder: '', shotNo: 1, typeId: 'overview' }],
-                        resistance: [{ data: tiny(), filename: '접지1.jpg', targetId: 'shared', targetFolder: '', shotNo: 1, typeId: 'resistance' }],
-                        panel: [{ data: tiny(), filename: '분전반1.jpg', targetId: 'shared', targetFolder: '', shotNo: 1, typeId: 'panel' }],
+                        overview: [{ data: tiny(), filename: '전경1.jpg', shotNo: 1, typeId: 'overview' }],
+                        resistance: [{ data: tiny(), filename: '접지1.jpg', shotNo: 1, typeId: 'resistance' }],
+                        panel: [{ data: tiny(), filename: '분전반1.jpg', shotNo: 1, typeId: 'panel' }],
                         voltage: [
-                            { data: tiny(), filename: '380_1.jpg', targetId: 'main', targetFolder: '메인', targetLabel: '메인', voltBand: '380', shotNo: 1, typeId: 'voltage' },
-                            { data: tiny(), filename: '380_2.jpg', targetId: 'main', targetFolder: '메인', targetLabel: '메인', voltBand: '380', shotNo: 2, typeId: 'voltage' },
-                            { data: tiny(), filename: '380_3.jpg', targetId: 'main', targetFolder: '메인', targetLabel: '메인', voltBand: '380', shotNo: 3, typeId: 'voltage' },
-                            { data: tiny(), filename: '220_1.jpg', targetId: 'main', targetFolder: '메인', targetLabel: '메인', voltBand: '220', shotNo: 1, typeId: 'voltage' },
-                            { data: tiny(), filename: '220_1.jpg', targetId: 'u1', targetFolder: '1호기_완속', targetLabel: '1호기_완속', voltBand: '220', shotNo: 1, typeId: 'voltage' },
-                            { data: tiny(), filename: '380_1.jpg', targetId: 'u3', targetFolder: '3호기_급속', targetLabel: '3호기_급속', voltBand: '380', shotNo: 1, typeId: 'voltage' },
-                            { data: tiny(), filename: '220_1.jpg', targetId: 'u3', targetFolder: '3호기_급속', targetLabel: '3호기_급속', voltBand: '220', shotNo: 1, typeId: 'voltage' }
+                            { data: tiny(), filename: '전압1.jpg', shotNo: 1, typeId: 'voltage' },
+                            { data: tiny(), filename: '전압2.jpg', shotNo: 2, typeId: 'voltage' }
                         ],
-                        insulation: [
-                            { data: tiny(), filename: '절연1.jpg', targetId: 'main', targetFolder: '메인', targetLabel: '메인', shotNo: 1, typeId: 'insulation' },
-                            { data: tiny(), filename: '절연1.jpg', targetId: 'u1', targetFolder: '1호기_완속', targetLabel: '1호기_완속', shotNo: 1, typeId: 'insulation' }
-                        ],
+                        insulation: [{ data: tiny(), filename: '절연1.jpg', shotNo: 1, typeId: 'insulation' }],
                         charger: [
-                            { data: tiny(), filename: '충전기1.jpg', targetId: 'u1', targetFolder: '1호기_완속', targetLabel: '1호기_완속', shotNo: 1, typeId: 'charger' },
-                            { data: tiny(), filename: '충전기2.jpg', targetId: 'u1', targetFolder: '1호기_완속', targetLabel: '1호기_완속', shotNo: 2, typeId: 'charger' },
-                            { data: tiny(), filename: '충전기3.jpg', targetId: 'u1', targetFolder: '1호기_완속', targetLabel: '1호기_완속', shotNo: 3, typeId: 'charger' },
-                            { data: tiny(), filename: '충전기1.jpg', targetId: 'u3', targetFolder: '3호기_급속', targetLabel: '3호기_급속', shotNo: 1, typeId: 'charger' }
+                            { data: tiny(), filename: '충전기1.jpg', shotNo: 1, typeId: 'charger' },
+                            { data: tiny(), filename: '충전기2.jpg', shotNo: 2, typeId: 'charger' }
                         ]
                     }
                 };
+                // 예전 호기 메타가 남아도 평평 모드에선 하위폴더로 안 나뉨
+                const legacyPack = {
+                    record: pack.record,
+                    photos: {
+                        charger: [{
+                            data: tiny(),
+                            filename: '충전기1.jpg',
+                            targetId: 'u1',
+                            targetFolder: '1호기_완속',
+                            shotNo: 1,
+                            typeId: 'charger'
+                        }],
+                        voltage: [{
+                            data: tiny(),
+                            filename: '380_1.jpg',
+                            targetId: 'main',
+                            targetFolder: '메인',
+                            voltBand: '380',
+                            shotNo: 1,
+                            typeId: 'voltage'
+                        }]
+                    }
+                };
                 const paths = zonePhotoFiles(pack).map((p) => p.path.replace(/\\/g, '/'));
-                const has = (s) => paths.some((p) => p.indexOf(s) >= 0);
-                add(has('/전경1.jpg') && !has('/메인/전경'), '공용 전경은 거점 루트');
-                add(has('/접지1.jpg') && has('/분전반1.jpg'), '공용 접지·분전반 루트');
-                add(has('/메인/380_1.jpg') && has('/메인/220_1.jpg') && has('/메인/절연1.jpg'), '메인 전압·절연 폴더');
-                add(has('/1호기_완속/충전기1.jpg') && has('/1호기_완속/충전기3.jpg') && has('/1호기_완속/220_1.jpg'), '완속 호기 충전기·220');
-                add(has('/3호기_급속/380_1.jpg') && has('/3호기_급속/220_1.jpg') && has('/3호기_급속/충전기1.jpg'), '급속 호기 380·220·충전기');
+                const legacyPaths = zonePhotoFiles(legacyPack).map((p) => p.path.replace(/\\/g, '/'));
+                const has = (list, s) => list.some((p) => p.indexOf(s) >= 0);
+                add(has(paths, '/전경1.jpg') && has(paths, '/충전기2.jpg') && has(paths, '/전압1.jpg'), '거점 루트에 사진 저장');
+                add(!has(paths, '/메인/') && !has(paths, '/호기_'), '호기·메인 하위폴더 없음');
+                add(has(legacyPaths, '/충전기1.jpg') && !has(legacyPaths, '/1호기_완속/'), '옛 호기 메타도 거점 루트로');
+                add(has(legacyPaths, '/전압1.jpg') || has(legacyPaths, '/380_1.jpg') || has(legacyPaths, '/전압'), '옛 메인 메타도 거점 루트로');
+                add(!has(legacyPaths, '/메인/'), '옛 메인 폴더 경로 미사용');
 
                 const built = buildZonePackEntries(pack.record, pack.photos);
                 const entryNames = (built.entries || []).map((e) => String(e.name).replace(/\\/g, '/'));
-                add(entryNames.some((n) => n.indexOf('/메인/380_1.jpg') >= 0), 'zip 엔트리에 메인 하위경로 유지');
-                add(entryNames.some((n) => n.indexOf('/1호기_완속/충전기2.jpg') >= 0), 'zip 엔트리에 호기 하위경로 유지');
+                add(entryNames.some((n) => /\/전경1\.jpg$/.test(n)), 'zip에 거점 루트 전경');
+                add(entryNames.every((n) => /\.xlsx$/i.test(n) || !/\/(메인|\d+호기_)/.test(n)), 'zip에 호기·메인 하위경로 없음');
                 add(entryNames.some((n) => /점검일지\.xlsx$/.test(n)), 'zip에 일지 엑셀 포함');
                 const zipBytes = buildZip(built.entries.filter((e) => !/\.xlsx$/i.test(e.name)));
                 add(!!zipBytes && zipBytes.length > 200 && zipBytes[0] === 0x50 && zipBytes[1] === 0x4b, '시나리오 zip 바이너리 생성');
 
-                // 시리얼≠대수 경고
                 const warns = zoneRosterWarnings({ chargers: 8, serials: ['1', '2'] });
                 add(warns.some((w) => w.indexOf('시리얼') >= 0), '대수·시리얼 불일치 경고');
-
-                // 메타 복구
-                const meta = enrichPhotoItemMeta({
-                    filename: '380_2.jpg',
-                    targetFolder: '메인'
-                }, 'voltage');
-                add(meta.voltBand === '380' && meta.shotNo === 2 && meta.targetId === 'main', '파일명·폴더로 메타 복구');
-
                 add(parseShotNoFromFilename('충전기12.jpg') === 12
-                    && parseShotNoFromFilename('220_3.jpg') === 3
-                    && parseShotNoFromFilename('380_1.jpg') === 1,
+                    && parseShotNoFromFilename('전압3.jpg') === 3,
                 '파일명 장수 파싱');
 
-                // 사용중 칩 → 비고 자동문구
-                const memoEl = document.getElementById('memoInput');
-                if (memoEl) memoEl.value = '105동 앞';
-                applyUnitPlanCounts(2, 1);
-                setInUseUnitIds(['u2'], { skipPersist: true });
-                add(isUnitInUse('u2') && !isUnitInUse('u1'), '사용중 토글 u2');
-                add(unitFriendlyName(state.unitPlan.units[0]) === '1번 충전기(완속)'
-                    && unitFriendlyName(state.unitPlan.units[2]) === '3번 충전기(급속)',
-                '표시명 N번 충전기(완/급)');
-                const memoNow = String((memoEl && memoEl.value) || '');
-                add(/사용중:\s*2번 충전기\(완속\)/.test(memoNow) && memoNow.indexOf('105동 앞') >= 0,
-                    '사용중 비고 자동·기존 비고 유지');
-                setInUseUnitIds(['u1', 'u2', 'u3'], { skipPersist: true });
-                add(allUnitsInUse() === true, '전 충전기 사용중 판정');
-                add(!missingRequired().some((p) => p.id === 'charger'),
-                '전대 사용중이면 충전기 사진 소프트면제');
-                const parsed = parseInUseUnitIdsFromMemo('사용중: 1번 충전기(완속), 3번 충전기(급속)');
-                add(parsed.indexOf('u1') >= 0 && parsed.indexOf('u3') >= 0, '비고에서 사용중 호기 복구');
-                setInUseUnitIds([], { skipPersist: true, skipMemo: false });
+                const box = document.getElementById('unitPlanBox');
+                refreshPhotoFolderModeUi();
+                add(!box || box.classList.contains('legacy-hide'), '완급확정·사용중 UI 숨김');
 
-                note('시나리오 경로 샘플: ' + paths.filter((p) => /메인|호기/.test(p)).slice(0, 3).join(' · '));
+                note('시나리오 경로 샘플: ' + paths.slice(0, 4).join(' · '));
             } catch (err) {
                 add(false, '시나리오 검증 예외 · ' + (err && err.message ? err.message : err));
             } finally {
@@ -11134,8 +11090,6 @@
                 state.voltBand = prev.voltBand;
                 state.photoData = prev.photoData;
                 state.expansionInspect = prev.expansionInspect;
-                const memoRestore = document.getElementById('memoInput');
-                if (memoRestore) memoRestore.value = prevMemo;
             }
         }
 
@@ -11345,7 +11299,8 @@
             photoTypes.forEach((type) => {
                 (it.photos[type.id] || []).forEach((p, i) => {
                     if (!p.data || !String(p.data).startsWith('data:')) return;
-                    const structured = !!(p.targetId || p.targetFolder);
+                    // 거점 평평 저장 모드면 예전 메타(호기/메인)가 있어도 하위폴더로 안 나눔
+                    const structured = isStructuredPhotoMode() && !!(p.targetId || p.targetFolder);
                     let name;
                     let sub = '';
                     if (structured) {

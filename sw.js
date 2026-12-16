@@ -1,5 +1,5 @@
-// v5.36: 사용중 전용칩(N번 충전기)→비고 자동 / v5.35 시나리오 자동검증
-const SW_VER = '5.36';
+// v5.37: 사진 저장 거점 평평(호기/메인 폴더 OFF) / v5.36 사용중칩
+const SW_VER = '5.37';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',
