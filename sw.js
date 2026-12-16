@@ -1,5 +1,5 @@
-// v5.38: 현장용 사용 설명서 상세화 / v5.37 거점 평평 저장
-const SW_VER = '5.38';
+// v5.39: 데이터삭제 경고 강화(접기+확인2회) / v5.38 설명서
+const SW_VER = '5.39';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',

@@ -1909,7 +1909,14 @@
                     <button type="button" class="btn btn-secondary" style="margin-top:8px;" onclick="clearPriorCompletedMarks()">일괄표기만 지우기</button>
                     <div style="font-size:12px;color:#aaa;margin-top:6px;" id="priorDoneStatus">일괄표기 상태 확인 중...</div>
                     <div class="text" style="font-size:12px;color:#aaa;margin-top:12px;" id="localBackupStatus">폰 저장 확인 중...</div>
-                    <button class="btn btn-danger" onclick="clearAllData()" style="margin-top:12px;">🗑️ 모든 데이터 삭제</button>
+                    <details class="fold-box" style="margin-top:12px;border-color:#7f1d1d;">
+                        <summary style="color:#fca5a5;">⚠️ 위험 · 데이터 삭제 (평소에 열지 마세요)</summary>
+                        <div style="font-size:12px;color:#fca5a5;margin:8px 0 10px;line-height:1.5;">
+                            이 폰 앱에 있는 점검 기록·임시 사진을 지웁니다.<br>
+                            잘못 누르면 미완료 사진은 되돌릴 수 없습니다. 버튼을 누르면 <b>경고창이 두 번</b> 뜹니다.
+                        </div>
+                        <button type="button" class="btn btn-danger" onclick="clearAllData()">🗑️ 모든 데이터 삭제</button>
+                    </details>
                 </div>
             </div>
 
@@ -2205,10 +2212,10 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="station_flags.js?v=5.38"></script>
-    <script src="seed_prior_completed.js?v=5.38"></script>
+    <script src="station_flags.js?v=5.39"></script>
+    <script src="seed_prior_completed.js?v=5.39"></script>
     <script>
-        const APP_VERSION = '5.38';
+        const APP_VERSION = '5.39';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -11768,8 +11775,21 @@
         }
 
         function clearAllData() {
-            if (!confirm('이 폰 앱에 임시 저장된 사진·진행 중 점검까지 모두 지웁니다.\n이미 내려받은 zip·엑셀 파일은 그대로입니다.\n미완료 사진이 있으면 먼저 zip으로 내보내세요.')) return;
-            if (!confirm('정말 이 폰 앱 데이터만 삭제할까요? 되돌릴 수 없습니다.')) return;
+            // 실수 방지: 경고 2회. 둘 다 확인해야 삭제.
+            if (!confirm(
+                '⚠️ 경고 — 데이터 삭제\n\n'
+                + '이 폰 앱의 점검 기록·임시 사진을 모두 지웁니다.\n\n'
+                + '· 이미 받아 둔 zip·엑셀 파일은 남습니다\n'
+                + '· 아직 완료 안 한 사진은 복구 불가\n'
+                + '· 미완료분이 있으면 먼저 zip으로 내보내세요\n\n'
+                + '계속할까요?'
+            )) return;
+            if (!confirm(
+                '마지막 확인\n\n'
+                + '정말 이 폰 앱 데이터만 삭제할까요?\n'
+                + '되돌릴 수 없습니다.\n\n'
+                + '삭제하려면 확인을 누르세요.'
+            )) return;
             try {
                 localStorage.removeItem('inspectionStateV2');
                 localStorage.removeItem('teamProgressV1');
