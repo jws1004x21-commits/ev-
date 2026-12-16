@@ -2165,12 +2165,25 @@
             </div>
 
             <div class="manual-sec">
-                <h3>8. 자주 하는 질문</h3>
+                <h3>8. 데이터 삭제 (조심)</h3>
+                <p>설정 아래 <b>「⚠️ 위험 · 데이터 삭제」</b>를 <b>펼쳐야</b> 삭제 버튼이 보입니다. 평소에는 열지 마세요.</p>
                 <ul>
-                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.38 권장)</li>
+                    <li>버튼을 누르면 <b>경고창이 두 번</b> 뜹니다. 둘 다 확인해야 지워집니다.</li>
+                    <li>지우면: 이 폰 앱의 점검 기록·임시 사진</li>
+                    <li>안 지워짐: 이미 받아 둔 zip·엑셀 파일, 구글 시트</li>
+                    <li>미완료 사진이 있으면 먼저 zip으로 내보낸 뒤 삭제하세요.</li>
+                </ul>
+                <div class="tip">잘못 눌렀을 때: 첫 번째 또는 두 번째 경고에서 <b>취소</b>만 누르면 삭제되지 않습니다.</div>
+            </div>
+
+            <div class="manual-sec">
+                <h3>9. 자주 하는 질문</h3>
+                <ul>
+                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.40 권장)</li>
                     <li><b>내 폰만 완료로 보여요</b> → 시트 연동 ON + 진행 새로고침</li>
                     <li><b>동선/지도가 안 나와요</b> → 동선 탭에서 지역 선택, 표시를 실지도로</li>
                     <li><b>테스트 행이 시트에 남았어요</b> → 시트에서 해당 줄만 지우면 됩니다 (국소명에 「테스트」면 진행 목록엔 안 잡힘)</li>
+                    <li><b>데이터 삭제를 잘못 눌렀어요</b> → 경고창에서 취소. 이미 지웠다면 받아 둔 zip·시트로만 복구 가능</li>
                     <li><b>앱이 전혀 안 돼요</b> → <b>비상모드</b> (기본 카메라 + 메모 복사)</li>
                 </ul>
             </div>
@@ -2212,10 +2225,10 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="station_flags.js?v=5.39"></script>
-    <script src="seed_prior_completed.js?v=5.39"></script>
+    <script src="station_flags.js?v=5.40"></script>
+    <script src="seed_prior_completed.js?v=5.40"></script>
     <script>
-        const APP_VERSION = '5.39';
+        const APP_VERSION = '5.40';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
