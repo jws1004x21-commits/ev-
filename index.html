@@ -1458,10 +1458,26 @@
             color: #fdba74;
             line-height: 1.5;
         }
+        .manual-sec .ok {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #86efac;
+            line-height: 1.5;
+        }
+        .manual-sec p {
+            margin: 0 0 8px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #ddd;
+        }
         .manual-actions {
             display: flex;
             gap: 8px;
             margin-top: 4px;
+            position: sticky;
+            bottom: 0;
+            background: #121222;
+            padding-top: 8px;
         }
         .manual-actions .btn { flex: 1; }
         details.fold-box {
@@ -1516,7 +1532,7 @@
                     <input type="text" class="form-input" id="homeInspector" placeholder="본인 이름을 적으세요" autocomplete="name">
                     <div id="inspectorNeed" class="inspector-need">이름을 적어야 점검을 시작하고 완료할 수 있습니다.</div>
                     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-                        <button type="button" class="btn btn-secondary btn-small" onclick="openManual()">📖 사용법 (3단계)</button>
+                        <button type="button" class="btn btn-secondary btn-small" onclick="openManual()">📖 사용 설명서</button>
                         <button type="button" class="btn btn-secondary btn-small" onclick="openEmergencyMode()" style="border-color:#b45309;color:#fdba74;">🆘 비상모드</button>
                     </div>
                 </div>
@@ -1878,7 +1894,7 @@
                         <input type="text" class="form-input" id="inspectorName" placeholder="이름 입력">
                     </div>
                     <button class="btn btn-secondary" onclick="saveSettings()">저장</button>
-                    <button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="openManual()">📖 사용법 (3단계)</button>
+                    <button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="openManual()">📖 사용 설명서</button>
                     <button type="button" class="btn btn-secondary" style="margin-top:8px;border-color:#b45309;color:#fdba74;" onclick="openEmergencyMode()">🆘 비상모드</button>
                     <button type="button" class="btn btn-secondary" style="margin-top:8px;" onclick="forceAppReload()">🔄 강제 새로고침</button>
                     <div style="font-size:12px;color:#aaa;margin-top:6px;">상단 버전이 안 바뀔 때만 누르세요.</div>
@@ -2043,47 +2059,121 @@
 
     <div id="manualOverlay" class="manual-overlay hidden">
         <div class="manual-sheet">
-            <h2>사용법 (3단계)</h2>
+            <h2>충전소 점검 앱 사용 설명서</h2>
             <div class="manual-ver" id="manualVersion">최신 버전</div>
+            <p style="font-size:13px;color:#cbd5e1;margin:0 0 12px;line-height:1.55;">현장에서 헷갈리지 않게, <b>무엇을 → 어디서 → 어떻게</b>만 정리했습니다. 아래부터 순서대로 읽으면 됩니다.</p>
 
             <div class="manual-sec">
-                <h3>1. 이름 → 위치 → 점검</h3>
+                <h3>한눈에 보기</h3>
                 <ol>
-                    <li>홈에서 <b>이름</b> 적기</li>
-                    <li>지역 · 시군 · 충전소 · 거점 고르기 → <b>점검 시작</b></li>
-                    <li>사진: 전경 → 충전기 → 분전반 → 접지 → 전압 → 절연 → 특이사항 → 점검결과보고서(사인 받은 A4 · 찍거나 앨범에서 올리면 자동 스캔)</li>
-                    <li>전경만 자유 비율, 나머지 사진은 <b>1:1</b></li>
-                    <li>MCCB · 접지 · 계량기번호(<b>명판 전부</b>) · 충전기번호 · 비고는 직접 입력</li>
+                    <li><b>이름</b> 적기 → 충전소·거점 고르기 → 점검 시작</li>
+                    <li>사진 찍기 + 숫자(차단기·접지·계량기 등) 입력</li>
+                    <li><b>이 거점 완료 · 폰에 저장</b> → zip·엑셀이 생김 (= 원본)</li>
+                    <li>저녁에 <b>내역 → 오늘 점검 보내기</b>로 팀장에게</li>
                 </ol>
+                <div class="ok">사진은 거점 폴더 하나에 모입니다. (충전기별 폴더는 쓰지 않습니다)</div>
             </div>
 
             <div class="manual-sec">
-                <h3>2. 거점 완료 = 폰에 저장 (원본)</h3>
+                <h3>1. 시작하기</h3>
+                <ol>
+                    <li>홈 화면에서 <b>점검자 이름</b>을 꼭 적습니다. (없으면 완료 불가)</li>
+                    <li><b>지역 → 시/군 → 충전소 → 거점</b>을 고릅니다.</li>
+                    <li><b>점검 시작</b>을 누릅니다.</li>
+                </ol>
+                <div class="tip">이미 끝난 거점이면 “수정으로 들어가시겠습니까?”가 뜹니다. 덮어쓸 때만 들어가세요.</div>
+            </div>
+
+            <div class="manual-sec">
+                <h3>2. 사진 찍는 순서</h3>
+                <p>권장 순서입니다. 장수 제한은 없습니다. (종류마다 최소 1장)</p>
+                <ol>
+                    <li><b>전경</b> — 거점이 보이게 (비율 자유)</li>
+                    <li><b>충전기</b> — 명판·전체·스토퍼 등</li>
+                    <li><b>분전반</b></li>
+                    <li><b>접지</b></li>
+                    <li><b>전압</b> · <b>절연</b></li>
+                    <li><b>특이사항</b> — 이상·추가 장면만 (선택)</li>
+                    <li><b>점검결과보고서</b> — 사인 받은 A4 (찍거나 앨범에서 올리면 스캔)</li>
+                </ol>
                 <ul>
-                    <li><b>이 거점 완료 · 폰에 저장</b>을 누르면 끝입니다.</li>
-                    <li>그때 <b>사진 zip + 일지 엑셀</b>이 이 폰에 생깁니다. <b>그게 원본</b>입니다.</li>
-                    <li>폴더: <b>국소명 / 1거점 /</b> 아래에 사진이 모입니다 (전경1·충전기1·분전반1 …)</li>
-                    <li>사진 원본은 폰 zip입니다. 설정에서 <b>시트 연동 ON</b>이면 측정값만 통합일지에 올라갑니다.</li>
+                    <li>전경·결과보고서 외 사진은 <b>1:1</b>로 찍습니다.</li>
+                    <li>저장 위치: <b>국소명 / 1거점 /</b> 아래 (예: 전경1.jpg, 충전기1.jpg, 분전반1.jpg …)</li>
+                    <li>사용중인 충전기가 있으면 비고에 <b>「2번 충전기 사용중」</b>처럼 적으면 됩니다.</li>
                 </ul>
-                <div class="tip">보안상 사진 불가 장소만 「사진 촬영 불가」를 쓰세요. 이상·추가 장면은 <b>특이사항</b>, 사인 받은 A4는 <b>점검결과보고서</b>에 넣으세요.</div>
+                <div class="tip">보안상 사진을 못 찍는 곳만 「사진 촬영 불가」 버튼을 쓰세요. 비고에 사유가 자동으로 들어갑니다.</div>
             </div>
 
             <div class="manual-sec">
-                <h3>3. 보고할 때</h3>
-                <ol>
-                    <li>아래 메뉴 <b>내역</b> → <b>오늘 점검 보내기</b> 한 번 → 팀장에게</li>
-                    <li>팀장: 받은 zip·엑셀만 모으면 오늘 전체</li>
-                    <li>남은 거·진행은 홈/동선의 <b>진행 새로고침 (시트 기준)</b>으로 맞춤</li>
-                </ol>
-                <div class="tip">동선은 가까운 곳 찾기용. 시트 연동 ON이면 팀 완료분이 진행에 반영됩니다.</div>
-            </div>
-
-            <div class="manual-sec">
-                <h3>막히면</h3>
+                <h3>3. 숫자·비고 입력</h3>
                 <ul>
-                    <li>버전 안 바뀜 → 설정 <b>강제 새로고침</b></li>
-                    <li>앱이 안 됨 → <b>비상모드</b> (기본 카메라 + 메모)</li>
-                    <li>아이폰에서 파일이 안 보이면 → 공유 화면에서 <b>파일에 저장</b> / <b>파일</b> 앱 확인</li>
+                    <li><b>차단기(MCCB) 용량</b> — 예: 50A / 75A</li>
+                    <li><b>접지</b> — 측정값</li>
+                    <li><b>충전기번호</b> — 예: 1~4 (물결 ~ 가능)</li>
+                    <li><b>계량기 번호</b> — 명판에 있는 숫자 <b>전부</b></li>
+                    <li><b>비고</b> — 거점 위치(동)가 기본으로 들어갑니다. 다르면 지우고 고치세요.</li>
+                </ul>
+            </div>
+
+            <div class="manual-sec">
+                <h3>4. 거점 완료 = 폰에 원본 저장</h3>
+                <ol>
+                    <li>아래쪽 <b>이 거점 완료 · 폰에 저장</b>을 누릅니다.</li>
+                    <li>그때 <b>사진 zip + 일지 엑셀</b>이 이 폰에 생깁니다.</li>
+                    <li><b>이 파일이 원본</b>입니다. 드라이브에 사진이 없어도 괜찮습니다.</li>
+                </ol>
+                <div class="tip">아이폰: 공유 화면에서 <b>파일에 저장</b>을 누르세요. 안드로이드: 보통 다운로드 폴더로 갑니다.</div>
+            </div>
+
+            <div class="manual-sec">
+                <h3>5. 오늘 일과 보고</h3>
+                <ol>
+                    <li>아래 메뉴 <b>내역</b>으로 이동합니다.</li>
+                    <li><b>오늘 점검 보내기</b>를 한 번 누릅니다.</li>
+                    <li>나온 파일을 팀장(또는 취합 담당)에게 보냅니다.</li>
+                </ol>
+                <div class="ok">팀장: 받은 zip·엑셀만 모으면 그날 전체가 됩니다.</div>
+            </div>
+
+            <div class="manual-sec">
+                <h3>6. 동선(지도) 탭</h3>
+                <ul>
+                    <li>아래 메뉴 <b>동선</b> → 지역(또는 시/군)을 고르면 가까운 순·지도가 보입니다.</li>
+                    <li>표시: <b>실지도</b> / 목록 / 지도+목록</li>
+                    <li>주황=남음, 초록=완료 (기본은 <b>이 폰</b> 기준)</li>
+                    <li>점을 누르면 상세·카카오/네이버 길안내</li>
+                </ul>
+                <div class="tip">지도가 안 보이면: 지역을 골랐는지, 표시가 「목록」만인지, 인터넷이 되는지 확인하세요.</div>
+            </div>
+
+            <div class="manual-sec">
+                <h3>7. 시트 연동 · 팀원과 완료 맞추기</h3>
+                <p>완료 표시는 원래 <b>각자 폰</b>에만 보입니다. 팀 전체가 같게 보려면:</p>
+                <ol>
+                    <li><b>설정</b>에서 <b>구글 시트 연동 ON</b></li>
+                    <li>거점 완료 시 측정값이 「통합일지」시트로 올라갑니다 (사진은 폰 zip이 원본)</li>
+                    <li>홈/동선에서 <b>진행 새로고침 (시트 기준)</b>을 누릅니다</li>
+                </ol>
+                <div class="tip">연동이 꺼져 있으면 다른 팀원 폰에는 계속 「미완료」로 보입니다. 정상입니다.</div>
+            </div>
+
+            <div class="manual-sec">
+                <h3>8. 자주 하는 질문</h3>
+                <ul>
+                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.38 권장)</li>
+                    <li><b>내 폰만 완료로 보여요</b> → 시트 연동 ON + 진행 새로고침</li>
+                    <li><b>동선/지도가 안 나와요</b> → 동선 탭에서 지역 선택, 표시를 실지도로</li>
+                    <li><b>테스트 행이 시트에 남았어요</b> → 시트에서 해당 줄만 지우면 됩니다 (국소명에 「테스트」면 진행 목록엔 안 잡힘)</li>
+                    <li><b>앱이 전혀 안 돼요</b> → <b>비상모드</b> (기본 카메라 + 메모 복사)</li>
+                </ul>
+            </div>
+
+            <div class="manual-sec">
+                <h3>막히면 바로</h3>
+                <ul>
+                    <li>설정 → <b>강제 새로고침</b></li>
+                    <li>설정 → <b>비상모드</b></li>
+                    <li>홈/설정 → <b>사용 설명서</b> 다시 열기</li>
                 </ul>
             </div>
 
@@ -2115,10 +2205,10 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="station_flags.js?v=5.37"></script>
-    <script src="seed_prior_completed.js?v=5.37"></script>
+    <script src="station_flags.js?v=5.38"></script>
+    <script src="seed_prior_completed.js?v=5.38"></script>
     <script>
-        const APP_VERSION = '5.37';
+        const APP_VERSION = '5.38';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;

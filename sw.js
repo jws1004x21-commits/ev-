@@ -1,5 +1,5 @@
-// v5.37: 사진 저장 거점 평평(호기/메인 폴더 OFF) / v5.36 사용중칩
-const SW_VER = '5.37';
+// v5.38: 현장용 사용 설명서 상세화 / v5.37 거점 평평 저장
+const SW_VER = '5.38';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',
