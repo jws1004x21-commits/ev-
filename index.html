@@ -1716,9 +1716,9 @@
                                     <div style="font-size:11px;color:#888;margin-top:4px;">물결(~) 입력 가능 · 예) 1~4</div>
                                 </div>
                                 <div class="form-group meter-no-field">
-                                    <label class="form-label">계량기 번호 (명판 숫자 전부)</label>
-                                    <input type="text" class="form-input" id="logMeterNo" placeholder="354502616602209" inputmode="numeric" autocomplete="off">
-                                    <div style="font-size:11px;color:#888;margin-top:4px;">`-` 없이 숫자만 입력해도 됩니다. 예) 354502616602209 → 35-45-0261660-2209</div>
+                                    <label class="form-label">계량기 번호 (영문·숫자)</label>
+                                    <input type="text" class="form-input" id="logMeterNo" placeholder="예: 354502616602209 또는 AB123456" inputmode="text" autocomplete="off" enterkeyhint="done" autocapitalize="characters" spellcheck="false">
+                                    <div style="font-size:11px;color:#888;margin-top:4px;">영문·숫자 모두 가능. 숫자만이면 `-` 없이 입력해도 됩니다. 예) 354502616602209 → 35-45-0261660-2209</div>
                                 </div>
                                 <div class="meter-hint" id="meterHint"></div>
                             </div>
@@ -2117,7 +2117,7 @@
                     <li><b>차단기(MCCB) 용량</b> — 예: 50A / 75A</li>
                     <li><b>접지</b> — 측정값</li>
                     <li><b>충전기번호</b> — 예: 1~4 (물결 ~ 가능)</li>
-                    <li><b>계량기 번호</b> — 명판에 있는 숫자 <b>전부</b></li>
+                    <li><b>계량기 번호</b> — 명판에 있는 <b>영문·숫자 전부</b> (영문 포함 가능)</li>
                     <li><b>비고</b> — 거점 위치(동)가 기본으로 들어갑니다. 다르면 지우고 고치세요.</li>
                 </ul>
             </div>
@@ -2179,7 +2179,7 @@
             <div class="manual-sec">
                 <h3>9. 자주 하는 질문</h3>
                 <ul>
-                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.40 권장)</li>
+                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.41 권장)</li>
                     <li><b>내 폰만 완료로 보여요</b> → 시트 연동 ON + 진행 새로고침</li>
                     <li><b>동선/지도가 안 나와요</b> → 동선 탭에서 지역 선택, 표시를 실지도로</li>
                     <li><b>테스트 행이 시트에 남았어요</b> → 시트에서 해당 줄만 지우면 됩니다 (국소명에 「테스트」면 진행 목록엔 안 잡힘)</li>
@@ -2225,10 +2225,10 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="station_flags.js?v=5.40"></script>
-    <script src="seed_prior_completed.js?v=5.40"></script>
+    <script src="station_flags.js?v=5.41"></script>
+    <script src="seed_prior_completed.js?v=5.41"></script>
     <script>
-        const APP_VERSION = '5.40';
+        const APP_VERSION = '5.41';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -6812,9 +6812,21 @@
         }
 
         function normalizeMeterNo(value) {
-            const plate = plateMeterFromChunk(value);
+            const raw = String(value || '').trim();
+            if (!raw) return '';
+            // 영문 포함 제조번호는 숫자 명판 하이픈 규칙을 적용하지 않음
+            if (/[A-Za-z]/.test(raw)) {
+                return raw
+                    .replace(/[|ㅣ]/g, '-')
+                    .replace(/[^A-Za-z0-9\-]/g, '')
+                    .replace(/-+/g, '-')
+                    .replace(/^-|-$/g, '')
+                    .toUpperCase()
+                    .slice(0, 32);
+            }
+            const plate = plateMeterFromChunk(raw);
             if (plate) return plate;
-            const digits = String(value || '').replace(/\D/g, '');
+            const digits = raw.replace(/\D/g, '');
             // 2+2+7+4 / 2+2+6+4 / 2+2+8+4
             if (digits.length === 15) {
                 const p = digits.match(/^(\d{2})(\d{2})(\d{7})(\d{4})$/);
@@ -6836,12 +6848,20 @@
                 const p = digits.match(/^(\d{2})(\d{2})(\d{6})$/);
                 if (p) return p[1] + '-' + p[2] + '-' + p[3];
             }
-            return String(value || '').trim();
+            return raw;
         }
 
-        // 폰에서 `-` 없이 숫자만 쳐도 보기 좋게 자동 하이픈
+        // 폰에서 `-` 없이 숫자만 쳐도 보기 좋게 자동 하이픈. 영문 포함이면 그대로(대문자) 유지.
         function formatMeterNoTyping(value) {
-            const d = String(value || '').replace(/\D/g, '').slice(0, 16);
+            const raw = String(value || '');
+            if (/[A-Za-z]/.test(raw)) {
+                return raw
+                    .replace(/[|ㅣ]/g, '-')
+                    .replace(/[^A-Za-z0-9\-]/g, '')
+                    .toUpperCase()
+                    .slice(0, 32);
+            }
+            const d = raw.replace(/\D/g, '').slice(0, 16);
             if (!d) return '';
             if (d.length <= 2) return d;
             if (d.length <= 4) return d.slice(0, 2) + '-' + d.slice(2);
@@ -7303,9 +7323,9 @@
                             + `<textarea class="form-input" data-meter="${id}" data-label="${label}" rows="3" placeholder="${htmlEscape(ph)}">${htmlEscape(raw)}</textarea></div>`;
                     }
                     const val = raw.replace(/"/g, '&quot;');
-                    // 충전기번호는 ~ 입력을 위해 숫자키보드 금지
-                    const extra = (id === 'logChargerNo')
-                        ? ' inputmode="text" autocomplete="off"'
+                    // 충전기번호(~) · 계량기번호(영문)는 숫자키보드 금지
+                    const extra = (id === 'logChargerNo' || id === 'logMeterNo')
+                        ? ' inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false"'
                         : '';
                     return `<div${cls}><label class="form-label">${label}</label><input class="form-input" data-meter="${id}" data-label="${label}" value="${val}" placeholder="${ph}"${extra}></div>`;
                 };
@@ -7346,7 +7366,7 @@
                         ${fieldInput('logMccb', '차단기(MCCB) 용량', '예: 50A / 75A / 125A', 'form-group meter-mccb-field')}
                         ${fieldInput('meterGround', '접지', '저항 사진의 숫자', 'form-group meter-ground-field')}
                         ${fieldInput('logChargerNo', '충전기번호 (1~4)', '1~4', 'form-group charger-no-field')}
-                        ${fieldInput('logMeterNo', '계량기 번호 (숫자만 OK)', '354502616602209', 'form-group meter-no-field')}
+                        ${fieldInput('logMeterNo', '계량기 번호 (영문·숫자)', '예: 354502616602209 또는 AB123456', 'form-group meter-no-field')}
                         ${fieldInput('memoInput', '비고 (일지 비고란 · 수정·삭제 가능)', '사진촬영불가, 이상내용 등', 'form-group meter-mccb-field')}
                     </div>
                     ${state.photoExempt ? '' : '<button type="button" class="btn btn-secondary btn-small" data-shot="panel" style="margin-top:8px;">분전반 다시 찍기</button>'}
@@ -10842,6 +10862,8 @@
                 add(normalizeMeterNo('35 - 45 - 0261660 - 2209') === '35-45-0261660-2209', '제조번호 전부 표기');
                 add(richerMeter('0261660', '35-45-0261660-2209') === '35-45-0261660-2209', '일부 번호는 전체 명판으로 유지');
                 add(normalizeMeterNo('08 - 47 - 0019049') === '08-47-0019049', '예전 3칸 표기도 허용');
+                add(normalizeMeterNo('ab12-cd34') === 'AB12-CD34', '계량기 제조번호 영문 허용');
+                add(formatMeterNoTyping('ab123') === 'AB123', '계량기 입력 중 영문 유지');
                 add(dailyLogColumns().map((col) => col.title).join(',') === '국소명,거점,충전기수,충전기번호,MCCB용량,접지저항,계량기번호,비고', '일지 열이 측정값 양식과 같음');
                 add(pickClearMccb('정격 75A', true) === '75A', 'MCCB 샘플 75A');
                 add(pickClearMccb('50A', true) === '50A', 'MCCB 샘플 50A');
