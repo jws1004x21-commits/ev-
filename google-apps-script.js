@@ -1,5 +1,5 @@
 /**
- * 충전소 점검앱 v22 — Google Apps Script
+ * 충전소 점검앱 v23 — Google Apps Script
  *
  * 사용법:
  * 1. 구글 시트 → 확장 프로그램 → Apps Script
@@ -8,7 +8,8 @@
  * 4. 배포 → 배포 관리 → 연필(수정) → 버전: 새 버전 → 배포
  * 5. 권한: 시트만 쓰면 드라이브 폴더 권한은 사실상 불필요(사진은 폰 zip)
  *
- * 현재 배포 버전: v22
+ * 현재 배포 버전: v23
+ * - v23: 통합일지 전체 xlsx 내려받기(action=sheetExport)
  * - v22: 한 거점 = 한 줄(날짜가 달라도 같은 국소·거점은 같은 줄 덮어쓰기)
  * - v21: 비고란 = 앱 비고칸 그대로(거점명 자동 덧붙임 제거, 삭제·수정 반영)
  * - 일지 = 「통합일지」단일
@@ -28,7 +29,26 @@ function setupDrive() {
 function doGet(e) {
   var action = e && e.parameter && e.parameter.action;
   var p = e.parameter || {};
-  var payload = { ok: true, version: 'v22', message: '충전소 점검 서버 정상 · 일지=통합일지 · 계량기텍스트' };
+  var payload = { ok: true, version: 'v23', message: '충전소 점검 서버 정상 · 일지=통합일지 · 시트전체내려받기' };
+  if (action === 'sheetExport') {
+    try {
+      var ssExp = SpreadsheetApp.getActiveSpreadsheet();
+      var shExp = unifiedLogSheet_();
+      payload.export = {
+        ok: true,
+        spreadsheetId: ssExp.getId(),
+        sheetName: shExp.getName(),
+        url: 'https://docs.google.com/spreadsheets/d/' + ssExp.getId() + '/export?format=xlsx',
+        csvUrl: 'https://docs.google.com/spreadsheets/d/' + ssExp.getId()
+          + '/export?format=csv&gid=' + shExp.getSheetId()
+      };
+      payload.url = payload.export.url;
+      payload.csvUrl = payload.export.csvUrl;
+    } catch (errExp) {
+      payload.ok = false;
+      payload.error = String(errExp);
+    }
+  }
   if (action === 'progress') {
     payload.progress = loadProgress_();
     payload.locks = loadLocks_();
@@ -125,7 +145,30 @@ function doPost(e) {
     var action = data.action || 'complete';
 
     if (action === 'ping') {
-      return json_({ ok: true, version: 'v22' });
+      return json_({ ok: true, version: 'v23' });
+    }
+    if (action === 'sheetExport') {
+      try {
+        var ssPost = SpreadsheetApp.getActiveSpreadsheet();
+        var shPost = unifiedLogSheet_();
+        return json_({
+          ok: true,
+          version: 'v23',
+          url: 'https://docs.google.com/spreadsheets/d/' + ssPost.getId() + '/export?format=xlsx',
+          csvUrl: 'https://docs.google.com/spreadsheets/d/' + ssPost.getId()
+            + '/export?format=csv&gid=' + shPost.getSheetId(),
+          export: {
+            ok: true,
+            spreadsheetId: ssPost.getId(),
+            sheetName: shPost.getName(),
+            url: 'https://docs.google.com/spreadsheets/d/' + ssPost.getId() + '/export?format=xlsx',
+            csvUrl: 'https://docs.google.com/spreadsheets/d/' + ssPost.getId()
+              + '/export?format=csv&gid=' + shPost.getSheetId()
+          }
+        });
+      } catch (errPost) {
+        return json_({ ok: false, error: String(errPost) });
+      }
     }
 
     if (action === 'photo') {

@@ -1,5 +1,5 @@
-// v5.41: 계량기 제조번호 영문 허용 / v5.40 설명서에 데이터삭제 주의 추가
-const SW_VER = '5.41';
+// v5.42: 결과보고서 국소폴더·스캔제거·통합일지전체다운 / v5.41 계량기 영문
+const SW_VER = '5.42';
 const CACHE = 'ev-shell-' + SW_VER;
 const PRECACHE = [
     '/ev-/',

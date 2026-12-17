@@ -1686,7 +1686,7 @@
                             <div class="unit-plan-warn" id="unitPlanWarn"></div>
                         </div>
                         <div style="font-weight:600;font-size:14px;margin-bottom:4px;">사진 촬영 — 장수 제한 없음</div>
-                        <div style="font-size:12px;color:#aaa;margin-bottom:8px;">순서: <b>전경 → 충전기 → 분전반 → 접지 → 전압 → 절연 → 특이사항 → 점검결과보고서</b>. 사진은 <b>거점 폴더</b>에 모입니다. 전경·결과보고서는 비율 자유(결과보고서는 스캔), 나머지는 <b>1:1</b>.</div>
+                        <div style="font-size:12px;color:#aaa;margin-bottom:8px;">순서: <b>전경 → 충전기 → 분전반 → 접지 → 전압 → 절연 → 특이사항 → 점검결과보고서</b>. 거점 사진은 <b>1거점·2거점</b> 폴더에, 결과보고서는 <b>국소명 바로 아래</b>에 둡니다. 전경·결과보고서는 비율 자유(일반 촬영), 나머지는 <b>1:1</b>.</div>
                         <div id="editBanner" class="edit-banner hidden">완료된 거점입니다. 수정 후 다시 완료하면 이 폰 기록이 바뀝니다.</div>
                         <div class="form-group" style="margin-bottom:10px;">
                             <label class="form-label">점검자 이름 (필수)</label>
@@ -1878,7 +1878,8 @@
                         <button class="btn btn-secondary btn-small" onclick="shareDailyLog()" style="margin-bottom:8px;">📤 일지 글자로 보내기</button>
                         <button class="btn btn-secondary btn-small" onclick="exportTodayPack()" style="margin-bottom:8px;">📁 오늘 폴더로 저장</button>
                         <button class="btn btn-secondary btn-small" onclick="exportData()" style="margin-bottom:8px;">📋 전체 기록만 엑셀</button>
-                        <div style="font-size:12px;color:#aaa;">평소에는 위 큰 버튼만 쓰면 됩니다.</div>
+                        <button class="btn btn-secondary btn-small" onclick="downloadFullSheet()" style="margin-bottom:8px;">📥 구글 통합일지 전체 내려받기</button>
+                        <div style="font-size:12px;color:#aaa;">평소에는 위 큰 버튼만 쓰면 됩니다. 통합일지 전체는 시트 연동·Apps Script v23 배포 후 됩니다.</div>
                     </details>
                     <div id="historyList" style="margin-top:12px;"></div>
                 </div>
@@ -1943,6 +1944,7 @@
                         <button class="btn btn-secondary" onclick="retryPendingUploads()">대기 시트 재전송</button>
                         <button class="btn btn-secondary" onclick="syncTodayToSheetNow()">오늘분 통합시트만 전송</button>
                         <button class="btn btn-secondary" onclick="syncPhoneHistoryToSheetNow()">폰 기록 전부→통합시트 (어제·이전 포함)</button>
+                        <button class="btn btn-secondary" onclick="downloadFullSheet()">📥 구글 통합일지 전체 내려받기</button>
                         <button class="btn btn-secondary" style="margin-top:8px;" onclick="runHomeSelfCheck()">🧪 앱 자동 점검</button>
                         <div class="upload-status" id="googleTestStatus"></div>
                         <div id="autoTestResults" style="margin-top:12px;font-size:13px;"></div>
@@ -2101,11 +2103,11 @@
                     <li><b>접지</b></li>
                     <li><b>전압</b> · <b>절연</b></li>
                     <li><b>특이사항</b> — 이상·추가 장면만 (선택)</li>
-                    <li><b>점검결과보고서</b> — 사인 받은 A4 (찍거나 앨범에서 올리면 스캔)</li>
+                    <li><b>점검결과보고서</b> — 사인 받은 A4 (일반 사진 · 스캔 없음)</li>
                 </ol>
                 <ul>
                     <li>전경·결과보고서 외 사진은 <b>1:1</b>로 찍습니다.</li>
-                    <li>저장 위치: <b>국소명 / 1거점 /</b> 아래 (예: 전경1.jpg, 충전기1.jpg, 분전반1.jpg …)</li>
+                    <li>거점 사진: <b>국소명/1거점/</b> · 결과보고서: <b>국소명/</b> (1거점·2거점과 같은 칸)</li>
                     <li>사용중인 충전기가 있으면 비고에 <b>「2번 충전기 사용중」</b>처럼 적으면 됩니다.</li>
                 </ul>
                 <div class="tip">보안상 사진을 못 찍는 곳만 「사진 촬영 불가」 버튼을 쓰세요. 비고에 사유가 자동으로 들어갑니다.</div>
@@ -2179,7 +2181,7 @@
             <div class="manual-sec">
                 <h3>9. 자주 하는 질문</h3>
                 <ul>
-                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.41 권장)</li>
+                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.42 권장)</li>
                     <li><b>내 폰만 완료로 보여요</b> → 시트 연동 ON + 진행 새로고침</li>
                     <li><b>동선/지도가 안 나와요</b> → 동선 탭에서 지역 선택, 표시를 실지도로</li>
                     <li><b>테스트 행이 시트에 남았어요</b> → 시트에서 해당 줄만 지우면 됩니다 (국소명에 「테스트」면 진행 목록엔 안 잡힘)</li>
@@ -2225,10 +2227,10 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
     <script src="station_data.js?v=5.00"></script>
-    <script src="station_flags.js?v=5.41"></script>
-    <script src="seed_prior_completed.js?v=5.41"></script>
+    <script src="station_flags.js?v=5.42"></script>
+    <script src="seed_prior_completed.js?v=5.42"></script>
     <script>
-        const APP_VERSION = '5.41';
+        const APP_VERSION = '5.42';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -2305,7 +2307,7 @@
                     + '· 드라이브(사진)는 안 씀\n'
                     + '· 측정값 글자만 「통합일지」시트에 저장\n'
                     + '· 사진 원본은 폰 zip·엑셀\n\n'
-                    + '※ Apps Script는 현재 v22(통합일지·비고그대로·한거점한줄) 배포본을 씁니다.'
+                    + '※ Apps Script는 현재 v23(통합일지·전체시트내려받기) 배포본을 씁니다.'
                 )) return;
             } else {
                 if (!confirm('시트 연동을 끌까요?\n시트로 측정값을 보내지 않습니다.')) return;
@@ -3199,6 +3201,11 @@
             state.selectedZoneIdx = w.selectedZoneIdx || 0;
             state.expansionInspect = !!w.expansionInspect;
             state.photoData = migrateLegacyPhotoData(w.photoData || {});
+            // 예전 거점 저장분·스냅샷에 있던 결과보고서 → 국소 단위로 승격
+            if (Array.isArray(state.photoData.report) && state.photoData.report.length) {
+                state.stationReportPhotos = state.photoData.report.slice();
+                state.photoData.report = [];
+            }
             state.photoExempt = !!w.photoExempt;
             state.unitPlan = w.unitPlan || null;
             state.photoTargetId = w.photoTargetId || 'shared';
@@ -3215,6 +3222,15 @@
                 state.inUseUnitIds = parseInUseUnitIdsFromMemo(w.memo || '');
             }
             inspectZoneKey = currentZoneKey();
+            try {
+                await loadStationReportPhotos(state.region, state.city, state.station);
+                if (Array.isArray(state.photoData.report) && state.photoData.report.length
+                    && !(state.stationReportPhotos || []).length) {
+                    state.stationReportPhotos = state.photoData.report.slice();
+                    state.photoData.report = [];
+                    await saveStationReportPhotos();
+                }
+            } catch (err) {}
             if (w.inspecting || totalPhotoCount() > 0 || state.photoExempt || (state.inUseUnitIds || []).length) {
                 showInspectScreen();
                 setPhotoExempt(state.photoExempt);
@@ -3415,8 +3431,15 @@
                 else rel = full.split('/').pop() || exportPhotoName({ filename: '', label: p.label }, entries.length);
                 entries.push({ name: folder + '/' + rel, bytes: dataUrlToBytes(p.data) });
             });
+            // 결과보고서 = 국소명 바로 아래 (1거점·2거점과 형제)
+            stationRootReportFiles(
+                record.station,
+                collectStationReportList(record.station, photos || {})
+            ).forEach((p) => {
+                entries.push({ name: p.path, bytes: dataUrlToBytes(p.data) });
+            });
             const xlsx = dailyLogXlsxBytes(record.date || todayStamp(), [recordToLogRow(record)]);
-            // 사진만 거점 폴더, 일지 엑셀은 국소명 폴더에 1개
+            // 사진만 거점 폴더, 일지·결과보고서는 국소명 폴더
             entries.push({ name: stationFolder + '/점검일지.xlsx', bytes: xlsx });
             return { folder: zoneFolder, stationFolder, entries, xlsxBytes: xlsx };
         }
@@ -3586,6 +3609,12 @@
                 zonePhotoFiles(it).forEach((p) => {
                     entries.push({ name: p.path, bytes: dataUrlToBytes(p.data) });
                 });
+            });
+            stationRootReportFiles(
+                station,
+                collectStationReportList(station, items)
+            ).forEach((p) => {
+                entries.push({ name: p.path, bytes: dataUrlToBytes(p.data) });
             });
             const base = [
                 date,
@@ -3995,7 +4024,9 @@
                 },
                 photos: snapshotPhotos()
             };
-            const mapped = zonePhotoFiles(packItem);
+            const mapped = zonePhotoFiles(packItem).concat(
+                stationRootReportFiles(state.station, collectStationReportList(state.station, packItem.photos))
+            );
             const files = mapped.map((p) => dataUrlToFile(p.data, p.filename));
             const zipBytes = buildZip(mapped.map((p) => ({
                 name: p.path,
@@ -4022,7 +4053,7 @@
                 }
             }
             alert(
-                `사진 ${files.length}장을 ${zoneFolder} 폴더에 담아 ${zipName} 으로 저장했습니다.`
+                `사진 ${files.length}장을 ${stationFolder}/${zoneFolder} (+결과보고서는 국소명) 로 ${zipName} 저장했습니다.`
                 + (isIosPhone() ? '\n\n아이폰: 공유 화면에서 「파일에 저장」을 누르세요.' : '')
             );
         }
@@ -5220,11 +5251,13 @@
         document.getElementById('stationSelect').addEventListener('change', (e) => {
             state.station = e.target.value;
             state.selectedZone = null;
+            state.stationReportPhotos = [];
             closeAddForms();
             setZoneAddStatus('');
             if (state.station && STATION_DATA[state.region] && STATION_DATA[state.region][state.city]
                 && STATION_DATA[state.region][state.city][state.station]) {
                 refreshOpenStation(false);
+                loadStationReportPhotos(state.region, state.city, state.station).catch(() => {});
             } else {
                 document.getElementById('stationInfo').classList.add('hidden');
             }
@@ -5826,9 +5859,16 @@
                 }
                 if (hit && hit.photos) {
                     photoTypes.forEach((p) => {
+                        if (p.id === 'report') return;
                         const arr = hit.photos[p.id];
                         if (Array.isArray(arr) && arr.length) state.photoData[p.id] = arr.slice();
                     });
+                    if (Array.isArray(hit.photos.report) && hit.photos.report.length) {
+                        state.stationReportPhotos = hit.photos.report.slice();
+                        try { await saveStationReportPhotos(); } catch (err) {}
+                    } else {
+                        try { await loadStationReportPhotos(state.region, state.city, state.station); } catch (err) {}
+                    }
                     enrichAllPhotoMeta();
                     renderUnitPlanBox();
                     renderChecklist();
@@ -5907,11 +5947,12 @@
         let uploadQueue = Promise.resolve();
 
         function isStationReportId(id) {
-            return id === 'stationReport';
+            // 점검결과보고서·구결과서 = 국소(충전소) 단위. 거점 폴더에 넣지 않음
+            return id === 'stationReport' || id === 'report';
         }
 
         function photoTypeById(id) {
-            if (isStationReportId(id)) return STATION_REPORT_TYPE;
+            if (id === 'stationReport') return STATION_REPORT_TYPE;
             return photoTypes.find((p) => p.id === id) || null;
         }
 
@@ -5960,7 +6001,7 @@
             if (!station) return [];
             try {
                 const primary = await idbGet(stationReportStoreKey(region, city, station));
-                if (Array.isArray(primary) && primary.length) return primary.slice(0, 1);
+                if (Array.isArray(primary) && primary.length) return primary.slice(0, 30);
                 // 구버전(날짜 키) 호환: 오늘~14일 전까지 찾아 승격
                 const dates = [];
                 if (date) dates.push(date);
@@ -5971,9 +6012,9 @@
                     seen.add(d);
                     const legacy = await idbGet(stationReportLegacyKey(region, city, station, d));
                     if (Array.isArray(legacy) && legacy.length) {
-                        const one = legacy.slice(0, 1);
-                        await idbSet(stationReportStoreKey(region, city, station), one);
-                        return one;
+                        const list = legacy.slice(0, 30);
+                        await idbSet(stationReportStoreKey(region, city, station), list);
+                        return list;
                     }
                 }
                 return [];
@@ -5992,13 +6033,65 @@
             city = city || state.city;
             station = station || state.station;
             if (!station) return;
-            const list = (Array.isArray(state.stationReportPhotos) ? state.stationReportPhotos : []).slice(0, 1);
+            const list = (Array.isArray(state.stationReportPhotos) ? state.stationReportPhotos : []).slice(0, 30);
             state.stationReportPhotos = list;
             await idbSet(stationReportStoreKey(region, city, station), list);
             // 같은 날 묶음 호환용으로 오늘 키에도 복사
             try {
                 await idbSet(stationReportLegacyKey(region, city, station, date || todayStamp()), list);
             } catch (err) {}
+        }
+
+        function stationRootReportFiles(station, reportList) {
+            const stationFolder = folderSafe(station || '충전소');
+            const files = [];
+            let n = 0;
+            (Array.isArray(reportList) ? reportList : []).forEach((p) => {
+                if (!p || !p.data || !String(p.data).startsWith('data:')) return;
+                n += 1;
+                const name = shortPhotoFileName('report', n);
+                files.push({
+                    path: stationFolder + '/' + name,
+                    label: '점검결과보고서',
+                    data: p.data,
+                    filename: name
+                });
+            });
+            return files;
+        }
+
+        function collectStationReportList(station, photosOrItems) {
+            const out = [];
+            const seen = new Set();
+            const push = (p) => {
+                if (!p || !p.data || !String(p.data).startsWith('data:')) return;
+                const key = [
+                    String(p.filename || ''),
+                    String(p.data).length,
+                    String(p.data).slice(0, 48),
+                    String(p.data).slice(-24)
+                ].join('|');
+                if (seen.has(key)) return;
+                seen.add(key);
+                out.push(p);
+            };
+            if (station && state.station === station) {
+                (state.stationReportPhotos || []).forEach(push);
+            }
+            if (Array.isArray(photosOrItems)) {
+                // daily/station pack items
+                photosOrItems.forEach((it) => {
+                    const r = it && it.record;
+                    if (station && r && r.station && r.station !== station) return;
+                    const photos = (it && it.photos) || it || {};
+                    (photos.report || []).forEach(push);
+                    (photos.stationReport || []).forEach(push);
+                });
+            } else if (photosOrItems && typeof photosOrItems === 'object') {
+                (photosOrItems.report || []).forEach(push);
+                (photosOrItems.stationReport || []).forEach(push);
+            }
+            return out;
         }
 
         function renderStationReportUi() {
@@ -6144,7 +6237,7 @@
             if (photoId === 'voltage') return '지금 보이는 1:1 그대로 · 전압 숫자 크게';
             if (photoId === 'insulation') return '지금 보이는 1:1 그대로 · 절연 숫자 크게';
             if (photoId === 'issue') return '지금 보이는 1:1 그대로 · 특이사항';
-            if (photoId === 'report') return 'A4 용지 전체가 보이게 · 찍으면 스캔(반듯하게·또렷하게)';
+            if (photoId === 'report') return 'A4 전체가 보이게 · 일반 사진으로 저장 (국소명 폴더)';
             return '화면에 보이는 그대로 저장됩니다';
         }
 
@@ -8288,10 +8381,9 @@
             const meter = ['voltage', 'resistance', 'insulation'].includes(photoId);
             const panel = photoId === 'panel';
             const range = cameraZoomRange();
-            const isReport = photoId === SCAN_PHOTO_ID;
-            const maxEdge = isReport ? 2600 : (panel || meter ? 2048 : (square ? 1800 : 1600));
+            const isReport = photoId === 'report' || isStationReportId(photoId);
+            const maxEdge = isReport ? 2048 : (panel || meter ? 2048 : (square ? 1800 : 1600));
             const quality = panel || meter || isReport ? 0.9 : 0.88;
-            const scanQueue = [];
             let added = 0;
             for (const file of fileList) {
                 if (!file.type.startsWith('image/')) continue;
@@ -8334,9 +8426,8 @@
                 photosOf(photoId).push(item);
                 if (isStructuredPhotoMode()) state.photoTargetId = targetId;
                 added += 1;
-                if (isReport) scanQueue.push(item);
                 renderChecklist();
-                if (isReport) showCameraWarn('결과보고서 저장됨 · 스캔 화면에서 모서리 확인');
+                if (isReport) showCameraWarn('결과보고서 저장 · 국소명 폴더(1거점·2거점과 같은 칸)');
                 else if (blurry) showCameraWarn('숫자가 흐릴 수 있습니다. 다시 찍어 주세요.');
                 else if (!range.hardware && cameraZoom > 1.4) showCameraWarn('화면확대는 흐려질 수 있어요. 확대 낮추고 가까이 대세요.');
                 else if (panel) showCameraWarn('1:1 저장 · MCCB·계량기는 직접 입력');
@@ -8345,14 +8436,14 @@
                 await persistWorkingNow();
             }
             if (navigator.vibrate) navigator.vibrate(50);
-            for (const item of scanQueue) {
-                try { await openDocScanner(item); } catch (err) { console.warn('스캔 실패', err); }
+            if (isReport && added > 0) {
+                try { await saveStationReportPhotos(); } catch (err) {}
             }
             await persistWorkingNow();
             return added;
         }
 
-        // ── 점검결과보고서 문서 스캔: 종이 모서리 찾기 → A4로 반듯하게 → 그림자 제거·또렷하게
+        // (구) 문서 스캔 UI — 결과보고서는 일반 사진으로 저장. 함수는 호환용으로만 유지.
         const SCAN_PHOTO_ID = 'report';
 
         function loadImageEl(src) {
@@ -8601,6 +8692,8 @@
         }
 
         function openDocScanner(item) {
+            // 결과보고서는 일반 사진 저장으로 바뀜 — 스캔 UI 호출 안 함
+            return Promise.resolve(false);
             return new Promise(async (resolve) => {
                 if (!item || !item.data) { resolve(false); return; }
                 const root = ensureDocScanUi();
@@ -8902,11 +8995,10 @@
             if (isStationReportId(photoId)) {
                 renderStationReportUi();
                 saveStationReportPhotos().catch(() => {});
-            } else {
-                renderChecklist();
-                updateMeterHint();
-                persistWorking();
             }
+            renderChecklist();
+            updateMeterHint();
+            persistWorking();
             if (cameraStream && !document.getElementById('liveCamera').classList.contains('hidden')) {
                 updateLiveCameraHud();
             }
@@ -11196,6 +11288,22 @@
                 add(entryNames.some((n) => /\/전경1\.jpg$/.test(n)), 'zip에 거점 루트 전경');
                 add(entryNames.every((n) => /\.xlsx$/i.test(n) || !/\/(메인|\d+호기_)/.test(n)), 'zip에 호기·메인 하위경로 없음');
                 add(entryNames.some((n) => /점검일지\.xlsx$/.test(n)), 'zip에 일지 엑셀 포함');
+                const reportPack = {
+                    record: pack.record,
+                    photos: {
+                        overview: [{ data: tiny(), filename: '전경1.jpg', typeId: 'overview' }],
+                        report: [{ data: tiny(), filename: '결과보고서1.jpg', typeId: 'report' }]
+                    }
+                };
+                const reportZonePaths = zonePhotoFiles(reportPack).map((p) => p.path.replace(/\\/g, '/'));
+                const reportBuilt = buildZonePackEntries(reportPack.record, reportPack.photos);
+                const reportNames = (reportBuilt.entries || []).map((e) => String(e.name).replace(/\\/g, '/'));
+                add(!reportZonePaths.some((p) => /결과보고서/.test(p)), '결과보고서는 거점 폴더에 안 넣음');
+                add(reportNames.some((n) => /\/결과보고서1\.jpg$/.test(n))
+                    && !reportNames.some((n) => /\/\d+거점\/결과보고서/.test(n)),
+                '결과보고서는 국소명 바로 아래');
+                add(typeof downloadFullSheet === 'function', '구글 통합일지 전체 내려받기 버튼');
+                add(typeof openDocScanner === 'function', '구 스캔 함수 호환 유지(미사용)');
                 const zipBytes = buildZip(built.entries.filter((e) => !/\.xlsx$/i.test(e.name)));
                 add(!!zipBytes && zipBytes.length > 200 && zipBytes[0] === 0x50 && zipBytes[1] === 0x4b, '시나리오 zip 바이너리 생성');
 
@@ -11429,6 +11537,8 @@
             const files = [];
             const counters = {};
             photoTypes.forEach((type) => {
+                // 결과보고서는 거점 폴더가 아니라 국소명 루트에 별도 저장
+                if (type.id === 'report') return;
                 (it.photos[type.id] || []).forEach((p, i) => {
                     if (!p.data || !String(p.data).startsWith('data:')) return;
                     // 거점 평평 저장 모드면 예전 메타(호기/메인)가 있어도 하위폴더로 안 나눔
@@ -11569,6 +11679,17 @@
             ];
             items.forEach((it) => {
                 zonePhotoFiles(it).forEach((p) => {
+                    entries.push({ name: p.path, bytes: dataUrlToBytes(p.data) });
+                });
+            });
+            const stations = new Set();
+            items.forEach((it) => {
+                if (it.record && it.record.station) stations.add(it.record.station);
+            });
+            if (state.station) stations.add(state.station);
+            stations.forEach((st) => {
+                stationRootReportFiles(st, collectStationReportList(st, items)).forEach((p) => {
+                    if (entries.some((e) => e.name === p.path)) return;
                     entries.push({ name: p.path, bytes: dataUrlToBytes(p.data) });
                 });
             });
@@ -11782,6 +11903,32 @@
             }
             downloadFileToPhone(bundle.zipFile);
             alert(bundle.zipName + ' 으로 저장했습니다. 압축을 풀면 시군 / 충전소 / 거점 폴더가 나옵니다.');
+        }
+
+        async function downloadFullSheet() {
+            const status = document.getElementById('googleTestStatus')
+                || document.getElementById('uploadStatus');
+            if (status) status.textContent = '구글 통합일지 내려받기 링크 요청 중…';
+            try {
+                const res = await googleJsonp('action=sheetExport', 25000);
+                const data = res && res.data;
+                const url = data && (data.url || (data.export && data.export.url));
+                if (!res || !res.ok || !url) {
+                    alert(
+                        '통합일지 전체 내려받기 링크를 받지 못했습니다.\n\n'
+                        + '· 설정에서 시트 연동을 확인하세요\n'
+                        + '· 구글 Apps Script를 v23으로 다시 배포해야 합니다\n'
+                        + '  (시트 → 확장 프로그램 → Apps Script → google-apps-script.js 붙여넣기 → 배포)'
+                    );
+                    if (status) status.textContent = '통합일지 내려받기 실패 · Apps Script v23 배포 필요';
+                    return;
+                }
+                window.open(url, '_blank', 'noopener');
+                if (status) status.textContent = '구글 시트(xlsx) 내려받기 창을 열었습니다. 구글 로그인·권한이 필요합니다.';
+            } catch (err) {
+                alert('통합일지 내려받기 요청에 실패했습니다. 인터넷·시트 연동을 확인하세요.');
+                if (status) status.textContent = '통합일지 내려받기 오류';
+            }
         }
 
         function exportData() {
