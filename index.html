@@ -2181,7 +2181,7 @@
             <div class="manual-sec">
                 <h3>9. 자주 하는 질문</h3>
                 <ul>
-                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.42 권장)</li>
+                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.43 권장)</li>
                     <li><b>내 폰만 완료로 보여요</b> → 시트 연동 ON + 진행 새로고침</li>
                     <li><b>동선/지도가 안 나와요</b> → 동선 탭에서 지역 선택, 표시를 실지도로</li>
                     <li><b>테스트 행이 시트에 남았어요</b> → 시트에서 해당 줄만 지우면 됩니다 (국소명에 「테스트」면 진행 목록엔 안 잡힘)</li>
@@ -2230,7 +2230,7 @@
     <script src="station_flags.js?v=5.42"></script>
     <script src="seed_prior_completed.js?v=5.42"></script>
     <script>
-        const APP_VERSION = '5.42';
+        const APP_VERSION = '5.43';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -3725,6 +3725,7 @@
 
         async function savePendingSync(list) {
             await idbSet('pending-sync', list || []);
+            await refreshPendingSheetKeys();
             updatePendingSyncStatus();
         }
 
@@ -4411,16 +4412,48 @@
             return m ? m[1] : raw.replace(/\s*·.*$/, '').trim();
         }
 
+        function isTestStationName(name) {
+            return String(name || '').indexOf('테스트') >= 0;
+        }
+
+        // 시트 연동 ON + 시트를 한 번이라도 불러왔으면 진행 현황은 시트가 기준
+        function sheetIsAuthoritative() {
+            return isGoogleSyncEnabled() && !!state.teamProgressAt;
+        }
+
+        // 시트 기준일 때 이 폰 기록을 더해도 되는 경우:
+        // 시트 전송 대기 중이거나, 마지막 시트 새로고침 이후에 완료한 기록
+        function localCountsOverSheet(h) {
+            if (isTestStationName(h && h.station)) return false;
+            if (!sheetIsAuthoritative()) return true;
+            const key = `${h.station}|${sheetZoneKey(h)}`;
+            if (state.pendingSheetKeys && state.pendingSheetKeys.has(key)) return true;
+            return (Number(h.doneAt) || 0) > (Number(state.teamProgressAt) || 0);
+        }
+
+        async function refreshPendingSheetKeys() {
+            try {
+                const list = await loadPendingSync();
+                state.pendingSheetKeys = new Set(list
+                    .filter((j) => j && j.sheetPending && j.record)
+                    .map((j) => `${j.record.station}|${sheetZoneKey(j.record)}`));
+            } catch (err) {
+                state.pendingSheetKeys = new Set();
+            }
+        }
+
         function uniqueTeamCompletions() {
             const map = new Map();
             // 구글 연동 OFF면 이 폰 기록만 (팀 시트 진행 섞지 않음)
             if (isGoogleSyncEnabled()) {
                 (state.teamProgress || []).forEach((row) => {
+                    if (isTestStationName(row.station)) return;
                     const key = `${row.station}|${sheetZoneKey(row.zone || '')}`;
                     if (!map.has(key)) map.set(key, row);
                 });
             }
             (state.allHistory || []).forEach((h) => {
+                if (!localCountsOverSheet(h)) return;
                 const key = `${h.station}|${sheetZoneKey(h)}`;
                 if (!map.has(key)) {
                     map.set(key, {
@@ -4592,10 +4625,12 @@
                         </div>
                     </div>`;
                 }).join('') || '<div class="stats-place">지역 데이터가 없습니다.</div>';
-                openSimpleSheet('지역별 진행 (이 폰)', `전체 ${((totalDone / totalAll) * 100).toFixed(1)}% · 이 폰 기록`, body);
+                const basis = sheetIsAuthoritative() ? '시트 기준' : '이 폰';
+                openSimpleSheet('지역별 진행 (' + basis + ')', `전체 ${((totalDone / totalAll) * 100).toFixed(1)}% · ${basis} 기록`, body);
                 return;
             }
-            const titles = { today: '오늘 점검 (이 폰)', week: '이번주 점검 (이 폰)', total: '누적 점검 (이 폰)' };
+            const basis = sheetIsAuthoritative() ? '시트 기준' : '이 폰';
+            const titles = { today: '오늘 점검 (' + basis + ')', week: '이번주 점검 (' + basis + ')', total: '누적 점검 (' + basis + ')' };
             const rows = statsPlaceRows(mode);
             const body = rows.length
                 ? rows.map((row) => {
@@ -4613,8 +4648,8 @@
                         </div>` : ''}
                     </div>`;
                 }).join('')
-                : '<div class="stats-place">이 기간에 이 폰 기록이 없습니다. 거점 완료 후 다시 보세요.</div>';
-            openSimpleSheet(titles[mode] || '점검 목록', rows.length + '곳 · 이 폰 기록', body);
+                : '<div class="stats-place">이 기간에 ' + basis + ' 기록이 없습니다. 거점 완료 후 다시 보세요.</div>';
+            openSimpleSheet(titles[mode] || '점검 목록', rows.length + '곳 · ' + basis + ' 기록', body);
         }
 
         function jumpToRegionProgress(region) {
@@ -9426,6 +9461,7 @@
                 maker: zone.maker,
                 serials: zone.serials,
                 time: new Date().toLocaleTimeString(),
+                doneAt: Date.now(),
                 date: todayStamp(),
                 originalDate: editingNow ? (state.originalDate || '') : '',
                 gps: state.currentGPS,
@@ -9777,7 +9813,8 @@
                 if (h.expansion || String(h.zoneId || '').indexOf('expand-') === 0) return false;
                 return String(h.zoneId) === String(zoneId);
             };
-            const local = (state.allHistory || []).find(hit) || (state.completedZones || []).find(hit);
+            const localHit = (h) => hit(h) && localCountsOverSheet(h);
+            const local = (state.allHistory || []).find(localHit) || (state.completedZones || []).find(localHit);
             if (local) {
                 return { done: true, who: local.inspector || '', date: local.date || '', source: 'local' };
             }
@@ -9903,14 +9940,19 @@
                 if (!isGoogleSyncEnabled()) {
                     state.teamProgress = [];
                     state.zoneLocks = [];
+                    state.teamProgressAt = 0;
                     updateRouteSyncStatus(null);
                     return;
                 }
+                refreshPendingSheetKeys().then(() => {
+                    try { updateStats(); renderRoutePlan(); } catch (err) {}
+                });
                 const raw = localStorage.getItem('teamProgressV1');
                 if (!raw) return;
                 const parsed = JSON.parse(raw);
                 state.teamProgress = parsed.rows || [];
                 state.zoneLocks = parsed.locks || [];
+                state.teamProgressAt = Number(parsed.at) || 0;
                 updateRouteSyncStatus(parsed.at);
             } catch (err) {
                 state.teamProgress = [];
@@ -9959,6 +10001,8 @@
                 return;
             }
             lastProgressFetch = Date.now();
+            await refreshPendingSheetKeys();
+            state.teamProgressAt = lastProgressFetch;
             state.teamProgress = probe.data.progress;
             state.zoneLocks = Array.isArray(probe.data.locks) ? probe.data.locks : [];
             localStorage.setItem('teamProgressV1', JSON.stringify({
