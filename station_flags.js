@@ -1485,9 +1485,6 @@ const STATION_FLAGS = {
   "차스타워신관": {
     "speed": "slow"
   },
-  "창원일우아파트대표자회의": {
-    "speed": "slow"
-  },
   "채운공원휴먼빌": {
     "speed": "slow"
   },
