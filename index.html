@@ -2186,7 +2186,7 @@
             <div class="manual-sec">
                 <h3>9. 자주 하는 질문</h3>
                 <ul>
-                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.47 권장)</li>
+                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.48 권장)</li>
                     <li><b>내 폰만 완료로 보여요</b> → 시트 연동 ON + 진행 새로고침</li>
                     <li><b>동선/지도가 안 나와요</b> → 동선 탭에서 지역 선택, 표시를 실지도로</li>
                     <li><b>테스트 행이 시트에 남았어요</b> → 시트에서 해당 줄만 지우면 됩니다 (국소명에 「테스트」면 진행 목록엔 안 잡힘)</li>
@@ -2235,7 +2235,7 @@
     <script src="station_flags.js?v=5.42"></script>
     <script src="seed_prior_completed.js?v=5.42"></script>
     <script>
-        const APP_VERSION = '5.47';
+        const APP_VERSION = '5.48';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -5631,8 +5631,18 @@
             return shortPhotoFileName(type, shotNo);
         }
 
+        // 충전기 사진 번호를 충전소 전체 충전기번호에 맞춤 (2거점이 4~6번이면 충전기4.jpg부터)
+        function zoneChargerStartNo() {
+            if (state.expansionInspect || !state.selectedZone) return 1;
+            const field = document.getElementById('logChargerNo');
+            const text = String((field && field.value) || chargerNoDefault() || '');
+            const m = text.match(/^\s*(\d+)/);
+            const n = m ? Number(m[1]) : 1;
+            return n > 0 ? n : 1;
+        }
+
         function nextShotIndex(type, targetId, voltBand) {
-            let max = 0;
+            let max = (type && type.id === 'charger' && !isStructuredPhotoMode()) ? zoneChargerStartNo() - 1 : 0;
             const useTarget = isStructuredPhotoMode();
             const tid = useTarget ? normalizeTargetForType(type.id, targetId || state.photoTargetId) : null;
             const band = (useTarget && type.id === 'voltage') ? (voltBand || state.voltBand || '220') : null;
