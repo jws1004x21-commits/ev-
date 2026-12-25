@@ -2186,7 +2186,7 @@
             <div class="manual-sec">
                 <h3>9. 자주 하는 질문</h3>
                 <ul>
-                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.48 권장)</li>
+                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.49 권장)</li>
                     <li><b>내 폰만 완료로 보여요</b> → 시트 연동 ON + 진행 새로고침</li>
                     <li><b>동선/지도가 안 나와요</b> → 동선 탭에서 지역 선택, 표시를 실지도로</li>
                     <li><b>테스트 행이 시트에 남았어요</b> → 시트에서 해당 줄만 지우면 됩니다 (국소명에 「테스트」면 진행 목록엔 안 잡힘)</li>
@@ -2235,7 +2235,7 @@
     <script src="station_flags.js?v=5.42"></script>
     <script src="seed_prior_completed.js?v=5.42"></script>
     <script>
-        const APP_VERSION = '5.48';
+        const APP_VERSION = '5.49';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -4392,6 +4392,8 @@
         }
 
         function chargersForRow(row) {
+            // 0대 = 다른 거점에 합쳐진 거점. 명부 대수로 되돌리지 않음
+            if (typeof row.chargers === 'number') return row.chargers;
             if (row.chargers) return Number(row.chargers) || 0;
             const parsed = parseSheetZone(row.zone || '');
             for (const region of Object.keys(STATION_DATA)) {
@@ -9728,6 +9730,12 @@
             }
             alert(msg);
 
+            try {
+                await mergeLeftoverZonesAfter(record);
+            } catch (err) {
+                console.warn(err);
+            }
+
             // 이 충전소 거점을 다 끝냈으면 전체 묶음(엑셀 여러줄 + 사진 zip) 제안
             try {
                 const stationPack = await maybeExportStationPackAfterComplete(record);
@@ -9906,6 +9914,64 @@
             if (local) return Number(local.chargers) || 0;
             const team = (state.teamProgress || []).find((row) => row.station === station && cityMatches(row.city, city) && rowMatchesZone(row.zone, zone, idx));
             return team ? chargersForRow(team) : null;
+        }
+
+        // 분전함 기준으로 거점을 합친 경우: 저장 합계가 명부와 같아졌는데 안 한 명부 거점이 남으면 0대로 완료(합침) 처리
+        async function mergeLeftoverZonesAfter(record) {
+            if (!record || record.expansion || !isGoogleSyncEnabled()) return;
+            const region = record.region, city = record.city, station = record.station;
+            const master = stationMasterTotal(region, city, station);
+            if (!master) return;
+            const zones = zonesForStation(region, city, station);
+            let total = 0;
+            const leftover = [];
+            zones.forEach((z, i) => {
+                const n = savedZoneChargers(station, city, z, i);
+                if (n == null) {
+                    if (!z.added) leftover.push({ z, i });
+                    return;
+                }
+                total += n;
+            });
+            if (!leftover.length || total !== master) return;
+            const names = leftover.map((x) => `${x.i + 1}거점(${x.z.name})`).join(', ');
+            const ok = confirm(
+                `이 충전소는 지금까지 저장한 합계가 명부와 같은 ${master}대입니다.\n\n`
+                + `안 한 거점: ${names}\n\n`
+                + `이 거점들이 이미 점검한 거점에 합쳐진 거면 [확인] → 0대로 완료 처리합니다(수량은 그대로).\n`
+                + `아직 점검 안 한 거면 [취소].`
+            );
+            if (!ok) return;
+            const status = document.getElementById('uploadStatus');
+            for (const { z, i } of leftover) {
+                const rec = Object.assign({}, record, {
+                    zoneId: z.id,
+                    zoneName: z.name,
+                    zoneIndex: i + 1,
+                    added: false,
+                    chargers: 0,
+                    chargerNo: '',
+                    mccb: '',
+                    ground: '',
+                    meterNo: '',
+                    photoCount: 0,
+                    photoExempt: false,
+                    merged: true,
+                    memo: `${record.zoneIndex}거점에 합침(분전함 기준) · 수량 0`,
+                    doneAt: Date.now()
+                });
+                const loc = { region, city, station, zone: zoneLabel(rec), zoneFolder: folderForLabel(rec) };
+                let sheetOk = false;
+                try { sheetOk = await saveSheetViaJsonp(rec, loc, false); } catch (err) {}
+                rec.sheetOk = sheetOk;
+                state.allHistory.push(rec);
+                state.completedZones.push(rec);
+                if (status) status.textContent = `${i + 1}거점 합침 처리${sheetOk ? '' : ' (시트 전송 실패 · 나중에 재전송)'}`;
+            }
+            saveState();
+            updateStats();
+            renderCompletedList();
+            refreshOpenStation(false);
         }
 
         // 충전소 전체 대수는 명부(처음 엑셀) 고정. 이 거점을 count대로 저장해 합계가 넘으면 저장 막음.
