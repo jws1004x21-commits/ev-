@@ -2186,7 +2186,7 @@
             <div class="manual-sec">
                 <h3>9. 자주 하는 질문</h3>
                 <ul>
-                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.45 권장)</li>
+                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.46 권장)</li>
                     <li><b>내 폰만 완료로 보여요</b> → 시트 연동 ON + 진행 새로고침</li>
                     <li><b>동선/지도가 안 나와요</b> → 동선 탭에서 지역 선택, 표시를 실지도로</li>
                     <li><b>테스트 행이 시트에 남았어요</b> → 시트에서 해당 줄만 지우면 됩니다 (국소명에 「테스트」면 진행 목록엔 안 잡힘)</li>
@@ -2235,7 +2235,7 @@
     <script src="station_flags.js?v=5.42"></script>
     <script src="seed_prior_completed.js?v=5.42"></script>
     <script>
-        const APP_VERSION = '5.45';
+        const APP_VERSION = '5.46';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -9903,7 +9903,8 @@
             if (state.expansionInspect) return true;
             const master = stationMasterTotal(state.region, state.city, state.station);
             if (!master) return true;
-            const allowed = master;
+            // 실제로 더 설치된 곳은 「선택 거점에 충전기 추가」로 늘린 만큼만 허용
+            const allowed = master + stationChargerAddTotal(state.region, state.city, state.station);
             const zones = zonesForStation(state.region, state.city, state.station);
             const cur = state.selectedZone;
             const lines = [];
@@ -9920,9 +9921,8 @@
                 `⚠ 저장할 수 없습니다. 이 충전소 합계가 명부보다 많습니다.\n\n`
                 + `명부 ${allowed}대 / 저장하면 ${total}대 (${total - allowed}대 초과)\n\n`
                 + lines.join('\n') + '\n\n'
-                + `충전소 전체 대수는 명부 그대로입니다.\n`
                 + `거점을 나눴다면 원래 거점 대수를 줄여서 다시 저장하세요.\n`
-                + `실제 대수가 명부와 다르면 관리자에게 알려주세요.`
+                + `실제로 더 설치된 거면 거점을 고르고 「선택 거점에 충전기 추가」로 늘린 뒤 저장하세요.`
             );
             return false;
         }
