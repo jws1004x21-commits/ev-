@@ -1722,8 +1722,8 @@
                                 </div>
                                 <div class="form-group charger-no-field">
                                     <label class="form-label">충전기번호</label>
-                                    <input type="text" class="form-input" id="logChargerNo" placeholder="1~4 또는 5~8" inputmode="text" autocomplete="off" enterkeyhint="done">
-                                    <div style="font-size:11px;color:#888;margin-top:4px;">물결(~) 입력 가능 · 예) 1~4</div>
+                                    <input type="text" class="form-input" id="logChargerNo" placeholder="1~4" inputmode="text" autocomplete="off" enterkeyhint="done">
+                                    <div style="font-size:11px;color:#888;margin-top:4px;">거점마다 1번부터 시작합니다 · 예) 4대 → 1~4</div>
                                 </div>
                                 <div class="form-group meter-no-field">
                                     <label class="form-label">계량기 번호 (영문·숫자)</label>
@@ -2128,7 +2128,7 @@
                 <ul>
                     <li><b>차단기(MCCB) 용량</b> — 예: 50A / 75A</li>
                     <li><b>접지</b> — 측정값</li>
-                    <li><b>충전기번호</b> — 예: 1~4 (물결 ~ 가능). 충전소 전체 기준으로 앱이 자동으로 채웁니다. (2거점이 4~6이면 충전기 사진도 충전기4·5·6)</li>
+                    <li><b>충전기번호</b> — 예: 1~4 (물결 ~ 가능). 모든 거점에서 앱이 <b>1번부터</b> 자동으로 채웁니다. 거점을 추가해도 같습니다. 예: 2거점에 충전기 4대를 적으면 <b>1~4</b>, 사진은 <b>충전기1·2·3·4</b>가 됩니다. 사진은 거점별 폴더에 따로 저장됩니다.</li>
                     <li><b>충전기 수</b> — 점검 화면 아래쪽의 <b>「이 거점에서 실제 점검한 충전기 수」</b>에 직접 센 대수를 적으세요. 모든 충전소에서 적은 대수대로 저장되고 합산됩니다.</li>
                     <li><b>계량기 번호</b> — 명판에 있는 <b>영문·숫자 전부</b> (영문 포함 가능)</li>
                     <li><b>비고</b> — 거점 위치(동)가 기본으로 들어갑니다. 다르면 지우고 고치세요.</li>
@@ -2209,7 +2209,7 @@
             <div class="manual-sec">
                 <h3>9. 자주 하는 질문</h3>
                 <ul>
-                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.54 권장)</li>
+                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.55 권장)</li>
                     <li><b>내 폰만 완료로 보여요</b> → 시트 연동 ON + 진행 새로고침</li>
                     <li><b>거점을 추가했는데 합계가 넘는다고 해요</b> → 위 3-1번. 저장 화면에 나온 거점별 수량을 실제 대수로 고쳐서 다시 저장</li>
                     <li><b>충전소 대수가 명단과 달라요</b> → 실제로 더 설치됐을 때만 「충전기 추가」. 아니면 명단 대수가 맞습니다</li>
@@ -2260,7 +2260,7 @@
     <script src="station_flags.js?v=5.51"></script>
     <script src="seed_prior_completed.js?v=5.42"></script>
     <script>
-        const APP_VERSION = '5.54';
+        const APP_VERSION = '5.55';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -3231,6 +3231,7 @@
 
         function buildWorkingSnapshot() {
             return {
+                perZoneNumbering: true,
                 region: state.region,
                 city: state.city,
                 station: state.station,
@@ -3298,6 +3299,32 @@
             return data;
         }
 
+        function migrateWorkingToPerZoneNumbers(w) {
+            if (!w || w.perZoneNumbering || w.expansionInspect) return false;
+            if (w.meters) {
+                const text = String(w.meters.chargerNo || '').trim();
+                const range = text.match(/^(\d+)\s*[~～-]\s*(\d+)(\s*\+증설.*)?$/);
+                if (range) {
+                    const a = Number(range[1]), b = Number(range[2]);
+                    if (a > 1 && b >= a) {
+                        w.meters = Object.assign({}, w.meters, { chargerNo: '1~' + (b - a + 1) + (range[3] || '') });
+                    }
+                } else if (/^\d+$/.test(text) && Number(text) > 1) {
+                    w.meters = Object.assign({}, w.meters, { chargerNo: '1' });
+                }
+            }
+            const photos = w.photoData && w.photoData.charger;
+            if (Array.isArray(photos)) {
+                photos.forEach((p, i) => {
+                    if (!p) return;
+                    p.shotNo = i + 1;
+                    p.filename = photoFilename(photoTypeById('charger'), i + 1);
+                });
+            }
+            w.perZoneNumbering = true;
+            return true;
+        }
+
         async function restoreWorking() {
             let w = await idbGet('working');
             if (!w || !w.station || !w.selectedZone) {
@@ -3305,6 +3332,7 @@
                 if (bak && bak.station && bak.selectedZone) w = bak;
             }
             if (!w || !w.station || !w.selectedZone) return;
+            const migratedNumbers = migrateWorkingToPerZoneNumbers(w);
             state.region = w.region || '';
             state.city = w.city || '';
             state.station = w.station || '';
@@ -3348,6 +3376,12 @@
             if (w.inspecting || totalPhotoCount() > 0 || state.photoExempt || (state.inUseUnitIds || []).length) {
                 showInspectScreen();
                 setPhotoExempt(state.photoExempt);
+            }
+            if (migratedNumbers) {
+                try {
+                    await idbSet('working', w);
+                    await idbSet('working-backup', w);
+                } catch (err) {}
             }
         }
 
@@ -5741,18 +5775,8 @@
             return shortPhotoFileName(type, shotNo);
         }
 
-        // 충전기 사진 번호를 충전소 전체 충전기번호에 맞춤 (2거점이 4~6번이면 충전기4.jpg부터)
-        function zoneChargerStartNo() {
-            if (state.expansionInspect || !state.selectedZone) return 1;
-            const field = document.getElementById('logChargerNo');
-            const text = String((field && field.value) || chargerNoDefault() || '');
-            const m = text.match(/^\s*(\d+)/);
-            const n = m ? Number(m[1]) : 1;
-            return n > 0 ? n : 1;
-        }
-
         function nextShotIndex(type, targetId, voltBand) {
-            let max = (type && type.id === 'charger' && !isStructuredPhotoMode()) ? zoneChargerStartNo() - 1 : 0;
+            let max = 0;
             const useTarget = isStructuredPhotoMode();
             const tid = useTarget ? normalizeTargetForType(type.id, targetId || state.photoTargetId) : null;
             const band = (useTarget && type.id === 'voltage') ? (voltBand || state.voltBand || '220') : null;
@@ -5891,12 +5915,8 @@
             if (!zones.length || !zone) return '';
             const buckets = extraBuckets(state.region, state.city, state.station, zone.id);
             if (state.expansionInspect) return buckets.separate ? ('증설 ' + buckets.separate + '대') : '';
-            let start = 1;
-            for (let i = 0; i < (state.selectedZoneIdx || 0); i++) {
-                const saved = savedZoneChargers(state.station, state.city, zones[i], i);
-                start += saved != null ? saved : (Number(zones[i].chargers) || 0) + (Number(zones[i].extraChargers) || 0);
-            }
-            // 추가 거점 포함: 대수만큼 1~2, 3~5 처럼 물결(~)로 자동 기입
+            const start = 1;
+            // 추가 거점 포함: 모든 거점을 1번부터 시작 (1~3, 1~4 등)
             if (positiveCount(overrideCount)) {
                 const n = positiveCount(overrideCount);
                 const end = start + n - 1;
