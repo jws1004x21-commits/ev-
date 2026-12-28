@@ -1600,17 +1600,17 @@
                                     <button type="button" class="btn btn-secondary btn-small" id="addZoneBtn">＋ 거점 추가</button>
                                     <button type="button" class="btn btn-secondary btn-small" id="addChargersBtn" disabled>선택 거점에 충전기 추가</button>
                                 </div>
-                                <div class="zone-add-hint">거점을 나누거나 명단에 없는 장소는 거점 추가(어느 거점에서 나눴는지 고르면 대수가 자동으로 빠짐). 「충전기 추가」는 실제로 더 설치된 경우에만 누르세요(명부보다 많게 저장됨).</div>
+                                <div class="zone-add-hint">분전함이 다르면 「＋ 거점 추가」를 누르고 그 거점의 충전기 대수를 적으세요. 저장할 때 거점마다 입력한 대수가 그대로 기록됩니다. 「충전기 추가」는 실제로 더 설치된 경우에만 누르세요.</div>
                                 <div id="addZoneForm" class="zone-add-form hidden">
                                     <div class="form-group">
                                         <label class="form-label">새 거점 이름</label>
                                         <input type="text" class="form-input" id="addZoneName" placeholder="예: 205동 지상 주차장" maxlength="40">
                                     </div>
                                     <div class="form-group">
-                                        <label class="form-label">충전기 대수</label>
-                                        <input type="number" class="form-input" id="addZoneChargers" min="1" inputmode="numeric" placeholder="2">
+                                        <label class="form-label">이 거점의 충전기 대수</label>
+                                        <input type="number" class="form-input" id="addZoneChargers" min="1" inputmode="numeric" placeholder="이 거점에서 센 대수">
                                     </div>
-                                    <div class="form-group">
+                                    <div class="form-group hidden">
                                         <label class="form-label">이 충전기는 어디서 나온 건가요?</label>
                                         <select class="form-input" id="addZoneSplitFrom"></select>
                                         <div class="zone-add-hint">명부 거점을 나눈 거면 그 거점을 고르세요. 그 거점 대수에서 자동으로 빠져서 중복이 안 됩니다.</div>
@@ -2124,7 +2124,7 @@
                     <li><b>차단기(MCCB) 용량</b> — 예: 50A / 75A</li>
                     <li><b>접지</b> — 측정값</li>
                     <li><b>충전기번호</b> — 예: 1~4 (물결 ~ 가능). 충전소 전체 기준으로 앱이 자동으로 채웁니다. (2거점이 4~6이면 충전기 사진도 충전기4·5·6)</li>
-                    <li><b>충전기 수</b> — 완료 직전 화면에서 이 거점에서 <b>직접 센 대수</b>를 확인하세요. 다르면 고칩니다.</li>
+                    <li><b>충전기 수</b> — 완료 직전 화면에서 이 거점에서 <b>직접 센 대수</b>를 적으세요. 적은 대수가 그대로 저장됩니다.</li>
                     <li><b>계량기 번호</b> — 명판에 있는 <b>영문·숫자 전부</b> (영문 포함 가능)</li>
                     <li><b>비고</b> — 거점 위치(동)가 기본으로 들어갑니다. 다르면 지우고 고치세요.</li>
                 </ul>
@@ -2134,17 +2134,17 @@
                 <h3>3-1. 거점이 명단과 다를 때 (수량 중복 주의)</h3>
                 <p><b>충전소 전체 충전기 수는 명단(처음 엑셀) 그대로입니다.</b> 바뀌는 건 거점 나눔뿐입니다. 점검한 대수만큼 점검비가 계산되니 수량이 겹치면 안 됩니다.</p>
                 <ol>
-                    <li><b>명단의 거점을 나눌 때</b> (예: 1거점 6대 → 3대 + 3대)<br>
-                        「＋ 거점 추가」 → 이름·대수 입력 → <b>어느 거점에서 나눴는지 고르기</b>.<br>
-                        고른 거점의 대수가 <b>자동으로 줄어듭니다.</b> (직접 안 바꿔도 됨)</li>
-                    <li><b>이미 저장한 거점을 나눌 때</b><br>
-                        새 거점을 추가하면 이미 저장된 원래 거점의 수량도 <b>자동으로 줄어듭니다.</b> 원래 거점을 다시 저장할 필요가 없습니다.</li>
+                    <li><b>분전함 기준으로 거점을 나눌 때</b> (예: 충전소 24대 → 5개 거점)<br>
+                        「＋ 거점 추가」 → 새 거점 이름과 <b>그 거점의 충전기 대수</b>를 입력합니다.</li>
+                    <li><b>거점마다 저장할 때</b><br>
+                        그 거점에서 실제로 점검한 대수를 적습니다. 1거점에 3대만 있으면 <b>3</b>을 적습니다.<br>
+                        거점을 추가해도 이미 저장한 거점의 수량은 바뀌지 않습니다.</li>
                     <li><b>분전함 기준으로 거점을 합쳤을 때</b> (명단 2거점인데 현장은 1곳)<br>
                         합쳐서 저장하면 앱이 “안 한 거점이 합쳐진 거면 확인”을 묻습니다. <b>확인</b>을 누르면 남은 거점이 0대로 완료 처리됩니다.</li>
                     <li><b>충전기가 실제로 더 설치된 경우에만</b><br>
                         거점을 고른 뒤 「선택 거점에 충전기 추가」를 누르세요. 이것만 명단보다 많게 저장됩니다. 보통은 쓰지 않습니다.</li>
                 </ol>
-                <div class="tip">“저장할 수 없습니다. 합계가 명단보다 많습니다”가 뜨면: 거점을 나눴는데 원래 거점 대수를 안 줄인 것입니다. 거점별 대수를 확인해 고친 뒤 다시 저장하세요.</div>
+                <div class="tip">합계가 명단보다 많으면 저장 화면에 이전에 저장한 거점들이 나옵니다. 틀린 수량을 실제 대수로 고친 뒤 다시 저장하세요.</div>
             </div>
 
             <div class="manual-sec">
@@ -2204,9 +2204,9 @@
             <div class="manual-sec">
                 <h3>9. 자주 하는 질문</h3>
                 <ul>
-                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.52 권장)</li>
+                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.53 권장)</li>
                     <li><b>내 폰만 완료로 보여요</b> → 시트 연동 ON + 진행 새로고침</li>
-                    <li><b>거점을 추가했는데 합계가 넘는다고 해요</b> → 위 3-1번. 원래 거점 대수를 줄여서 다시 저장</li>
+                    <li><b>거점을 추가했는데 합계가 넘는다고 해요</b> → 위 3-1번. 저장 화면에 나온 거점별 수량을 실제 대수로 고쳐서 다시 저장</li>
                     <li><b>충전소 대수가 명단과 달라요</b> → 실제로 더 설치됐을 때만 「충전기 추가」. 아니면 명단 대수가 맞습니다</li>
                     <li><b>동선/지도가 안 나와요</b> → 동선 탭에서 지역 선택, 표시를 실지도로</li>
                     <li><b>테스트 행이 시트에 남았어요</b> → 시트에서 해당 줄만 지우면 됩니다 (국소명에 「테스트」면 진행 목록엔 안 잡힘)</li>
@@ -2255,7 +2255,7 @@
     <script src="station_flags.js?v=5.51"></script>
     <script src="seed_prior_completed.js?v=5.42"></script>
     <script>
-        const APP_VERSION = '5.52';
+        const APP_VERSION = '5.53';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -2748,6 +2748,21 @@
         }
 
         let reviewChargerCount = null;
+
+        function reviewDirectChargerValue(zone) {
+            if (reviewChargerCount != null) return reviewChargerCount;
+            if (!zone) return '';
+            if (state.expansionInspect) return resolvedInspectChargerCount(zone);
+            const zones = zonesForStation(state.region, state.city, state.station);
+            const idx = zones.findIndex((z) => String(z.id) === String(zone.id));
+            if (idx >= 0) {
+                const saved = savedZoneChargers(state.station, state.city, zones[idx], idx);
+                if (saved != null && saved > 0) return saved;
+            }
+            // 거점을 추가할 때 점검자가 직접 입력한 대수
+            if (zone.added) return inspectChargerCount(zone) || '';
+            return '';
+        }
 
         function reviewDefaultChargerCount(zone) {
             const n = resolvedInspectChargerCount(zone);
@@ -5489,19 +5504,10 @@
                 alert('이 충전소에 같은 이름 거점이 있습니다. 다른 이름으로 구분하세요.');
                 return;
             }
-            const splitSelect = document.getElementById('addZoneSplitFrom');
-            const splitFrom = splitSelect ? String(splitSelect.value || '') : '';
-            const srcIdx = splitFrom ? zones.findIndex((z) => String(z.id) === splitFrom) : -1;
-            const src = srcIdx >= 0 ? zones[srcIdx] : null;
-            if (!src) {
-                alert('어느 거점에서 나눈 건지 고르세요. 충전소 전체 대수는 명부(처음 엑셀) 그대로입니다.');
-                return;
-            }
-            const left = Number(src.chargers) || 0;
-            if (chargers > left) {
-                alert(`${srcIdx + 1}거점(${src.name})에 남은 충전기는 ${left}대뿐입니다.\n대수를 줄이거나 다른 거점을 고르세요.`);
-                return;
-            }
+            // 새 거점은 입력한 대수로 만든다. 이미 저장된 거점의 수량은 바꾸지 않는다.
+            const candidates = zones.filter((z) => !z.added);
+            const src = candidates.slice().sort((a, b) => (Number(b.chargers) || 0) - (Number(a.chargers) || 0))[0]
+                || zones[0] || null;
             const first = officialZones(state.region, state.city, state.station)[0];
             const item = {
                 id: newExtraId(),
@@ -5512,7 +5518,7 @@
                 name,
                 chargers,
                 maker: makerInput || (first && first.maker) || '',
-                zoneId: String(src.id),
+                zoneId: src ? String(src.id) : '',
                 serials: [],
                 note,
                 addedBy: currentInspectorName(),
@@ -5534,21 +5540,6 @@
             document.getElementById('stationSelect').value = state.station;
             pushOneExtra(item);
             renderRoutePlan().catch(() => {});
-            addingSplitZone = true;
-            const saveBtn = document.getElementById('addZoneSave');
-            if (saveBtn) saveBtn.disabled = true;
-            try {
-                await syncSplitSourceOnAdd(
-                    { region: item.region, city: item.city, station: item.station },
-                    src.id, left, chargers
-                );
-            } catch (err) {
-                console.warn(err);
-                alert('새 거점은 추가됐지만 원래 거점의 저장된 수량을 고치지 못했습니다. 다음 거점을 저장할 때 다시 확인합니다.');
-            } finally {
-                addingSplitZone = false;
-                if (saveBtn) saveBtn.disabled = false;
-            }
         }
 
         function saveAddedChargers() {
@@ -5610,7 +5601,10 @@
                 card.className = `zone-card ${zone.added ? 'added' : ''} ${info.done && !pending ? 'completed' : ''} ${busy && !busy.mine && !info.done ? 'busy' : ''}`;
                 const who = [info.who, info.date].filter(Boolean).join(' · ');
                 const extra = Number(zone.extraChargers) || 0;
-                const countText = extra ? `${zone.chargers}대 + 증설 ${extra}대` : `${zone.chargers}대`;
+                const savedCount = info.done ? savedZoneChargers(state.station, state.city, zone, idx) : null;
+                const countText = savedCount != null
+                    ? `점검 ${savedCount}대`
+                    : (extra ? `${zone.chargers}대 + 증설 ${extra}대` : `${zone.chargers}대`);
                 let badge = '';
                 if (zone.added && !(info.done && !pending)) badge = '<div class="badge add">추가</div>';
                 if (info.done && !pending) badge += '<div class="badge">이미 완료</div>';
@@ -5829,7 +5823,7 @@
             return (Number(zone.chargers) || 0) + buckets.withBase;
         }
 
-        function chargerNoDefault() {
+        function chargerNoDefault(overrideCount) {
             const zones = zonesForStation(state.region, state.city, state.station);
             const zone = state.selectedZone;
             if (!zones.length || !zone) return '';
@@ -5837,9 +5831,15 @@
             if (state.expansionInspect) return buckets.separate ? ('증설 ' + buckets.separate + '대') : '';
             let start = 1;
             for (let i = 0; i < (state.selectedZoneIdx || 0); i++) {
-                start += (Number(zones[i].chargers) || 0) + (Number(zones[i].extraChargers) || 0);
+                const saved = savedZoneChargers(state.station, state.city, zones[i], i);
+                start += saved != null ? saved : (Number(zones[i].chargers) || 0) + (Number(zones[i].extraChargers) || 0);
             }
             // 추가 거점 포함: 대수만큼 1~2, 3~5 처럼 물결(~)로 자동 기입
+            if (positiveCount(overrideCount)) {
+                const n = positiveCount(overrideCount);
+                const end = start + n - 1;
+                return start === end ? String(start) : (start + '~' + end);
+            }
             const count = (Number(zone.chargers) || 0) || 1;
             const end = start + count - 1;
             const main = start === end ? String(start) : (start + '~' + end);
@@ -7605,9 +7605,11 @@
                         충전기번호 ${htmlEscape(numbers)}
                     </div>
                     <div class="form-group" style="margin-top:8px;">
-                        <label class="form-label">충전기 수 (이 거점에서 직접 센 대수)</label>
-                        <input type="number" class="form-input" id="reviewChargerCount" min="1" inputmode="numeric" value="${count}">
+                        <label class="form-label">충전기 수 (이 거점에서 직접 센 대수) *</label>
+                        <input type="number" class="form-input" id="reviewChargerCount" min="1" inputmode="numeric" value="${reviewDirectChargerValue(zone)}" placeholder="이 거점에서 점검한 대수 입력">
+                        <div style="font-size:12px;color:#aaa;margin-top:4px;">입력한 대수가 통합일지에 그대로 저장됩니다. 이 충전소 명부는 총 ${stationMasterTotal(state.region, state.city, state.station)}대입니다.</div>
                     </div>
+                    <div id="reviewPreviousCounts"></div>
                 </div>`;
                 const panelCard = `<div class="review-block">
                     <h4>3. 분전반 · ${photosOf('panel').length}장 ${state.photoExempt ? '(촬영 불가)' : '(확인용)'}</h4>
@@ -9488,17 +9490,22 @@
                     return;
                 }
                 reviewSaving = true;
+                let checked = false;
+                const noBefore = chargerNoDefault(n);
                 try {
-                    await repairSplitSourcesBeforeSave(n);
+                    checked = await checkDirectCountsBeforeSave(n);
                 } catch (err) {
                     console.warn(err);
+                    alert('수량을 확인하지 못했습니다. 다시 저장하세요.');
                 } finally {
                     reviewSaving = false;
                 }
-                if (!confirmStationTotal(n)) {
-                    countEl.focus();
-                    countEl.select();
-                    return;
+                if (!checked) return;
+                const noField = document.getElementById('logChargerNo');
+                const noAfter = chargerNoDefault(n);
+                if (noField && noBefore !== noAfter && String(noField.value || '').trim() === noBefore) {
+                    noField.value = noAfter;
+                    document.querySelectorAll('#reviewBody [data-meter="logChargerNo"]').forEach((input) => { input.value = noAfter; });
                 }
                 reviewChargerCount = n;
             }
@@ -9532,7 +9539,24 @@
         });
         document.getElementById('reviewBody').addEventListener('input', (e) => {
             if (e.target.id === 'reviewChargerCount') {
+                const previousCount = reviewChargerCount;
                 reviewChargerCount = positiveCount(e.target.value) || null;
+                if (reviewChargerCount && !state.expansionInspect) {
+                    const noInput = document.querySelector('#reviewBody [data-meter="logChargerNo"]');
+                    const dest = document.getElementById('logChargerNo');
+                    if (noInput && dest) {
+                        const current = String(noInput.value || '').trim();
+                        const generated = noInput.dataset.generatedNo || '';
+                        const defaults = [chargerNoDefault()];
+                        if (previousCount) defaults.push(chargerNoDefault(previousCount));
+                        if (!current || current === generated || defaults.includes(current)) {
+                            const next = chargerNoDefault(reviewChargerCount);
+                            noInput.value = next;
+                            noInput.dataset.generatedNo = next;
+                            dest.value = next;
+                        }
+                    }
+                }
                 return;
             }
             const id = e.target.getAttribute('data-meter');
@@ -10023,9 +10047,9 @@
         async function applySplitCorrection(ctx, zone, idx, newCount, allowQueue) {
             const entry = splitSavedEntry(ctx, zone, idx);
             if (!entry) return true;
-            if (newCount >= entry.count) return true;
+            if (newCount === entry.count) return true;
             const src = entry.row;
-            const chargerNo = splitAdjustedChargerNo(src.chargerNo, entry.count, newCount);
+            const chargerNo = src.chargerNo || '';
             const rec = Object.assign({}, src, {
                 region: src.region || ctx.region,
                 city: src.city || ctx.city,
@@ -10204,6 +10228,82 @@
                     return;
                 }
             }
+        }
+
+        async function checkDirectCountsBeforeSave(count) {
+            if (state.expansionInspect) return true;
+            const ctx = { region: state.region, city: state.city, station: state.station };
+            const cur = state.selectedZone;
+            if (!cur) return false;
+            const master = stationMasterTotal(ctx.region, ctx.city, ctx.station);
+            if (!master) return true;
+
+            const box = document.getElementById('reviewPreviousCounts');
+            const inputs = box ? [...box.querySelectorAll('[data-prev-zone]')] : [];
+            const edits = new Map();
+            for (const input of inputs) {
+                const raw = String(input.value || '').trim();
+                const v = Number(raw);
+                if (raw === '' || !Number.isInteger(v) || v < 0) {
+                    alert('이전에 저장한 거점의 충전기 수를 0 이상의 정수로 적으세요.');
+                    input.focus();
+                    return false;
+                }
+                if (v !== Number(input.dataset.original)) edits.set(input.dataset.prevZone, v);
+            }
+
+            const calculate = () => {
+                const zones = zonesForStation(ctx.region, ctx.city, ctx.station);
+                const allowed = master + stationChargerAddTotal(ctx.region, ctx.city, ctx.station);
+                let total = 0;
+                const rows = [];
+                zones.forEach((z, i) => {
+                    const isCur = String(z.id) === String(cur.id);
+                    const saved = isCur ? count : savedZoneChargers(ctx.station, ctx.city, z, i);
+                    if (saved == null) return;
+                    const n = !isCur && edits.has(String(z.id)) ? edits.get(String(z.id)) : saved;
+                    total += n;
+                    rows.push({ z, i, saved, n, isCur });
+                });
+                return { zones, allowed, total, rows };
+            };
+
+            let calc = calculate();
+            if (isGoogleSyncEnabled() && (calc.total > calc.allowed || edits.size)) {
+                const refreshed = await refreshSplitData();
+                if (!refreshed && edits.size) {
+                    alert('시트에서 최신 수량을 불러오지 못했습니다. 인터넷을 확인하고 다시 저장하세요.');
+                    return false;
+                }
+                calc = calculate();
+            }
+
+            if (calc.total > calc.allowed) {
+                const previous = calc.rows.filter((x) => !x.isCur);
+                if (box && previous.length) {
+                    box.innerHTML = `<div style="margin-top:10px;padding:10px;border:1px solid #f59e0b;border-radius:8px;">
+                        <div style="font-weight:600;margin-bottom:6px;">합계 ${calc.total}대 · 명부 ${calc.allowed}대 (${calc.total - calc.allowed}대 초과)</div>
+                        <div style="font-size:13px;margin-bottom:8px;">이전에 저장한 거점 중 수량이 틀린 곳이 있으면 실제 대수로 고친 뒤 다시 저장하세요.</div>
+                        ${previous.map((x) => `<div class="form-group">
+                            <label class="form-label">${x.i + 1}거점 · ${htmlEscape(x.z.name || '')}</label>
+                            <input type="number" class="form-input" min="0" inputmode="numeric" data-prev-zone="${htmlEscape(String(x.z.id)).replace(/"/g, '&quot;')}" data-original="${x.saved}" value="${x.n}">
+                        </div>`).join('')}
+                    </div>`;
+                    box.scrollIntoView({ block: 'center' });
+                    return false;
+                }
+                return confirmStationTotal(count);
+            }
+
+            for (const x of calc.rows) {
+                if (x.isCur || !edits.has(String(x.z.id)) || x.n === x.saved) continue;
+                const ok = await applySplitCorrection(ctx, x.z, x.i, x.n, false);
+                if (!ok) {
+                    alert(`${x.i + 1}거점 수량을 시트에서 고치지 못했습니다. 인터넷을 확인하고 다시 저장하세요.`);
+                    return false;
+                }
+            }
+            return confirmStationTotal(count);
         }
 
         function savedZoneChargers(station, city, zone, idx) {
