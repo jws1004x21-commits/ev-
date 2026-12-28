@@ -2138,7 +2138,7 @@
                         「＋ 거점 추가」 → 이름·대수 입력 → <b>어느 거점에서 나눴는지 고르기</b>.<br>
                         고른 거점의 대수가 <b>자동으로 줄어듭니다.</b> (직접 안 바꿔도 됨)</li>
                     <li><b>이미 저장한 거점을 나눌 때</b><br>
-                        그 거점을 다시 열어 줄어든 대수로 <b>다시 저장</b>하세요. 안 하면 저장이 막힙니다.</li>
+                        새 거점을 추가하면 이미 저장된 원래 거점의 수량도 <b>자동으로 줄어듭니다.</b> 원래 거점을 다시 저장할 필요가 없습니다.</li>
                     <li><b>분전함 기준으로 거점을 합쳤을 때</b> (명단 2거점인데 현장은 1곳)<br>
                         합쳐서 저장하면 앱이 “안 한 거점이 합쳐진 거면 확인”을 묻습니다. <b>확인</b>을 누르면 남은 거점이 0대로 완료 처리됩니다.</li>
                     <li><b>충전기가 실제로 더 설치된 경우에만</b><br>
@@ -2204,7 +2204,7 @@
             <div class="manual-sec">
                 <h3>9. 자주 하는 질문</h3>
                 <ul>
-                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.51 권장)</li>
+                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.52 권장)</li>
                     <li><b>내 폰만 완료로 보여요</b> → 시트 연동 ON + 진행 새로고침</li>
                     <li><b>거점을 추가했는데 합계가 넘는다고 해요</b> → 위 3-1번. 원래 거점 대수를 줄여서 다시 저장</li>
                     <li><b>충전소 대수가 명단과 달라요</b> → 실제로 더 설치됐을 때만 「충전기 추가」. 아니면 명단 대수가 맞습니다</li>
@@ -2255,7 +2255,7 @@
     <script src="station_flags.js?v=5.51"></script>
     <script src="seed_prior_completed.js?v=5.42"></script>
     <script>
-        const APP_VERSION = '5.51';
+        const APP_VERSION = '5.52';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -2748,6 +2748,24 @@
         }
 
         let reviewChargerCount = null;
+
+        function reviewDefaultChargerCount(zone) {
+            const n = resolvedInspectChargerCount(zone);
+            if (!zone || state.expansionInspect) return n;
+            const zones = zonesForStation(state.region, state.city, state.station);
+            const idx = zones.findIndex((z) => String(z.id) === String(zone.id));
+            if (idx < 0 || !zones[idx].splitOut) return n;
+            const fresh = zones[idx];
+            const saved = savedZoneChargers(state.station, state.city, fresh, idx);
+            if (saved != null && saved > 0) {
+                const expected = inspectChargerCount(fresh);
+                const base = (Number(fresh.baseChargers) || 0) + extraBuckets(state.region, state.city, state.station, fresh.id).withBase;
+                if (saved > expected && saved <= base) return expected;
+                return saved;
+            }
+            const expected = inspectChargerCount(fresh);
+            return expected > 0 && n > expected ? expected : n;
+        }
 
         function resolvedInspectChargerCount(zone) {
             const plan = state.unitPlan;
@@ -5446,7 +5464,10 @@
             select.value = pick ? String(pick.id) : '';
         }
 
-        function saveAddedZone() {
+        let addingSplitZone = false;
+
+        async function saveAddedZone() {
+            if (addingSplitZone) return;
             const name = String((document.getElementById('addZoneName').value || '')).trim();
             const chargers = positiveCount(document.getElementById('addZoneChargers').value);
             const makerInput = String((document.getElementById('addZoneMaker').value || '')).trim();
@@ -5481,9 +5502,6 @@
                 alert(`${srcIdx + 1}거점(${src.name})에 남은 충전기는 ${left}대뿐입니다.\n대수를 줄이거나 다른 거점을 고르세요.`);
                 return;
             }
-            if (isZoneDone(state.station, state.city, src, srcIdx)) {
-                alert(`${srcIdx + 1}거점(${src.name})은 이미 ${Number(src.chargers) || 0}대로 저장되어 있습니다.\n이 거점을 넣은 뒤 ${srcIdx + 1}거점을 다시 열어 ${Math.max(0, (Number(src.chargers) || 0) - chargers)}대로 다시 저장하세요. 안 그러면 시트에 중복으로 들어갑니다.`);
-            }
             const first = officialZones(state.region, state.city, state.station)[0];
             const item = {
                 id: newExtraId(),
@@ -5516,6 +5534,21 @@
             document.getElementById('stationSelect').value = state.station;
             pushOneExtra(item);
             renderRoutePlan().catch(() => {});
+            addingSplitZone = true;
+            const saveBtn = document.getElementById('addZoneSave');
+            if (saveBtn) saveBtn.disabled = true;
+            try {
+                await syncSplitSourceOnAdd(
+                    { region: item.region, city: item.city, station: item.station },
+                    src.id, left, chargers
+                );
+            } catch (err) {
+                console.warn(err);
+                alert('새 거점은 추가됐지만 원래 거점의 저장된 수량을 고치지 못했습니다. 다음 거점을 저장할 때 다시 확인합니다.');
+            } finally {
+                addingSplitZone = false;
+                if (saveBtn) saveBtn.disabled = false;
+            }
         }
 
         function saveAddedChargers() {
@@ -7524,7 +7557,7 @@
                 go.classList.add('hidden');
             } else {
                 const zone = state.selectedZone || {};
-                const count = reviewChargerCount != null ? reviewChargerCount : resolvedInspectChargerCount(zone);
+                const count = reviewChargerCount != null ? reviewChargerCount : reviewDefaultChargerCount(zone);
                 const place = currentLocationFields();
                 const numbers = (document.getElementById('logChargerNo') || {}).value || chargerNoDefault();
                 const fieldInput = (id, label, ph, wrapClass) => {
@@ -9431,7 +9464,9 @@
             btn.addEventListener('click', () => applyMccbValue(btn.getAttribute('data-mccb')));
         });
         document.getElementById('reviewBack').addEventListener('click', closeReview);
-        document.getElementById('reviewGo').addEventListener('click', () => {
+        let reviewSaving = false;
+        document.getElementById('reviewGo').addEventListener('click', async () => {
+            if (reviewSaving) return;
             copyReviewMeters();
             const mccb = String((document.getElementById('logMccb') || {}).value || '').trim();
             const meterNo = normalizeMeterNo((document.getElementById('logMeterNo') || {}).value || '');
@@ -9451,6 +9486,14 @@
                     if (sub) sub.textContent = '충전기 수를 1 이상으로 적으세요.';
                     countEl.focus();
                     return;
+                }
+                reviewSaving = true;
+                try {
+                    await repairSplitSourcesBeforeSave(n);
+                } catch (err) {
+                    console.warn(err);
+                } finally {
+                    reviewSaving = false;
                 }
                 if (!confirmStationTotal(n)) {
                     countEl.focus();
@@ -9881,7 +9924,12 @@
         function rowMatchesZone(rowZone, zone, idx) {
             const label = String(rowZone || '');
             if (!zone) return false;
-            if (zone.added) return label === ('추가: ' + zone.name);
+            if (zone.added) {
+                if (label === ('추가: ' + zone.name)) return true;
+                // 추가 거점도 통합일지에는 2거점·3거점처럼 번호로 저장됨
+                const addedParsed = parseSheetZone(label);
+                return addedParsed.kind === 'base' && idx >= 0 && addedParsed.zoneIndex === idx + 1;
+            }
             if (label.indexOf('추가:') === 0 || label.indexOf('증설:') === 0) return false;
             const parsed = parseSheetZone(label);
             const official = '거점' + (idx + 1) + ': ' + (zone.name || '');
@@ -9920,6 +9968,242 @@
             if (!lock) return null;
             const mine = !!(lock.inspector && lock.inspector === currentInspectorName());
             return { inspector: lock.inspector || '', started: lock.started || 0, mine };
+        }
+
+        function splitLocalMatch(h, ctx, zone) {
+            if (!h || h.station !== ctx.station || !cityMatches(h.city, ctx.city)) return false;
+            if (h.region && ctx.region && h.region !== ctx.region) return false;
+            if (zone.added) return String(h.zoneId) === String(zone.id) || (h.added && h.zoneName === zone.name);
+            if (h.expansion || String(h.zoneId || '').indexOf('expand-') === 0) return false;
+            return String(h.zoneId) === String(zone.id);
+        }
+
+        function splitSavedEntry(ctx, zone, idx) {
+            const localHit = (h) => splitLocalMatch(h, ctx, zone) && localCountsOverSheet(h);
+            const local = (state.allHistory || []).find(localHit) || (state.completedZones || []).find(localHit);
+            if (local) return { row: local, local: true, count: Number(local.chargers) || 0 };
+            const team = (state.teamProgress || []).find((row) => row.station === ctx.station && cityMatches(row.city, ctx.city) && rowMatchesZone(row.zone, zone, idx));
+            if (team) return { row: team, local: false, count: chargersForRow(team) };
+            return null;
+        }
+
+        async function refreshSplitData() {
+            if (!isGoogleSyncEnabled()) return true;
+            const before = state.teamProgressAt;
+            try { await fetchTeamProgress(true); } catch (err) {}
+            return state.teamProgressAt !== before;
+        }
+
+        function splitAdjustedChargerNo(no, oldCount, newCount) {
+            const text = String(no || '').trim();
+            const m = text.match(/^(\d+)\s*[~～-]\s*(\d+)$/);
+            if (m) {
+                const a = Number(m[1]), b = Number(m[2]);
+                if (b - a + 1 === oldCount) {
+                    if (newCount <= 0) return '';
+                    const end = a + newCount - 1;
+                    return a === end ? String(a) : `${a}~${end}`;
+                }
+            }
+            if (/^\d+$/.test(text) && oldCount === 1 && newCount === 0) return '';
+            return no || '';
+        }
+
+        function splitTrimPlan(plan, n) {
+            if (!plan || !Array.isArray(plan.units) || plan.units.length <= n) return plan;
+            const units = plan.units.slice(0, n);
+            return Object.assign({}, plan, {
+                units,
+                slow: units.filter((u) => u.kind === 'slow').length,
+                fast: units.filter((u) => u.kind === 'fast').length
+            });
+        }
+
+        // 이미 저장된 원래 거점의 수량만 줄임. 점검자·측정값·비고는 그대로 유지.
+        async function applySplitCorrection(ctx, zone, idx, newCount, allowQueue) {
+            const entry = splitSavedEntry(ctx, zone, idx);
+            if (!entry) return true;
+            if (newCount >= entry.count) return true;
+            const src = entry.row;
+            const chargerNo = splitAdjustedChargerNo(src.chargerNo, entry.count, newCount);
+            const rec = Object.assign({}, src, {
+                region: src.region || ctx.region,
+                city: src.city || ctx.city,
+                station: ctx.station,
+                zoneId: zone.id,
+                zoneName: zone.name,
+                zoneIndex: idx + 1,
+                added: !!zone.added,
+                expansion: false,
+                chargers: newCount,
+                chargerNo,
+                date: src.date || '',
+                originalDate: src.date || '',
+                unitPlan: splitTrimPlan(src.unitPlan, newCount),
+                doneAt: Date.now()
+            });
+            const loc = {
+                region: rec.region,
+                city: rec.city,
+                station: ctx.station,
+                zone: zoneLabel(rec),
+                zoneFolder: folderForLabel(rec)
+            };
+            // 시트에 저장된 거점 이름을 그대로 사용
+            if (!entry.local && src.zone) {
+                const parsed = parseSheetZone(src.zone);
+                if (parsed.kind === 'base' && parsed.zoneIndex) loc.zoneFolder = parsed.zoneIndex + '거점';
+            }
+
+            let pending = [];
+            try { pending = await loadPendingSync(); } catch (err) {}
+            const jobs = pending.filter((j) => j && j.sheetPending && j.record && splitLocalMatch(j.record, ctx, zone));
+
+            let synced = true;
+            if (isGoogleSyncEnabled()) {
+                synced = false;
+                try { synced = await saveSheetViaJsonp(rec, loc, true); } catch (err) {}
+                if (!synced && !allowQueue) return false;
+            }
+
+            const patch = (h) => {
+                if (!splitLocalMatch(h, ctx, zone)) return;
+                h.chargers = newCount;
+                h.chargerNo = chargerNo;
+                h.unitPlan = splitTrimPlan(h.unitPlan, newCount);
+                h.doneAt = rec.doneAt;
+                if (isGoogleSyncEnabled()) h.sheetOk = synced;
+            };
+            (state.allHistory || []).forEach(patch);
+            (state.completedZones || []).forEach(patch);
+
+            if (isGoogleSyncEnabled()) {
+                const team = (state.teamProgress || []).find((row) => row.station === ctx.station && cityMatches(row.city, ctx.city) && rowMatchesZone(row.zone, zone, idx));
+                if (team) {
+                    team.chargers = newCount;
+                    team.chargerNo = chargerNo;
+                    try {
+                        localStorage.setItem('teamProgressV1', JSON.stringify({
+                            at: state.teamProgressAt,
+                            rows: state.teamProgress,
+                            locks: state.zoneLocks || []
+                        }));
+                    } catch (err) {}
+                }
+                jobs.forEach((j) => {
+                    j.record.chargers = newCount;
+                    j.record.chargerNo = chargerNo;
+                    j.record.unitPlan = splitTrimPlan(j.record.unitPlan, newCount);
+                    if (synced) j.sheetPending = false;
+                });
+                if (!synced && !jobs.length) {
+                    pending.push({
+                        id: [rec.date, rec.station, rec.zoneId].join('|'),
+                        createdAt: Date.now(),
+                        record: rec,
+                        photos: {},
+                        loc,
+                        editing: true,
+                        zipName: '',
+                        drivePending: false,
+                        sheetPending: true
+                    });
+                    if (!(state.allHistory || []).some((h) => splitLocalMatch(h, ctx, zone))) {
+                        state.allHistory = state.allHistory || [];
+                        state.allHistory.push(rec);
+                    }
+                }
+                if (jobs.length || !synced) {
+                    const keep = pending.filter((j) => j && (j.sheetPending || j.drivePending || !jobs.includes(j)));
+                    await savePendingSync(keep);
+                }
+            }
+            saveState();
+            try { updateStats(); } catch (err) {}
+            return true;
+        }
+
+        async function syncSplitSourceOnAdd(ctx, srcId, before, moved) {
+            await refreshSplitData();
+            const zones = zonesForStation(ctx.region, ctx.city, ctx.station);
+            const idx = zones.findIndex((z) => String(z.id) === String(srcId));
+            if (idx < 0) return;
+            const zone = zones[idx];
+            const entry = splitSavedEntry(ctx, zone, idx);
+            if (!entry) return;
+            const extra = extraBuckets(ctx.region, ctx.city, ctx.station, zone.id).withBase;
+            const after = Math.max(0, before - moved);
+            const target = after + extra;
+            let next = entry.count;
+            if (entry.count > target) {
+                next = entry.count >= before + extra ? Math.max(0, entry.count - moved) : target;
+            }
+            if (next === entry.count) return;
+            const ok = await applySplitCorrection(ctx, zone, idx, next, true);
+            const queued = isGoogleSyncEnabled() && (await loadPendingSync().catch(() => [])).some((j) => j && j.sheetPending && j.record && splitLocalMatch(j.record, ctx, zone));
+            if (ok) {
+                setZoneAddStatus(`${idx + 1}거점에 저장된 수량을 ${entry.count}대 → ${next}대로 자동으로 줄였습니다.` + (queued ? ' (시트 전송 대기)' : ''));
+            }
+        }
+
+        // 이전에 나눈 뒤 원래 거점 수량이 그대로 남은 경우: 저장 전에 원래 거점을 자동 보정
+        async function repairSplitSourcesBeforeSave(count) {
+            if (state.expansionInspect) return;
+            const ctx = { region: state.region, city: state.city, station: state.station };
+            const master = stationMasterTotal(ctx.region, ctx.city, ctx.station);
+            if (!master || !state.selectedZone) return;
+            const curId = String(state.selectedZone.id);
+
+            const calculate = () => {
+                const zones = zonesForStation(ctx.region, ctx.city, ctx.station);
+                const allowed = master + stationChargerAddTotal(ctx.region, ctx.city, ctx.station);
+                let total = 0;
+                zones.forEach((z, i) => {
+                    const n = String(z.id) === curId ? count : savedZoneChargers(ctx.station, ctx.city, z, i);
+                    if (n != null) total += n;
+                });
+                return { zones, allowed, total };
+            };
+
+            let calc = calculate();
+            if (calc.total <= calc.allowed) return;
+            if (!calc.zones.some((z) => z.splitOut > 0 && String(z.id) !== curId)) return;
+
+            if (!(await refreshSplitData())) return;
+            calc = calculate();
+            let excess = calc.total - calc.allowed;
+            if (excess <= 0) return;
+
+            const currentExtra = extraRecordsFor(ctx.region, ctx.city, ctx.station).find((e) => e.kind === 'zone' && String(e.id) === curId);
+            const direct = currentExtra && currentExtra.zoneId ? String(currentExtra.zoneId) : '';
+            const candidates = calc.zones
+                .map((z, i) => ({ z, i }))
+                .filter(({ z }) => z.splitOut > 0 && String(z.id) !== curId)
+                .sort((a, b) => (String(b.z.id) === direct ? 1 : 0) - (String(a.z.id) === direct ? 1 : 0));
+
+            const changes = [];
+            for (const { z, i } of candidates) {
+                if (excess <= 0) break;
+                const saved = savedZoneChargers(ctx.station, ctx.city, z, i);
+                if (saved == null) continue;
+                const extra = extraBuckets(ctx.region, ctx.city, ctx.station, z.id).withBase;
+                const expected = (Number(z.chargers) || 0) + extra;
+                if (saved <= expected) continue;
+                const base = (Number(z.baseChargers) || 0) + extra;
+                // 원래 대수 범위 안이면 나눈 뒤 대수로 맞춤. 합친 거점처럼 더 많으면 초과분만큼만 줄임.
+                const next = saved <= base ? expected : Math.max(expected, saved - excess);
+                changes.push({ z, i, next });
+                excess -= saved - next;
+            }
+            if (excess > 0 || !changes.length) return;
+
+            for (const c of changes) {
+                const ok = await applySplitCorrection(ctx, c.z, c.i, c.next, false);
+                if (!ok) {
+                    alert(`${c.i + 1}거점 수량을 시트에서 고치지 못했습니다. 인터넷을 확인하고 다시 저장하세요.`);
+                    return;
+                }
+            }
         }
 
         function savedZoneChargers(station, city, zone, idx) {
