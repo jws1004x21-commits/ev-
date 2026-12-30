@@ -2101,6 +2101,7 @@
                     <li><b>점검 시작</b>을 누릅니다.</li>
                 </ol>
                 <div class="tip">이미 끝난 거점이면 “수정으로 들어가시겠습니까?”가 뜹니다. 덮어쓸 때만 들어가세요.</div>
+                <div class="tip">하반기 제외 대상 225대는 목록에서 빠져 있습니다. 모아엘가 더 수완은 <b>지상 주차장 7대</b>만 점검합니다. 제주도는 점검 대상에 남아 있습니다.</div>
             </div>
 
             <div class="manual-sec">
@@ -2209,7 +2210,7 @@
             <div class="manual-sec">
                 <h3>9. 자주 하는 질문</h3>
                 <ul>
-                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.55 권장)</li>
+                    <li><b>버전이 안 바뀌어요</b> → 설정 <b>강제 새로고침</b> (지금 v5.56 권장)</li>
                     <li><b>내 폰만 완료로 보여요</b> → 시트 연동 ON + 진행 새로고침</li>
                     <li><b>거점을 추가했는데 합계가 넘는다고 해요</b> → 위 3-1번. 저장 화면에 나온 거점별 수량을 실제 대수로 고쳐서 다시 저장</li>
                     <li><b>충전소 대수가 명단과 달라요</b> → 실제로 더 설치됐을 때만 「충전기 추가」. 아니면 명단 대수가 맞습니다</li>
@@ -2256,11 +2257,11 @@
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
-    <script src="station_data.js?v=5.51"></script>
-    <script src="station_flags.js?v=5.51"></script>
+    <script src="station_data.js?v=5.56"></script>
+    <script src="station_flags.js?v=5.56"></script>
     <script src="seed_prior_completed.js?v=5.42"></script>
     <script>
-        const APP_VERSION = '5.55';
+        const APP_VERSION = '5.56';
         const APP_ORIGIN_URL = 'https://jws1004x21-commits.github.io/ev-/';
         // Teams split work ahead of time, so zone locks are off by default.
         const USE_ZONE_LOCK = false;
@@ -4671,7 +4672,7 @@
             document.getElementById('weekCount').textContent = week;
             document.getElementById('totalCount').textContent = total;
             document.getElementById('progressPercent').textContent =
-                ((total / 4571) * 100).toFixed(1) + '%';
+                ((total / 4347) * 100).toFixed(1) + '%';
         }
 
         function statsPlaceRows(mode) {
@@ -4779,7 +4780,7 @@
             if (mode === 'progress') {
                 const rows = regionProgressRows();
                 const totalDone = rows.reduce((s, r) => s + r.doneChargers, 0);
-                const totalAll = rows.reduce((s, r) => s + r.totalChargers, 0) || 4571;
+                const totalAll = rows.reduce((s, r) => s + r.totalChargers, 0) || 4347;
                 const body = rows.map((row) => {
                     const bar = Math.max(0, Math.min(100, row.pct));
                     return `<div class="stats-place">

@@ -1,8 +1,5 @@
 /* 원본 대상리스트 충전속도kW 기준. slow=완속만, fast=급속만, mixed=급속+완속 */
 const STATION_FLAGS = {
-  "DB광주사옥": {
-    "speed": "slow"
-  },
   "HB한빛": {
     "speed": "slow"
   },
@@ -57,37 +54,13 @@ const STATION_FLAGS = {
   "가락마을7단지": {
     "speed": "slow"
   },
-  "가야블루빌오피스텔": {
-    "speed": "slow"
-  },
   "갈릴리수양관 믿음관": {
     "speed": "slow"
-  },
-  "강진군농업기술센터": {
-    "speed": "slow"
-  },
-  "강진이에스아뜨리움": {
-    "speed": "slow"
-  },
-  "계룡건설 본사": {
-    "fastZones": [
-      "B1주차장 104번 기둥옆"
-    ],
-    "speed": "mixed"
   },
   "고운하이플러스": {
     "speed": "slow"
   },
-  "고흥녹동주공아파트": {
-    "speed": "slow"
-  },
-  "공주금강빌라": {
-    "speed": "slow"
-  },
   "공주대웅맨션": {
-    "speed": "slow"
-  },
-  "공주새뜸현대아파트": {
     "speed": "slow"
   },
   "광명1차아파트": {
@@ -132,9 +105,6 @@ const STATION_FLAGS = {
   "구성휴먼시아아파트": {
     "speed": "slow"
   },
-  "국립공주병원": {
-    "speed": "slow"
-  },
   "국립종자원충북지원": {
     "speed": "slow"
   },
@@ -165,9 +135,6 @@ const STATION_FLAGS = {
   "군산하나리움시티1차": {
     "speed": "slow"
   },
-  "귀인그린파크아파트": {
-    "speed": "slow"
-  },
   "그란호텔": {
     "speed": "slow"
   },
@@ -178,9 +145,6 @@ const STATION_FLAGS = {
     "speed": "slow"
   },
   "근형퍼스트빌": {
-    "speed": "slow"
-  },
-  "근화그린1차아파트": {
     "speed": "slow"
   },
   "근화블루빌": {
@@ -195,28 +159,10 @@ const STATION_FLAGS = {
   "금호HT 광주공장": {
     "speed": "slow"
   },
-  "금호HT 장성공장": {
-    "speed": "slow"
-  },
   "금호쌍용": {
     "speed": "slow"
   },
   "금호타이어 주식회사": {
-    "speed": "slow"
-  },
-  "기아 논산지점": {
-    "speed": "slow"
-  },
-  "기아 백제대리점": {
-    "speed": "slow"
-  },
-  "기아 익산지점": {
-    "speed": "slow"
-  },
-  "기아 청해대리점": {
-    "speed": "slow"
-  },
-  "기아서비스센터 제주공항점": {
     "speed": "slow"
   },
   "김제서울종합물류": {
@@ -270,9 +216,6 @@ const STATION_FLAGS = {
   "농협사료 전남지사": {
     "speed": "slow"
   },
-  "농협사료 충청지사": {
-    "speed": "slow"
-  },
   "농협사료군산바이오": {
     "speed": "slow"
   },
@@ -280,9 +223,6 @@ const STATION_FLAGS = {
     "speed": "slow"
   },
   "다사랑아파트": {
-    "speed": "slow"
-  },
-  "다온애드": {
     "speed": "slow"
   },
   "당진대덕마을5단지아파트": {
@@ -321,9 +261,6 @@ const STATION_FLAGS = {
   "대덕대학교": {
     "speed": "slow"
   },
-  "대덕소프트웨어마이스터고": {
-    "speed": "slow"
-  },
   "대덕테크노밸리11단지": {
     "speed": "slow"
   },
@@ -352,12 +289,6 @@ const STATION_FLAGS = {
     "speed": "slow"
   },
   "대림아파트": {
-    "speed": "slow"
-  },
-  "대성기업": {
-    "speed": "slow"
-  },
-  "대성진달래아파트": {
     "speed": "slow"
   },
   "대송베스트빌": {
@@ -393,9 +324,6 @@ const STATION_FLAGS = {
   "대전오량마을마루미아파트": {
     "speed": "slow"
   },
-  "대전원신흥중학교": {
-    "speed": "slow"
-  },
   "대전주식회사진합": {
     "speed": "slow"
   },
@@ -408,28 +336,10 @@ const STATION_FLAGS = {
   "대전하늘채스카이앤2차": {
     "speed": "slow"
   },
-  "대전하늘채스카이앤2차(급속)": {
-    "fastZones": [
-      "주차장"
-    ],
-    "speed": "fast"
-  },
   "대전화병원": {
     "speed": "slow"
   },
   "대창율량4차아파트": {
-    "speed": "slow"
-  },
-  "대한건설협회 전북": {
-    "speed": "slow"
-  },
-  "대한적십자사 광주전남혈액원": {
-    "speed": "slow"
-  },
-  "대한적십자사 광주전라지사": {
-    "speed": "slow"
-  },
-  "대한적십자사 전북지사": {
     "speed": "slow"
   },
   "대한적십자사 충북지사": {
@@ -492,16 +402,7 @@ const STATION_FLAGS = {
   "동신아파트": {
     "speed": "slow"
   },
-  "동아에스티 천안공장": {
-    "fastZones": [
-      "주차장"
-    ],
-    "speed": "mixed"
-  },
   "동양관광레저(파인스톤CC)": {
-    "speed": "slow"
-  },
-  "동원아트빌라": {
     "speed": "slow"
   },
   "두정e편한세상아파트": {
@@ -520,9 +421,6 @@ const STATION_FLAGS = {
     "speed": "slow"
   },
   "둔덕주공": {
-    "speed": "slow"
-  },
-  "둔원고등학교": {
     "speed": "slow"
   },
   "둔포이지더원1단지아파트": {
@@ -552,9 +450,6 @@ const STATION_FLAGS = {
   "룩소르퍼스트비즈타워": {
     "speed": "slow"
   },
-  "르쉬모텔": {
-    "speed": "slow"
-  },
   "리더스타운": {
     "speed": "slow"
   },
@@ -570,26 +465,11 @@ const STATION_FLAGS = {
   "매곡아남아파트": {
     "speed": "slow"
   },
-  "메디핏레하": {
-    "speed": "slow"
-  },
-  "명석고등학교": {
-    "speed": "slow"
-  },
   "모아엘가 더 수완": {
-    "fastZones": [
-      "주차장"
-    ],
-    "speed": "mixed"
+    "speed": "slow"
   },
   "모아엘가에듀파크아파트": {
     "speed": "slow"
-  },
-  "모아주택산업": {
-    "fastZones": [
-      "지하 주차장"
-    ],
-    "speed": "fast"
   },
   "모종1차삼일파라뷰더스위트": {
     "speed": "slow"
@@ -687,9 +567,6 @@ const STATION_FLAGS = {
   "백석스타비즈지식산업센터": {
     "speed": "slow"
   },
-  "베들레헴": {
-    "speed": "slow"
-  },
   "보람더하임": {
     "speed": "slow"
   },
@@ -741,9 +618,6 @@ const STATION_FLAGS = {
   "봉선한국아델리움57더펜트": {
     "speed": "slow"
   },
-  "부강이엔에스": {
-    "speed": "slow"
-  },
   "불당파크푸르지오2단지아파트": {
     "speed": "slow"
   },
@@ -751,9 +625,6 @@ const STATION_FLAGS = {
     "speed": "slow"
   },
   "불당한성필하우스": {
-    "speed": "slow"
-  },
-  "브리브광주바이롯데호텔": {
     "speed": "slow"
   },
   "빌앤더스오피스텔": {
@@ -774,19 +645,10 @@ const STATION_FLAGS = {
     ],
     "speed": "mixed"
   },
-  "산꽃벚꽃마을오토캠핑장": {
-    "speed": "slow"
-  },
   "산내들아파트": {
     "speed": "slow"
   },
   "산정태양아파트": {
-    "speed": "slow"
-  },
-  "살롱드빌리지": {
-    "speed": "slow"
-  },
-  "삼성상사": {
     "speed": "slow"
   },
   "삼풍그린파크": {
@@ -840,9 +702,6 @@ const STATION_FLAGS = {
   "서호E타운아파트": {
     "speed": "slow"
   },
-  "석문위스테이트": {
-    "speed": "slow"
-  },
   "선교지구우방아이유쉘1차": {
     "speed": "slow"
   },
@@ -867,12 +726,6 @@ const STATION_FLAGS = {
   "세아아파트": {
     "speed": "slow"
   },
-  "세영더조은아파트": {
-    "speed": "slow"
-  },
-  "세영렌트카": {
-    "speed": "slow"
-  },
   "세원테마빌아파트": {
     "speed": "slow"
   },
@@ -891,12 +744,6 @@ const STATION_FLAGS = {
   "세창리베아파트": {
     "speed": "slow"
   },
-  "센텀CGV타워": {
-    "speed": "slow"
-  },
-  "센트럴광천더퍼스트": {
-    "speed": "slow"
-  },
   "센트럴파크": {
     "speed": "slow"
   },
@@ -904,9 +751,6 @@ const STATION_FLAGS = {
     "speed": "slow"
   },
   "셀트리온제약진천": {
-    "speed": "slow"
-  },
-  "소공빌딩": {
     "speed": "slow"
   },
   "소촌EG스위트밸리3차": {
@@ -939,9 +783,6 @@ const STATION_FLAGS = {
   "수완801": {
     "speed": "slow"
   },
-  "수완에너지주식회사": {
-    "speed": "slow"
-  },
   "수완현진에버빌": {
     "speed": "slow"
   },
@@ -952,9 +793,6 @@ const STATION_FLAGS = {
     "speed": "slow"
   },
   "순천북부교회": {
-    "speed": "slow"
-  },
-  "순천시온교회": {
     "speed": "slow"
   },
   "순천시청(순천시미생물센터)": {
@@ -976,9 +814,6 @@ const STATION_FLAGS = {
     "speed": "slow"
   },
   "스테이오늘": {
-    "speed": "slow"
-  },
-  "스페이스솔루션": {
     "speed": "slow"
   },
   "스프링데일CC골프텔": {
@@ -1062,12 +897,6 @@ const STATION_FLAGS = {
   "아이누리아파트1단지": {
     "speed": "slow"
   },
-  "아이누리아파트2단지": {
-    "speed": "slow"
-  },
-  "아이빌아파트": {
-    "speed": "slow"
-  },
   "아일랜드 리솜": {
     "speed": "slow"
   },
@@ -1083,31 +912,13 @@ const STATION_FLAGS = {
   "에스무인텔": {
     "speed": "slow"
   },
-  "에이스타운4차아파트": {
-    "speed": "slow"
-  },
-  "에이치비솔루션": {
-    "speed": "slow"
-  },
   "엑스큐브빌딩": {
-    "speed": "slow"
-  },
-  "엘라이즈풀빌라": {
     "speed": "slow"
   },
   "엘엑스하우시스청주공장": {
     "speed": "slow"
   },
   "엘지생활건강음성물류센터": {
-    "speed": "slow"
-  },
-  "엘지헬로비전 전북방송": {
-    "speed": "slow"
-  },
-  "엘지헬로비전 충남방송": {
-    "speed": "slow"
-  },
-  "엘케이건설": {
     "speed": "slow"
   },
   "여수대광로제비앙아파트": {
@@ -1126,9 +937,6 @@ const STATION_FLAGS = {
     "speed": "slow"
   },
   "여수중앙아파트": {
-    "speed": "slow"
-  },
-  "여수프라임시티": {
     "speed": "slow"
   },
   "연산골드클래스8차아파트": {
@@ -1188,15 +996,6 @@ const STATION_FLAGS = {
   "온천삼일파라뷰시그니처": {
     "speed": "slow"
   },
-  "옵트론텍": {
-    "speed": "slow"
-  },
-  "완주운곡지구 공영주차장": {
-    "fastZones": [
-      "주차장"
-    ],
-    "speed": "mixed"
-  },
   "용곡동일하이빌하이시티3단지": {
     "speed": "slow"
   },
@@ -1234,9 +1033,6 @@ const STATION_FLAGS = {
     "speed": "slow"
   },
   "유수장미아파트": {
-    "speed": "slow"
-  },
-  "유엘피": {
     "speed": "slow"
   },
   "율량대원3차아파트": {
@@ -1362,15 +1158,6 @@ const STATION_FLAGS = {
   "정읍대광로제비앙아파트": {
     "speed": "slow"
   },
-  "정채움": {
-    "speed": "slow"
-  },
-  "제일기업": {
-    "speed": "slow"
-  },
-  "제일기업 퍼스트빌": {
-    "speed": "slow"
-  },
   "제천로즈웰모산힐": {
     "speed": "slow"
   },
@@ -1455,9 +1242,6 @@ const STATION_FLAGS = {
   "직산한양수자인비다펠리즈": {
     "speed": "slow"
   },
-  "진성공인중개사": {
-    "speed": "slow"
-  },
   "진월대주2차아파트": {
     "speed": "slow"
   },
@@ -1512,16 +1296,10 @@ const STATION_FLAGS = {
   "천안마치에비뉴4차": {
     "speed": "slow"
   },
-  "천안메가시티1": {
-    "speed": "slow"
-  },
   "천안백석3차": {
     "speed": "slow"
   },
   "천안백석천년나무1단지": {
-    "speed": "slow"
-  },
-  "천안보금자리아파트": {
     "speed": "slow"
   },
   "천안부경파크빌아파트": {
@@ -1538,12 +1316,6 @@ const STATION_FLAGS = {
   },
   "천안역필하우스에듀시티2단지": {
     "speed": "slow"
-  },
-  "천안역필하우스에듀시티2단지(급속)": {
-    "fastZones": [
-      "주차장"
-    ],
-    "speed": "fast"
   },
   "천안우리병원": {
     "speed": "slow"
@@ -1576,9 +1348,6 @@ const STATION_FLAGS = {
     "speed": "slow"
   },
   "청당산운마을5단지아파트": {
-    "speed": "slow"
-  },
-  "청수경남아너스빌": {
     "speed": "slow"
   },
   "청수골프랜드": {
@@ -1617,9 +1386,6 @@ const STATION_FLAGS = {
   "충주남산동일하이빌": {
     "speed": "slow"
   },
-  "충주달빛마을아파트": {
-    "speed": "slow"
-  },
   "충주럭키문화아파트": {
     "speed": "slow"
   },
@@ -1647,22 +1413,13 @@ const STATION_FLAGS = {
   "충주청보테라스타워": {
     "speed": "slow"
   },
-  "충청남도서산의료원": {
-    "speed": "slow"
-  },
   "충청북도충주의료원": {
-    "speed": "slow"
-  },
-  "충청안전체험교육장": {
     "speed": "slow"
   },
   "코스모신소재": {
     "speed": "slow"
   },
   "타워써미트": {
-    "speed": "slow"
-  },
-  "탄동새마을금고": {
     "speed": "slow"
   },
   "탕정호반써밋그랜드마크2차": {
@@ -1684,9 +1441,6 @@ const STATION_FLAGS = {
     "speed": "slow"
   },
   "태평삼부4단지": {
-    "speed": "slow"
-  },
-  "토요타 광주 전시장/서비스": {
     "speed": "slow"
   },
   "투유1차아파트": {
@@ -1758,12 +1512,6 @@ const STATION_FLAGS = {
   "하이프라자 군산경암점": {
     "speed": "slow"
   },
-  "하이프라자 서광주본점": {
-    "speed": "slow"
-  },
-  "한경로얄파크": {
-    "speed": "slow"
-  },
   "한국건강관리협회 전남지부": {
     "speed": "slow"
   },
@@ -1771,15 +1519,6 @@ const STATION_FLAGS = {
     "speed": "slow"
   },
   "한국산업인력관리공단 전남서부지사": {
-    "speed": "slow"
-  },
-  "한국섬진흥원": {
-    "speed": "slow"
-  },
-  "한국세라믹기술원": {
-    "speed": "slow"
-  },
-  "한국타이어테크놀로지": {
     "speed": "slow"
   },
   "한라비발디아파트": {
@@ -1820,12 +1559,6 @@ const STATION_FLAGS = {
     ],
     "speed": "mixed"
   },
-  "한화포레나 천안노태2단지": {
-    "fastZones": [
-      "주차장 (급속)"
-    ],
-    "speed": "mixed"
-  },
   "행복의아침": {
     "speed": "slow"
   },
@@ -1840,12 +1573,6 @@ const STATION_FLAGS = {
   },
   "호려울1단지아파트": {
     "speed": "slow"
-  },
-  "호반써밋 대전용산2": {
-    "fastZones": [
-      "주차장"
-    ],
-    "speed": "mixed"
   },
   "호반써밋 대전용산4": {
     "fastZones": [
@@ -1882,15 +1609,6 @@ const STATION_FLAGS = {
     "speed": "slow"
   },
   "호반써밋남악오룡2차아파트": {
-    "speed": "slow"
-  },
-  "호반써밋천안삼룡": {
-    "fastZones": [
-      "주차장"
-    ],
-    "speed": "mixed"
-  },
-  "호텔인터시티": {
     "speed": "slow"
   },
   "홀리어스오피스텔": {
