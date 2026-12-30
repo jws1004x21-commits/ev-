@@ -278,16 +278,13 @@ const SEED_PRIOR_COMPLETED = [
     "zoneId": 1300,
     "zoneName": "301동 지상 주차장",
     "zoneIndex": 1,
-    "chargers": 7,
+    "chargers": 4,
     "maker": "엘에스일렉트릭",
     "serials": [
       "SN10052212074881",
       "SN10052212074882",
       "SN10052212074883",
-      "SN10052212074884",
-      "SN10052212074892",
-      "SN10052212074893",
-      "SN10052212074894"
+      "SN10052212074884"
     ],
     "date": "2026-11-12"
   },
@@ -897,7 +894,11 @@ const SEED_PRIOR_COMPLETED = [
     "zoneIndex": "1-1",
     "chargers": 3,
     "maker": "엘에스일렉트릭",
-    "serials": [],
+    "serials": [
+      "SN10052212074892",
+      "SN10052212074893",
+      "SN10052212074894"
+    ],
     "date": "2026-11-12"
   },
   {
