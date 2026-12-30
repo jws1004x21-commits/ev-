@@ -60,6 +60,9 @@ const STATION_FLAGS = {
   "고운하이플러스": {
     "speed": "slow"
   },
+  "고흥녹동주공아파트": {
+    "speed": "slow"
+  },
   "공주대웅맨션": {
     "speed": "slow"
   },
@@ -763,9 +766,6 @@ const STATION_FLAGS = {
     "speed": "slow"
   },
   "송곡신일아파트": {
-    "speed": "slow"
-  },
-  "송광3차아파트": {
     "speed": "slow"
   },
   "송광파크2차아파트": {
